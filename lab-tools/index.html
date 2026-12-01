@@ -506,6 +506,7 @@ nav.tools .toolrow a[hidden]{display:none}
         <a href="#stab" data-view="stab" data-cat="pharm">안정성 · 유효기간</a>
         <a href="#doe" data-view="doe" data-cat="pharm">실험 설계 (DoE)</a>
         <a href="#img" data-view="img" data-cat="pharm">이미지 정량</a>
+        <a href="#micro" data-view="micro" data-cat="cell">현미경 이미지 정량</a>
         <a href="#mol" data-view="mol" data-cat="struct">저분자 물성</a>
         <a href="#sar" data-view="sar" data-cat="struct">SAR 표 · 활성 절벽</a>
         <a href="#ab" data-view="ab" data-cat="struct">항체 · 단백질 개발성</a>
@@ -604,6 +605,7 @@ nav.tools .toolrow a[hidden]{display:none}
         <label class="field check" for="blank"><input type="checkbox" id="blank"> 농도 0 표준을 blank로 빼기</label>
         <div class="spacer">
           <button type="button" id="btn-example">예시 불러오기</button>
+          <span class="hint">S자 곡선(ELISA·형광)은 <b>단백질 ▸ 표준곡선 (ELISA)</b> 탭의 4PL·5PL을 쓰세요. 여기는 직선·2차식과 로딩 계산용입니다.</span>
         </div>
       </div>
     </div>
@@ -1494,7 +1496,7 @@ nav.tools .toolrow a[hidden]{display:none}
   <section id="curve" class="view xt" hidden>
     <div>
       <h1>표준곡선 (ELISA · Bradford · 형광)</h1>
-      <p class="lede">표준 농도와 신호로 4PL·5PL·직선·2차 곡선을 맞추고, 샘플 신호에서 농도를 거꾸로 계산합니다. ELISA처럼 S자 곡선은 4PL을 쓰세요. 단백질 정량(BCA·Bradford)에 로딩 계산까지 하려면 <a href="#bca">BCA assay</a> 탭이 더 편합니다.</p>
+      <p class="lede">표준 농도와 신호로 4PL·5PL·직선·2차 곡선을 맞추고, 샘플 신호에서 농도를 거꾸로 계산합니다. ELISA처럼 S자 곡선은 4PL을 쓰세요. 단백질 정량(BCA·Bradford)에 로딩 계산까지 하려면 <a href="#bca">BCA assay</a> 탭이 더 편합니다. 약물 용량–반응과 IC50(95% 신뢰구간까지)은 <a href="#via">생존율 · IC50</a> 탭을 쓰세요 — 같은 4PL이지만 vehicle·blank 보정과 절대·상대 IC50을 함께 냅니다.</p>
     </div>
     <div class="panel">
       <div class="panel-head"><h2>표준</h2><p class="hint">한 줄: 농도 · 신호1 · 신호2 … (반복은 평균). 0 농도(blank)도 넣으세요.</p></div>
@@ -1525,7 +1527,7 @@ nav.tools .toolrow a[hidden]{display:none}
   <section id="via" class="view xt" hidden>
     <div>
       <h1>세포 생존율 · IC50</h1>
-      <p class="lede">MTT·CCK-8·CellTiter 값을 vehicle 100%, blank 0%로 맞춰 생존율을 구하고, 화합물마다 용량–반응 곡선(4PL)과 IC50·95% 신뢰구간을 계산합니다.</p>
+      <p class="lede">MTT·CCK-8·CellTiter 값을 vehicle 100%, blank 0%로 맞춰 생존율을 구하고, 화합물마다 용량–반응 곡선(4PL)과 IC50·95% 신뢰구간을 계산합니다. ELISA·형광 표준곡선에서 농도를 거꾸로 계산하려면 <a href="#curve">표준곡선 (ELISA)</a> 탭을 쓰세요.</p>
     </div>
     <div class="panel">
       <div class="panel-head"><h2>측정값 넣기</h2><p class="hint">한 줄: 화합물 · 농도 · 값1 · 값2 … (반복은 평균). 플레이트 배치도에서 보내면 자동으로 채워집니다.</p></div>
@@ -1966,7 +1968,7 @@ nav.tools .toolrow a[hidden]{display:none}
         <label class="field" for="im-mode">무엇을 잴까요<span class="ctl"><select id="im-mode">
           <option value="band">밴드 세기 (젤 · 웨스턴 블롯)</option>
           <option value="area">양성 면적 (IHC · 염색 · 형광)</option>
-          <option value="count">세포 수 세기</option></select></span></label>
+          <option value="count">세포 수 세기 (→ 현미경 이미지 정량 권장)</option></select></span></label>
         <label class="field" for="im-scale">축척<span class="ctl"><input type="text" inputmode="decimal" id="im-scale"><span class="u">µm / 픽셀</span></span></label>
       </div>
     </div>
@@ -1997,7 +1999,7 @@ nav.tools .toolrow a[hidden]{display:none}
     </div>
 
     <div class="panel" id="im-countp" hidden>
-      <div class="panel-head"><h2>2. 세포 수</h2><p class="hint">임계값으로 나눈 뒤 붙어 있는 덩어리를 하나로 세고, 너무 작거나 큰 덩어리는 뺍니다.</p></div>
+      <div class="panel-head"><h2>2. 세포 수</h2><p class="hint"><b>붙어 있는 세포는 하나로 셉니다.</b> 핵이 겹치는 형광·조직 이미지라면 <b>세포·동물 ▸ 현미경 이미지 정량</b>을 쓰세요 — 거리 변환과 분수령으로 붙은 핵을 나누고(모의 이미지에서 skimage 와 같은 개수), 세포별 세기·공존·H-score 까지 냅니다. 여기 세기는 덩어리가 또렷하게 떨어져 있을 때만 쓰세요. 임계값으로 나눈 뒤 너무 작거나 큰 덩어리는 뺍니다.</p></div>
       <div class="grid">
         <label class="field" for="im-ch2">기준<span class="ctl"><select id="im-ch2">
           <option value="gray">밝기 (회색조)</option><option value="r">빨강 채널</option><option value="g">초록 채널</option><option value="b">파랑 채널</option>
@@ -2016,6 +2018,107 @@ nav.tools .toolrow a[hidden]{display:none}
       <div class="outbox" id="im-sum"></div>
       <span id="im-status" class="hint" role="status" aria-live="polite"></span>
       <p class="hint">밴드 세기는 <b>적분 밀도</b>(네모 안 픽셀 세기의 합)에서 배경을 뺀 값입니다. ImageJ의 'Analyze → Gels'와 같은 방식이지만, 포화된 픽셀(완전히 검거나 흰 픽셀)이 많으면 정량이 틀어지니 경고가 뜨면 노출을 줄여 다시 찍으세요. 염색 정량은 밝기 임계값에 좌우되므로 모든 사진을 같은 조건으로 찍고 같은 임계값을 쓰세요.</p>
+    </div>
+  </section>
+  <section id="micro" class="view xt" hidden>
+    <div>
+      <h1>현미경 이미지 정량</h1>
+      <p class="lede">DAPI 핵 세기, IHC(DAB) 양성 면적과 H-score, 형광 공존(colocalization), 세포별 형광 세기를 재고 여러 장을 한 번에 묶습니다. 계산은 모두 이 브라우저 안에서 하고 이미지는 어디로도 보내지 않습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>1. 이미지</h2><p class="hint">여러 장을 한꺼번에 고를 수 있습니다. 같은 조건으로 찍은 사진만 함께 넣으세요. <b>밝기·대비를 조정하지 않은 원본</b>이어야 세기를 비교할 수 있고, 8비트 JPEG·PNG는 포화(255)된 화소가 있으면 세기를 과소평가합니다.</p></div>
+      <div class="imdrop" id="mc-drop">
+        <div class="spacer" style="margin-left:0"><button type="button" id="mc-pick">이미지 고르기 (여러 장)</button><button type="button" id="mc-clear">모두 지우기</button>
+          <input type="file" id="mc-file" hidden accept="image/*" multiple></div>
+        <div class="imwrap" id="mc-wrap" hidden><canvas id="mc-c"></canvas><canvas id="mc-o"></canvas></div>
+        <p class="hint" id="mc-info"></p>
+      </div>
+      <div id="mc-tabs" class="spacer" style="margin-left:0;flex-wrap:wrap"></div>
+      <div class="grid">
+        <label class="field" for="mc-mode">무엇을 잴까요<span class="ctl"><select id="mc-mode">
+          <option value="nuc">핵 세기 (DAPI · Hoechst · 헤마톡실린)</option>
+          <option value="ihc">IHC(DAB) 양성 면적 · H-score</option>
+          <option value="coloc">형광 공존 (Pearson · Manders)</option>
+          <option value="cell">세포별 형광 세기 (핵 기준)</option></select></span></label>
+        <label class="field" for="mc-scale">축척<span class="ctl"><input type="text" inputmode="decimal" id="mc-scale"><span class="u">µm / 픽셀</span></span></label>
+      </div>
+    </div>
+
+    <div class="panel" id="mc-nucp">
+      <div class="panel-head"><h2>2. 핵 찾기</h2><p class="hint">핵이 들어 있는 채널을 고르고, 임계값을 Otsu(자동)로 두었다가 겹침이 보이면 나누기를 켜세요.</p></div>
+      <div class="grid">
+        <label class="field" for="mc-nch">핵 채널<span class="ctl"><select id="mc-nch">
+          <option value="b">파랑 (DAPI)</option><option value="g">초록</option><option value="r">빨강</option>
+          <option value="gray">회색(밝기)</option><option value="hema">헤마톡실린 (색분해)</option></select></span></label>
+        <label class="field" for="mc-ninv">핵이 밝은가요<span class="ctl"><select id="mc-ninv">
+          <option value="0">밝다 (형광)</option><option value="1">어둡다 (밝은 바탕 · 조직 염색)</option></select></span></label>
+        <label class="field" for="mc-nth">임계값<span class="ctl"><input type="text" inputmode="numeric" id="mc-nth" placeholder="Otsu"><span class="u">0–255</span></span></label>
+        <label class="field" for="mc-nblur">흐리기<span class="ctl"><input type="text" inputmode="numeric" id="mc-nblur"><span class="u">픽셀</span></span></label>
+        <label class="field" for="mc-nmin">최소 크기<span class="ctl"><input type="text" inputmode="numeric" id="mc-nmin"><span class="u">픽셀²</span></span></label>
+        <label class="field" for="mc-nmax">최대 크기<span class="ctl"><input type="text" inputmode="numeric" id="mc-nmax"><span class="u">픽셀²</span></span></label>
+        <label class="field" for="mc-nsplit">붙은 핵 나누기<span class="ctl"><select id="mc-nsplit">
+          <option value="1">나눈다 (거리 변환 + 분수령)</option><option value="0">나누지 않는다</option></select></span></label>
+        <label class="field" for="mc-nsep">핵 사이 최소 거리<span class="ctl"><input type="text" inputmode="numeric" id="mc-nsep"><span class="u">픽셀</span></span></label>
+        <label class="field" for="mc-nedge">가장자리 핵<span class="ctl"><select id="mc-nedge">
+          <option value="1">센다</option><option value="0">빼고 센다 (한 변만 세는 규칙)</option></select></span></label>
+      </div>
+    </div>
+
+    <div class="panel" id="mc-ihcp" hidden>
+      <div class="panel-head"><h2>2. DAB 정량</h2><p class="hint">색분해(Ruifrok-Johnston)로 DAB와 헤마톡실린을 나눈 뒤 광학밀도(OD)로 셉니다. 흰 배경은 조직 임계값으로 빼고, 세 단계 세기로 나눠 H-score(0–300)를 냅니다.</p></div>
+      <div class="grid">
+        <label class="field" for="mc-tissue">조직 임계값 (전체 OD)<span class="ctl"><input type="text" inputmode="decimal" id="mc-tissue"></span></label>
+        <label class="field" for="mc-dth">양성 기준 (DAB OD)<span class="ctl"><input type="text" inputmode="decimal" id="mc-dth" placeholder="Otsu"></span></label>
+        <label class="field" for="mc-d2">중간 세기 기준<span class="ctl"><input type="text" inputmode="decimal" id="mc-d2"></span></label>
+        <label class="field" for="mc-d3">강한 세기 기준<span class="ctl"><input type="text" inputmode="decimal" id="mc-d3"></span></label>
+      </div>
+    </div>
+
+    <div class="panel" id="mc-colocp" hidden>
+      <div class="panel-head"><h2>2. 공존 분석</h2><p class="hint">두 채널을 고르세요. Pearson 상관은 배경을 포함하면 부풀기 때문에 조직·세포가 있는 화소만 쓰는 편이 좋습니다. Manders 계수는 각 채널의 임계값 위 신호만 셉니다.</p></div>
+      <div class="grid">
+        <label class="field" for="mc-ca">채널 A<span class="ctl"><select id="mc-ca"><option value="g">초록</option><option value="r">빨강</option><option value="b">파랑</option></select></span></label>
+        <label class="field" for="mc-cb">채널 B<span class="ctl"><select id="mc-cb"><option value="r">빨강</option><option value="g">초록</option><option value="b">파랑</option></select></span></label>
+        <label class="field" for="mc-ta">A 임계값<span class="ctl"><input type="text" inputmode="numeric" id="mc-ta" placeholder="Otsu"></span></label>
+        <label class="field" for="mc-tb">B 임계값<span class="ctl"><input type="text" inputmode="numeric" id="mc-tb" placeholder="Otsu"></span></label>
+        <label class="field" for="mc-cmask">어느 화소로 상관을 볼까요<span class="ctl"><select id="mc-cmask">
+          <option value="both">둘 중 하나라도 신호가 있는 화소</option><option value="all">모든 화소 (배경 포함)</option></select></span></label>
+      </div>
+    </div>
+
+    <div class="panel" id="mc-cellp" hidden>
+      <div class="panel-head"><h2>3. 세포별 세기</h2><p class="hint">핵 채널로 찾은 세포마다 다른 채널의 평균 세기를 재고, 기준을 넘는 세포의 비율을 냅니다. 핵 바깥 고리(세포질 대용)도 함께 잴 수 있습니다.</p></div>
+      <div class="grid">
+        <label class="field" for="mc-mch">재는 채널<span class="ctl"><select id="mc-mch"><option value="g">초록</option><option value="r">빨강</option><option value="b">파랑</option><option value="gray">회색(밝기)</option><option value="dab">DAB (색분해)</option></select></span></label>
+        <label class="field" for="mc-ring">어디를 재나요<span class="ctl"><select id="mc-ring">
+          <option value="nuc">핵 안쪽</option><option value="ring">핵 바깥 고리 (세포질 대용)</option></select></span></label>
+        <label class="field" for="mc-rw">고리 두께<span class="ctl"><input type="text" inputmode="numeric" id="mc-rw"><span class="u">픽셀</span></span></label>
+        <label class="field" for="mc-pth">양성 기준 (평균 세기)<span class="ctl"><input type="text" inputmode="decimal" id="mc-pth" placeholder="Otsu"></span></label>
+        <label class="field" for="mc-bgsub">배경 빼기<span class="ctl"><select id="mc-bgsub">
+          <option value="1">이미지 배경(핵·신호 밖) 중앙값을 뺀다</option><option value="0">빼지 않는다</option></select></span></label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 id="mc-rh">4. 결과</h2><p class="hint">설정을 바꾸면 바로 다시 계산합니다. 겹쳐 그린 윤곽을 보고 임계값과 크기 기준을 맞추세요.</p></div>
+      <div class="spacer noprint" style="margin-left:0">
+        <button type="button" id="mc-all">모든 이미지 한 번에</button>
+        <button type="button" id="mc-ov">겹쳐 그리기 끄기 / 켜기</button>
+        <button type="button" id="mc-csv">결과 CSV</button>
+        <button type="button" id="mc-copy">결과 복사</button>
+        <button type="button" id="mc-tostat">그래프·통계로 보내기</button>
+      </div>
+      <p class="hint" id="mc-status"></p>
+      <div id="mc-out"></div>
+      <div class="scroll"><table class="sqt" id="mc-tab"></table></div>
+      <div id="mc-chart"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>이 계산을 논문에 쓸 때</h2></div>
+      <div class="outbox" id="mc-method"></div>
+      <p class="hint">ImageJ·Fiji·CellProfiler·QuPath 와 같은 전처리(평탄화, 디컨볼루션, 3차원 분할)는 하지 않습니다. 세포가 심하게 겹치거나 조직 배경이 고르지 않으면 전용 도구로 다시 확인하세요. 측정값은 <b>같은 조건으로 찍은 이미지 사이의 상대 비교</b>에만 쓰세요.</p>
     </div>
   </section>
   <section id="mol" class="view xt" hidden>
@@ -2040,7 +2143,7 @@ nav.tools .toolrow a[hidden]{display:none}
       <div class="scroll"><table class="sqt" id="ml-tab"></table></div>
       <div class="outbox" id="ml-rule"></div>
       <span id="ml-status" class="hint" role="status" aria-live="polite"></span>
-      <p class="hint">TPSA는 Ertl 등(2000)의 조각 기여값으로 계산합니다. 회전 가능 결합은 고리에 속하지 않는 단일결합 중 양쪽이 말단이 아니고 아마이드 C–N이 아닌 것을 셉니다(RDKit과 같은 정의). 입체화학(@, /)은 물성 계산에 쓰이지 않아 무시합니다. 방향족 인식은 <b>써 넣은 표기를 그대로</b> 따릅니다 — 같은 분자라도 소문자 방향족 표기(ChEMBL)와 대문자 Kekulé 표기(PubChem)에서 TPSA가 몇 Å² 달라질 수 있으니, 여러 화합물을 견줄 때는 한 출처의 표기로 통일하세요. 값이 중요하면 RDKit·SwissADME와 한 번 대조해 보세요.</p>
+      <p class="hint">TPSA는 Ertl 등(2000)의 조각 기여값으로 계산합니다. 회전 가능 결합은 고리에 속하지 않는 단일결합 중 <b>양쪽 원자에 무거운 이웃이 2개 이상이고 아마이드 C–N이 아닌 것</b>을 셉니다(RDKit strict 와 같은 취지). PubChem 은 아마이드 C–N 도 세므로 아마이드가 있는 분자에서는 PubChem 값이 1~2개 많습니다 — 두 출처를 섞어 쓰지 마세요. 입체화학(@, /)은 물성 계산에 쓰이지 않아 무시합니다. 방향족 인식은 <b>써 넣은 표기를 그대로</b> 따릅니다 — 같은 분자라도 소문자 방향족 표기(ChEMBL)와 대문자 Kekulé 표기(PubChem)에서 TPSA가 몇 Å² 달라질 수 있으니, 여러 화합물을 견줄 때는 한 출처의 표기로 통일하세요. 값이 중요하면 RDKit·SwissADME와 한 번 대조해 보세요.</p>
     </div>
   </section>
   <section id="sar" class="view xt" hidden>
@@ -2305,6 +2408,7 @@ nav.tools .toolrow a[hidden]{display:none}
       <div class="panel-head"><h2>쓰는 법</h2></div>
       <ul class="steps">
         <li><b>사칙연산과 괄호</b> — <code>(2.5 + 1) * 4</code></li>
+        <li><b>함수</b> — <code>sqrt(16)</code> · <code>ln(2)</code> · <code>log(1000)</code> · <code>exp(1)</code> · <code>abs(-3)</code> (단위 없는 값에만, sqrt 는 제곱 단위면 가능)</li>
         <li><b>단위</b> — 질량 g·mg·µg·ng·kg · 부피 L·mL·µL · 몰 mol·mmol·µmol·nmol·pmol · 농도 M·mM·µM·nM·pM, mg/mL 같은 조합 · 시간 s·min·h·d · 길이 m·cm·mm·µm·nm · 그 밖에 %, g/mol, rpm 같은 단위도 글자 그대로 따라갑니다</li>
         <li><b>바꾸기</b> — <code>0.5 mg/mL in µg/µL</code> 또는 <code>-> µg/µL</code></li>
         <li><b>이름 붙이기</b> — <code>mw = 180.16 g/mol</code> 처럼 적으면 아래 줄에서 <code>mw</code>로 씁니다</li>
@@ -4094,10 +4198,14 @@ function welch(a,b){if(a.length<2||b.length<2)return NaN;var va=sd(a)*sd(a)/a.le
 function stars(p){return !isFinite(p)?'':p<0.001?'***':p<0.01?'**':p<0.05?'*':'ns'}
 /* ---------- parse & compute ---------- */
 var res=null;
-function parse(){var rows=[],skip=0,w=[];String(state.text).split(/\r?\n/).forEach(function(line){if(!line.trim())return;var c=line.split(/\t|,(?=\s*\S)|;|\s{2,}/).map(function(x){return x.trim()});if(c.length<3)c=line.trim().split(/\s+/);
-    if(c.length<3)return;var g,s,t,r;if(c.length>=4){g=c[0];s=c[1];t=num(c[2]);r=num(c[3])}else{s=c[0];g=c[0];t=num(c[1]);r=num(c[2])}
+function parse(){var rows=[],skip=0,w=[],wide=0,numName=0;String(state.text).split(/\r?\n/).forEach(function(line){if(!line.trim())return;var c=line.split(/\t|,(?=\s*\S)|;|\s{2,}/).map(function(x){return x.trim()});if(c.length<3)c=line.trim().split(/\s+/);
+    if(c.length<3)return;if(c.length>wide)wide=c.length;var g,s,t,r;if(c.length>=4){g=c[0];s=c[1];t=num(c[2]);r=num(c[3])}else{s=c[0];g=c[0];t=num(c[1]);r=num(c[2])}
+    if(c.length>=4&&isFinite(num(c[1])))numName++;
     if(!isFinite(t)||!isFinite(r)){if(/undet|n\/?a|^-$/i.test(c.slice(-2).join(' ')))skip++;return}rows.push({g:g,s:s,t:t,r:r})});
-  if(skip)w.push('Ct가 없는(Undetermined 등) 줄 '+skip+'개를 뺐습니다.');return {rows:rows,w:w}}
+  if(skip)w.push('Ct가 없는(Undetermined 등) 줄 '+skip+'개를 뺐습니다.');
+  if(wide>4)w.push('줄마다 칸이 '+wide+'개입니다. 앞 4칸(그룹·샘플·표적 Ct·기준 Ct)만 읽고 나머지는 버렸습니다 — 열 순서가 이와 다르면 결과가 틀립니다. 한 well이 한 줄이어야 하고, technical replicate는 같은 샘플 이름으로 여러 줄에 적으세요.');
+  if(numName&&rows.length)w.push('샘플 이름 칸(두 번째)에 숫자가 들어 있는 줄이 '+numName+'개입니다. 열이 한 칸씩 밀렸는지 확인하세요 — 3칸이면 샘플·표적·기준, 4칸이면 그룹·샘플·표적·기준입니다.');
+  return {rows:rows,w:w}}
 function compute(){var P=parse(),rows=P.rows,w=P.w.slice(),groups=[],gmap={},smap={};
   rows.forEach(function(x){if(!gmap[x.g]){gmap[x.g]={name:x.g,samples:[]};groups.push(gmap[x.g])}var key=x.g+'\u0001'+x.s;if(!smap[key]){smap[key]={g:x.g,s:x.s,t:[],r:[]};gmap[x.g].samples.push(smap[key])}smap[key].t.push(x.t);smap[key].r.push(x.r)});
   var sel=$('qp-ctrl');sel.innerHTML=groups.map(function(g){return '<option>'+esc(g.name)+'</option>'}).join('');
@@ -4501,11 +4609,13 @@ function compute(){var s=st(),w=[],t1='',t2='';out=[];
     var dm=sv/V1*100/X;if(dm>0.0001)w.push('원액이 DMSO라면 최고 농도 well의 DMSO가 '+f(dm,3)+'%이고, 단계마다 '+fd+'배씩 줄어듭니다. vehicle 농도를 같게 하려면 \'DMSO에서 단계 희석\'을 쓰거나 희석 배지에 같은 % DMSO를 넣으세요.'+(dm>0.5?' 0.5%를 넘으면 세포 독성이 생길 수 있어요.':''));
   }else{var p=num(s.dp),dmin=num(s.dmin)||10;if(!(p>0&&p<100)){$('sd-sum').innerHTML='<p class="hint">최종 DMSO %를 넣으세요.</p>';return}
     var DF=100/p,TOPD=TOP*DF,dose=need,dmsoIn=dose*(X/DF),Dd=Math.max(Math.ceil(dmsoIn),dmin),Td=Dd/(fd-1),V1d=Dd+Td,svd=TOPD*V1d/SO;
+    var tooDilute=TOPD>SO*(1+1e-12);
+    if(tooDilute)w.push('①의 1번 DMSO 용액('+cc(TOPD,s.tu)+')이 원액('+cc(SO,s.su)+')보다 진해서 만들 수 없습니다. 원액을 더 진하게 준비하거나, 최종 DMSO를 '+f(100*TOP/SO*100,3)+'% 이상으로 올리거나(지금 '+f(p,3)+'%), well에 넣을 약물 용액 부피를 늘리세요.');
     sum+='<div><span class="cap">DMSO 튜브 (희석액 / 옮길 양)</span><span class="big2">'+v(Dd)+' / '+v(Td)+'</span></div><div><span class="cap">투여 용액 (농도마다)</span><span class="big2">DMSO '+v(dmsoIn)+' + 배지 '+v(dose-dmsoIn)+'</span></div>';
     $('sd-h1').textContent='① DMSO에서 단계 희석 (최종 농도 × '+f(DF,0)+')';$('sd-h2').textContent='② 배지에 섞어 투여 용액 만들기 (최종 농도 × '+f(X,2)+', well마다 '+v(va)+')';
     t1='<thead><tr><th>#</th><th>DMSO 용액 농도</th><th>만드는 법</th></tr></thead><tbody>';
     t2='<thead><tr><th>#</th><th>최종 농도</th><th>투여 용액</th><th>만드는 법</th></tr></thead><tbody>';
-    fin.forEach(function(c,i){var how=i===0?'원액 '+v(svd)+' + DMSO '+v(V1d-svd)+' → '+v(V1d)+'에서 '+v(Td)+'를 다음 튜브로':'DMSO '+v(Dd)+'에 앞 튜브 '+v(Td)+' 넣고 섞기'+(i<n-1?' → '+v(Td)+'를 다음 튜브로':'');
+    fin.forEach(function(c,i){var how=i===0?(tooDilute?'만들 수 없음 — 원액이 '+cc(SO,s.su)+'뿐입니다':'원액 '+v(svd)+' + DMSO '+v(V1d-svd)+' → '+v(V1d)+'에서 '+v(Td)+'를 다음 튜브로'):'DMSO '+v(Dd)+'에 앞 튜브 '+v(Td)+' 넣고 섞기'+(i<n-1?' → '+v(Td)+'를 다음 튜브로':'');
       t1+='<tr><td class="n">'+(i+1)+'</td><td class="n">'+cc(c*DF,s.tu)+'</td><td>'+how+'</td></tr>';
       t2+='<tr><td class="n">'+(i+1)+'</td><td class="n">'+cc(c,s.tu)+'</td><td class="n">'+cc(c*X,s.tu)+'</td><td>배지 '+v(dose-dmsoIn)+' + ①의 '+(i+1)+'번 '+v(dmsoIn)+'</td></tr>';out.push([i+1,cc(c,s.tu),cc(c*DF,s.tu),how,'배지 '+v(dose-dmsoIn)+' + DMSO 용액 '+v(dmsoIn)])});
     t1+='</tbody>';t2+='<tr><td class="n">0</td><td class="n">0 (vehicle)</td><td class="n">0</td><td>배지 '+v(dose-dmsoIn)+' + DMSO만 '+v(dmsoIn)+'</td></tr></tbody>';
@@ -5404,7 +5514,21 @@ function parse(tokens,vars){var p=0;
     if(tk.t==='-'){p++;var v=prim();return {v:-v.v,d:v.d}}
     if(tk.t==='+'){p++;return prim()}
     if(tk.t==='n'){p++;var val={v:tk.v,d:{}};return withUnits(val)}
-    if(tk.t==='w'){p++;
+    if(tk.t==='w'){
+      /* 함수: sqrt·ln·log·exp·abs — 단위 없는 값에만 */
+      var FN={sqrt:Math.sqrt,ln:Math.log,log:function(x){return Math.log(x)/Math.LN10},log10:function(x){return Math.log(x)/Math.LN10},exp:Math.exp,abs:Math.abs};
+      if(FN[tk.v]&&tokens[p+1]&&tokens[p+1].t==='('){
+        var fn=FN[tk.v],nm=tk.v;p+=2;var arg=expr();
+        if(!eat(')'))throw new Error('괄호를 닫아 주세요');
+        if(Object.keys(arg.d).length){
+          if(nm==='sqrt'){var hd={},okh=true;Object.keys(arg.d).forEach(function(k){if(arg.d[k]%2)okh=false;hd[k]=arg.d[k]/2});
+            if(!okh)throw new Error('sqrt 안의 단위가 제곱이 아니라 제곱근을 낼 수 없어요');
+            return {v:Math.sqrt(arg.v),d:hd}}
+          if(nm==='abs')return {v:Math.abs(arg.v),d:arg.d};
+          throw new Error(nm+' 안에는 단위 없는 값만 넣을 수 있어요');}
+        if((nm==='sqrt'&&arg.v<0)||((nm==='ln'||nm==='log'||nm==='log10')&&arg.v<=0))throw new Error(nm+'에 넣을 수 없는 값이에요');
+        return {v:fn(arg.v),d:{}};}
+      p++;
       if(vars[tk.v])return {v:vars[tk.v].v,d:vars[tk.v].d};
       var u=unitOf(tk.v);if(u)return withUnits({v:u.f,d:u.d},true);
       var d={};d[tk.v]=1;return {v:1,d:d}}
@@ -5851,7 +5975,11 @@ function fit(P,mode,zero){
   P.forEach(function(p){var w=wOf(p.x,mode),e=p.y-(a+b*p.x);res.push(e);ssr+=w*e*e;sst+=w*(p.y-ybar)*(p.y-ybar)});
   var df=P.length-(zero==='zero'?1:2),
       sy=df>0?Math.sqrt(res.reduce(function(s2,e){return s2+e*e},0)/df):NaN;
-  return {a:a,b:b,r2:sst?1-ssr/sst:NaN,sy:sy,df:df,res:res};}
+  /* 가중치를 쓰면 잔차 분산이 농도에 따라 달라진다: Var(y)=s0²/w(x).
+     LOD·LOQ 는 낮은 농도에서 정의하므로 가장 낮은 표준 농도에서의 표준편차를 쓴다. */
+  var s0=df>0?Math.sqrt(ssr/df):NaN,xlo=P.length?P[0].x:NaN,
+      syLod=(mode==='1'||!isFinite(s0))?sy:s0/Math.sqrt(wOf(xlo,mode));
+  return {a:a,b:b,r2:sst?1-ssr/sst:NaN,sy:sy,syLod:syLod,xlo:xlo,df:df,res:res};}
 
 function parseStd(){var out=[];
   L.rows(st().std).forEach(function(c){var x=num(c[0]);if(!isFinite(x))return;
@@ -5875,10 +6003,11 @@ function compute(){
   rsds.forEach(function(v,i){if(isFinite(v)&&v>5)w.push('표준 '+P[i].x+' '+u+': 반복 주입 %RSD '+f(v,1)+'% (5% 이하 권장)')});
   if(r.r2<0.995)w.push('r² = '+f(r.r2,5)+' 로 0.995보다 낮습니다. 가중치를 바꾸거나 범위를 줄여 보세요.');
   if(s.w==='1'&&P[P.length-1].x/P[0].x>=100)w.push('농도 범위가 100배를 넘습니다. 가중치 1/x 또는 1/x²를 쓰면 낮은 농도의 오차가 줄어듭니다.');
-  var lod=isFinite(r.sy)&&r.b?3.3*r.sy/r.b:NaN,loq=isFinite(r.sy)&&r.b?10*r.sy/r.b:NaN;
+  var sL=isFinite(r.syLod)?r.syLod:r.sy;
+  var lod=isFinite(sL)&&r.b?3.3*sL/r.b:NaN,loq=isFinite(sL)&&r.b?10*sL/r.b:NaN;
   if(isFinite(loq)&&loq>P[0].x)w.push('계산된 LOQ('+sig(loq)+' '+u+')가 가장 낮은 표준 농도보다 높습니다. 최저 정량한계를 다시 잡으세요.');
   $('hp-eq').innerHTML='<p style="font-size:16px;margin:0 0 4px"><b>면적 = '+sig(r.b)+' × 농도'+(r.a>=0?' + ':' − ')+sig(Math.abs(r.a))+'</b></p>'+
-    '<p class="hint" style="margin:0">r² = '+f(r.r2,5)+' · 잔차 표준편차 σ = '+sig(r.sy)+' · 가중치 '+(s.w==='1'?'없음':s.w)+(s.zero==='zero'?' · 절편 0 고정':'')+
+    '<p class="hint" style="margin:0">r² = '+f(r.r2,5)+' · 잔차 표준편차 σ = '+sig(r.sy)+(s.w!=='1'&&isFinite(r.syLod)?' (LOD·LOQ 에는 최저 표준 '+sig(r.xlo)+' '+esc(u)+'에서의 σ '+sig(r.syLod)+'를 씀)':'')+' · 가중치 '+(s.w==='1'?'없음':s.w)+(s.zero==='zero'?' · 절편 0 고정':'')+
     ' · <b>LOD '+sig(lod)+' '+esc(u)+'</b> · <b>LOQ '+sig(loq)+' '+esc(u)+'</b> · 범위 '+sig(P[0].x)+'–'+sig(P[P.length-1].x)+' '+esc(u)+'</p>';
   $('hp-tab').innerHTML='<thead><tr><th>농도 ('+esc(u)+')</th><th>평균 면적</th><th>n</th><th>%RSD</th><th>역산 농도</th><th>오차 (%)</th><th>판정</th></tr></thead><tbody>'+
     back.map(function(x,i){return '<tr><td class="n">'+sig(x.p.x)+'</td><td class="n">'+sig(x.p.y)+'</td><td class="n">'+x.p.n+'</td>'+
@@ -6519,6 +6648,588 @@ document.addEventListener('paste',function(e){if((location.hash||'').indexOf('#i
   var it=e.clipboardData&&e.clipboardData.items;if(!it)return;
   for(var i=0;i<it.length;i++)if(it[i].type.indexOf('image')===0){add(it[i].getAsFile());break}});
 renderInputs();load();
+})();
+</script>
+<script>
+(function(){
+'use strict';
+var L=window.LT,$=L.$,esc=L.esc,num=L.num,f=L.f;
+var D0={mode:'nuc',scale:'',imgs:[],cur:0,ov:'1',
+  nch:'b',ninv:'0',nth:'',nblur:'1',nmin:'30',nmax:'20000',nsplit:'1',nsep:'8',nedge:'1',
+  tissue:'0.15',dth:'',d2:'0.4',d3:'0.7',
+  ca:'g',cb:'r',ta:'',tb:'',cmask:'both',
+  mch:'g',ring:'nuc',rw:'3',pth:'',bgsub:'1'};
+var S=L.store('lab-tools-micro-v1','micro',function(){var o={};for(var k in D0)o[k]=JSON.parse(JSON.stringify(D0[k]));return o},
+  function(s){return s&&Array.isArray(s.imgs)},function(){renderInputs();load()});
+function st(){return S.get()}
+var DATA=null,W=0,H=0,MAXW=1600,BATCH=null,LASTRES=null,BUSY=false;
+
+/* ---------- 색분해 (Ruifrok-Johnston) ---------- */
+var STAINS=[[0.65,0.70,0.29],[0.07,0.99,0.11],[0.27,0.57,0.78]]; /* H, E, DAB */
+function unit(v){var n=Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]);return n>0?[v[0]/n,v[1]/n,v[2]/n]:v}
+function inv3(m){
+  var a=m[0][0],b=m[0][1],c=m[0][2],d=m[1][0],e=m[1][1],g=m[1][2],h=m[2][0],i=m[2][1],j=m[2][2];
+  var det=a*(e*j-g*i)-b*(d*j-g*h)+c*(d*i-e*h);
+  if(!det)return null;
+  return [[(e*j-g*i)/det,(c*i-b*j)/det,(b*g-c*e)/det],
+          [(g*h-d*j)/det,(a*j-c*h)/det,(c*d-a*g)/det],
+          [(d*i-e*h)/det,(b*h-a*i)/det,(a*e-b*d)/det]];
+}
+var M3=STAINS.map(unit),MINV=inv3(M3);
+function deconv(){ /* → {h,d,tot} 광학밀도 지도 */
+  var n=W*H,hm=new Float32Array(n),dm=new Float32Array(n),tm=new Float32Array(n),LOG=Math.LN10;
+  for(var p=0,i=0;p<n;p++,i+=4){
+    var r=-Math.log(Math.max(DATA[i],1)/255)/LOG,
+        g=-Math.log(Math.max(DATA[i+1],1)/255)/LOG,
+        b=-Math.log(Math.max(DATA[i+2],1)/255)/LOG;
+    hm[p]=r*MINV[0][0]+g*MINV[1][0]+b*MINV[2][0];
+    dm[p]=r*MINV[0][2]+g*MINV[1][2]+b*MINV[2][2];
+    tm[p]=(r+g+b)/3;
+  }
+  return {h:hm,d:dm,tot:tm};
+}
+var DEC=null;
+function dec(){if(!DEC)DEC=deconv();return DEC}
+
+/* ---------- 채널 값 (0–255 로 맞춤) ---------- */
+function channel(ch){
+  var n=W*H,out=new Float32Array(n),p,i;
+  if(ch==='hema'||ch==='dab'){
+    var D=dec(),src=ch==='hema'?D.h:D.d;
+    for(p=0;p<n;p++)out[p]=Math.max(0,Math.min(255,src[p]*255/2));
+    return out;}
+  for(p=0,i=0;p<n;p++,i+=4){
+    out[p]=ch==='r'?DATA[i]:ch==='g'?DATA[i+1]:ch==='b'?DATA[i+2]:
+      (0.299*DATA[i]+0.587*DATA[i+1]+0.114*DATA[i+2]);}
+  return out;
+}
+/* ---------- 흐리기 (박스 3회 ≈ 가우시안) ---------- */
+function blur(src,r){
+  if(!(r>0))return src;
+  var n=W*H,a=new Float32Array(src),b=new Float32Array(n),x,y,s,c,i;
+  for(var pass=0;pass<3;pass++){
+    for(y=0;y<H;y++){var row=y*W;
+      for(x=0;x<W;x++){s=0;c=0;
+        for(i=-r;i<=r;i++){var xx=x+i;if(xx<0||xx>=W)continue;s+=a[row+xx];c++;}
+        b[row+x]=s/c;}}
+    for(x=0;x<W;x++){
+      for(y=0;y<H;y++){s=0;c=0;
+        for(i=-r;i<=r;i++){var yy=y+i;if(yy<0||yy>=H)continue;s+=b[yy*W+x];c++;}
+        a[y*W+x]=s/c;}}
+  }
+  return a;
+}
+/* ---------- Otsu (실수 배열) ---------- */
+function otsuF(v,mask,lo,hi){
+  var bins=256,hist=new Float64Array(bins),n=0,p;
+  if(lo==null){lo=Infinity;hi=-Infinity;
+    for(p=0;p<v.length;p++){if(mask&&!mask[p])continue;if(v[p]<lo)lo=v[p];if(v[p]>hi)hi=v[p];}}
+  if(!(hi>lo))return lo;
+  for(p=0;p<v.length;p++){if(mask&&!mask[p])continue;
+    var b=Math.floor((v[p]-lo)/(hi-lo)*(bins-1));if(b<0)b=0;if(b>bins-1)b=bins-1;hist[b]++;n++;}
+  if(!n)return lo;
+  var sum=0;for(var t=0;t<bins;t++)sum+=t*hist[t];
+  var sumB=0,wB=0,mx=-1,th=0;
+  for(var k=0;k<bins;k++){wB+=hist[k];if(!wB)continue;var wF=n-wB;if(!wF)break;
+    sumB+=k*hist[k];var mB=sumB/wB,mF=(sum-sumB)/wF,bet=wB*wF*(mB-mF)*(mB-mF);
+    if(bet>mx){mx=bet;th=k;}}
+  return lo+th/(bins-1)*(hi-lo);
+}
+/* ---------- 연결 성분 ---------- */
+function labelCC(mask){
+  var n=W*H,lab=new Int32Array(n),stack=new Int32Array(n),objs=[],id=0;
+  for(var p=0;p<n;p++){
+    if(!mask[p]||lab[p])continue;
+    id++;var top=0;stack[top++]=p;lab[p]=id;
+    var area=0,sx=0,sy=0,minx=W,maxx=0,miny=H,maxy=0,edge=0;
+    while(top){
+      var q=stack[--top],x=q%W,y=(q-x)/W;
+      area++;sx+=x;sy+=y;
+      if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;
+      if(x===0||y===0||x===W-1||y===H-1)edge=1;
+      /* 4-이웃 */
+      if(x>0&&mask[q-1]&&!lab[q-1]){lab[q-1]=id;stack[top++]=q-1;}
+      if(x<W-1&&mask[q+1]&&!lab[q+1]){lab[q+1]=id;stack[top++]=q+1;}
+      if(y>0&&mask[q-W]&&!lab[q-W]){lab[q-W]=id;stack[top++]=q-W;}
+      if(y<H-1&&mask[q+W]&&!lab[q+W]){lab[q+W]=id;stack[top++]=q+W;}
+    }
+    objs.push({id:id,area:area,cx:sx/area,cy:sy/area,w:maxx-minx+1,h:maxy-miny+1,edge:edge});
+  }
+  return {lab:lab,n:id,objs:objs};
+}
+/* ---------- 거리 변환 (chamfer 3-4) ---------- */
+function distMap(mask){
+  var n=W*H,d=new Float32Array(n),INF=1e9,x,y,p;
+  for(p=0;p<n;p++)d[p]=mask[p]?INF:0;
+  for(y=0;y<H;y++)for(x=0;x<W;x++){p=y*W+x;if(!d[p])continue;
+    var m=d[p];
+    if(x>0)m=Math.min(m,d[p-1]+3);
+    if(y>0)m=Math.min(m,d[p-W]+3);
+    if(x>0&&y>0)m=Math.min(m,d[p-W-1]+4);
+    if(x<W-1&&y>0)m=Math.min(m,d[p-W+1]+4);
+    d[p]=m;}
+  for(y=H-1;y>=0;y--)for(x=W-1;x>=0;x--){p=y*W+x;if(!d[p])continue;
+    var m2=d[p];
+    if(x<W-1)m2=Math.min(m2,d[p+1]+3);
+    if(y<H-1)m2=Math.min(m2,d[p+W]+3);
+    if(x<W-1&&y<H-1)m2=Math.min(m2,d[p+W+1]+4);
+    if(x>0&&y<H-1)m2=Math.min(m2,d[p+W-1]+4);
+    d[p]=m2;}
+  for(p=0;p<n;p++)d[p]/=3; /* 픽셀 단위로 */
+  return d;
+}
+/* ---------- 분수령 비슷하게: 거리 지도의 봉우리를 씨앗으로 다중 BFS ---------- */
+function splitMask(mask,minSep){
+  var d=distMap(mask),n=W*H,cand=[],p,x,y;
+  var r=Math.max(1,Math.round(minSep/2));
+  for(y=0;y<H;y++)for(x=0;x<W;x++){p=y*W+x;if(!mask[p]||d[p]<1.2)continue;
+    var best=true;
+    for(var dy=-r;dy<=r&&best;dy++){var yy=y+dy;if(yy<0||yy>=H)continue;
+      for(var dx=-r;dx<=r;dx++){var xx=x+dx;if(xx<0||xx>=W)continue;
+        var q=yy*W+xx;if(d[q]>d[p]+1e-6){best=false;break;}}}
+    if(best)cand.push(p);}
+  cand.sort(function(a,b){return d[b]-d[a]});
+  var seeds=[],sep2=minSep*minSep;
+  for(var i=0;i<cand.length;i++){
+    var cp=cand[i],cx=cp%W,cy=(cp-cx)/W,ok=true;
+    for(var j=0;j<seeds.length;j++){var sp=seeds[j],sx=sp%W,sy=(sp-sx)/W;
+      if((cx-sx)*(cx-sx)+(cy-sy)*(cy-sy)<sep2){ok=false;break;}}
+    if(ok)seeds.push(cp);
+    if(seeds.length>20000)break;}
+  var lab=new Int32Array(n),qq=new Int32Array(n),head=0,tail=0;
+  seeds.forEach(function(sp,k){lab[sp]=k+1;qq[tail++]=sp;});
+  while(head<tail){
+    var cur=qq[head++],cx2=cur%W,cy2=(cur-cx2)/W,id=lab[cur];
+    if(cx2>0&&mask[cur-1]&&!lab[cur-1]){lab[cur-1]=id;qq[tail++]=cur-1;}
+    if(cx2<W-1&&mask[cur+1]&&!lab[cur+1]){lab[cur+1]=id;qq[tail++]=cur+1;}
+    if(cy2>0&&mask[cur-W]&&!lab[cur-W]){lab[cur-W]=id;qq[tail++]=cur-W;}
+    if(cy2<H-1&&mask[cur+W]&&!lab[cur+W]){lab[cur+W]=id;qq[tail++]=cur+W;}
+  }
+  var objs=[];
+  for(var k2=0;k2<seeds.length;k2++)objs.push({id:k2+1,area:0,cx:0,cy:0,edge:0});
+  for(p=0;p<n;p++){var id2=lab[p];if(!id2)continue;var o=objs[id2-1];
+    var px=p%W,py=(p-px)/W;o.area++;o.cx+=px;o.cy+=py;
+    if(px===0||py===0||px===W-1||py===H-1)o.edge=1;}
+  objs.forEach(function(o){if(o.area){o.cx/=o.area;o.cy/=o.area;}});
+  return {lab:lab,n:seeds.length,objs:objs,dist:d,seeds:seeds};
+}
+/* ---------- 둘레·원형도 ---------- */
+function perim(lab,id){
+  var n=W*H,c=0;
+  for(var p=0;p<n;p++){if(lab[p]!==id)continue;
+    var x=p%W,y=(p-x)/W;
+    if(x===0||lab[p-1]!==id)c++;
+    if(x===W-1||lab[p+1]!==id)c++;
+    if(y===0||lab[p-W]!==id)c++;
+    if(y===H-1||lab[p+W]!==id)c++;}
+  return c;
+}
+
+/* ---------- 모드별 계산 ---------- */
+function nucAnalyze(s){
+  var ch=channel(s.nch),r=Math.max(0,Math.round(num(s.nblur)||0));
+  var sm=blur(ch,r),inv=s.ninv==='1';
+  var th=s.nth===''||s.nth==null?otsuF(sm):num(s.nth);
+  var n=W*H,mask=new Uint8Array(n);
+  for(var p=0;p<n;p++)mask[p]=(inv?sm[p]<=th:sm[p]>=th)?1:0;
+  var cc=s.nsplit==='1'?splitMask(mask,Math.max(2,Math.round(num(s.nsep)||8))):labelCC(mask);
+  var mn=num(s.nmin)||0,mx=num(s.nmax)||1e12,edgeOk=s.nedge==='1';
+  var keep=cc.objs.filter(function(o){return o.area>=mn&&o.area<=mx&&(edgeOk||!o.edge)});
+  var sc=num(s.scale)||0,area1=sc?sc*sc:1;
+  keep.forEach(function(o){
+    var sum=0,c=0;
+    for(var p2=0;p2<n;p2++)if(cc.lab[p2]===o.id){sum+=ch[p2];c++;}
+    o.mean=c?sum/c:0;o.um2=o.area*area1;
+    var pe=perim(cc.lab,o.id)*Math.PI/4; /* 디지털 경계 보정 (Crofton) */
+    o.perim=pe;o.circ=pe>0?Math.min(1,4*Math.PI*o.area/(pe*pe)):0;});
+  var areas=keep.map(function(o){return o.area}),ints=keep.map(function(o){return o.mean});
+  var mm2=sc?(W*sc/1000)*(H*sc/1000):0;
+  return {mode:'nuc',count:keep.length,th:th,objs:keep,lab:cc.lab,
+    areaMean:avg(areas),areaSD:sdv(areas),intMean:avg(ints),intSD:sdv(ints),
+    umMean:sc?avg(areas)*area1:null,density:mm2?keep.length/mm2:null,
+    split:s.nsplit==='1',seeds:cc.seeds?cc.seeds.length:null,fieldMM2:mm2||null};
+}
+function ihcAnalyze(s){
+  var D=dec(),n=W*H,tis=num(s.tissue),mask=new Uint8Array(n),tp=0;
+  for(var p=0;p<n;p++){if(D.tot[p]>=tis){mask[p]=1;tp++;}}
+  if(!tp)return {mode:'ihc',tissuePx:0,note:'조직으로 인식된 화소가 없습니다. 조직 임계값을 낮춰 보세요.'};
+  var th=s.dth===''||s.dth==null?otsuF(D.d,mask):num(s.dth);
+  var d2=num(s.d2),d3=num(s.d3),pos=0,sum=0,wk=0,md=0,st2=0,posMask=new Uint8Array(n);
+  for(var p2=0;p2<n;p2++){if(!mask[p2])continue;var v=D.d[p2];
+    if(v>=th){pos++;sum+=v;posMask[p2]=1;
+      if(v>=d3)st2++;else if(v>=d2)md++;else wk++;}}
+  var pct=pos/tp*100,pw=wk/tp*100,pm=md/tp*100,ps=st2/tp*100;
+  var sc=num(s.scale)||0;
+  return {mode:'ihc',tissuePx:tp,posPx:pos,pct:pct,meanOD:pos?sum/pos:0,th:th,
+    weak:pw,mod:pm,strong:ps,hscore:1*pw+2*pm+3*ps,posMask:posMask,
+    tissueUm2:sc?tp*sc*sc:null,posUm2:sc?pos*sc*sc:null,tisTh:tis};
+}
+function colocAnalyze(s){
+  var A=channel(s.ca),B=channel(s.cb),n=W*H;
+  var ta=s.ta===''||s.ta==null?otsuF(A):num(s.ta),tb=s.tb===''||s.tb==null?otsuF(B):num(s.tb);
+  var useAll=s.cmask==='all',p;
+  function pearsonOn(sel){
+    var sa=0,sb=0,c=0;
+    for(var q=0;q<n;q++){if(sel&&!sel(q))continue;sa+=A[q];sb+=B[q];c++;}
+    var ma=c?sa/c:0,mb=c?sb/c:0,nu=0,da=0,db=0;
+    for(var q2=0;q2<n;q2++){if(sel&&!sel(q2))continue;
+      var x=A[q2]-ma,y=B[q2]-mb;nu+=x*y;da+=x*x;db+=y*y;}
+    return {r:(da>0&&db>0)?nu/Math.sqrt(da*db):NaN,n:c};}
+  var inSig=function(q){return A[q]>=ta||B[q]>=tb};
+  var pAll=pearsonOn(null),pSig=pearsonOn(inSig);
+  var pear=useAll?pAll.r:pSig.r,c=useAll?pAll.n:pSig.n;
+  var sumA=0,sumAcolo=0,sumB=0,sumBcolo=0,nA=0,nB=0,nAB=0,sAB=0,sAA=0,sBB=0;
+  for(p=0;p<n;p++){
+    var a=A[p],b=B[p],pa=a>=ta,pb=b>=tb;
+    if(pa){nA++;sumA+=a;if(pb)sumAcolo+=a;}
+    if(pb){nB++;sumB+=b;if(pa)sumBcolo+=b;}
+    if(pa&&pb)nAB++;
+    sAB+=a*b;sAA+=a*a;sBB+=b*b;}
+  return {mode:'coloc',pearson:pear,m1:sumA?sumAcolo/sumA:NaN,m2:sumB?sumBcolo/sumB:NaN,
+    overlap:(sAA>0&&sBB>0)?sAB/Math.sqrt(sAA*sBB):NaN,
+    nA:nA,nB:nB,nAB:nAB,pctAinB:nA?nAB/nA*100:NaN,pctBinA:nB?nAB/nB*100:NaN,
+    thA:ta,thB:tb,pixels:c,scope:useAll?'모든 화소':'신호 있는 화소',A:A,B:B,
+    rAll:pAll.r,rSig:pSig.r,nAll:pAll.n,nSig:pSig.n};
+}
+function cellAnalyze(s){
+  var nu=nucAnalyze(s),meas=channel(s.mch),n=W*H;
+  if(!nu.count)return {mode:'cell',n:0,note:'핵을 찾지 못했습니다.'};
+  var ring=s.ring==='ring',rw=Math.max(1,Math.round(num(s.rw)||3));
+  var bg=0;
+  if(s.bgsub==='1'){
+    var out=[],step=Math.max(1,Math.floor(n/20000));
+    for(var p=0;p<n;p+=step)if(!nu.lab[p])out.push(meas[p]);
+    out.sort(function(a,b){return a-b});bg=out.length?out[Math.floor(out.length/2)]:0;}
+  var byId={};nu.objs.forEach(function(o){byId[o.id]={sum:0,c:0}});
+  if(!ring){
+    for(var p2=0;p2<n;p2++){var id=nu.lab[p2];if(!id||!byId[id])continue;byId[id].sum+=meas[p2];byId[id].c++;}
+  }else{
+    /* 핵을 rw 만큼 넓힌 뒤 핵을 뺀 고리 */
+    var dil=new Int32Array(n),qq=new Int32Array(n),head=0,tail=0,dist=new Uint8Array(n);
+    for(var p3=0;p3<n;p3++)if(nu.lab[p3]){dil[p3]=nu.lab[p3];qq[tail++]=p3;}
+    while(head<tail){var cur=qq[head++],cx=cur%W,cy=(cur-cx)/W,d0=dist[cur];
+      if(d0>=rw)continue;
+      [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(dd){
+        var xx=cx+dd[0],yy=cy+dd[1];if(xx<0||yy<0||xx>=W||yy>=H)return;
+        var q=yy*W+xx;if(dil[q])return;dil[q]=dil[cur];dist[q]=d0+1;qq[tail++]=q;});}
+    for(var p4=0;p4<n;p4++){var id2=dil[p4];if(!id2||nu.lab[p4]||!byId[id2])continue;
+      byId[id2].sum+=meas[p4];byId[id2].c++;}
+  }
+  var objs=nu.objs.map(function(o){var b=byId[o.id];
+    return {id:o.id,area:o.area,cx:o.cx,cy:o.cy,mean:b&&b.c?Math.max(0,b.sum/b.c-bg):0,px:b?b.c:0}});
+  var means=objs.map(function(o){return o.mean});
+  var th=s.pth===''||s.pth==null?otsuF(new Float32Array(means)):num(s.pth);
+  var pos=objs.filter(function(o){return o.mean>=th});
+  return {mode:'cell',n:objs.length,objs:objs,lab:nu.lab,th:th,bg:bg,ring:ring,
+    posN:pos.length,posPct:objs.length?pos.length/objs.length*100:0,
+    intMean:avg(means),intSD:sdv(means),posMean:avg(pos.map(function(o){return o.mean})),nucTh:nu.th};
+}
+function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:NaN}
+function sdv(a){if(a.length<2)return NaN;var m=avg(a);return Math.sqrt(a.reduce(function(s,x){return s+(x-m)*(x-m)},0)/(a.length-1))}
+
+/* ---------- 이미지 저장소 ---------- */
+function db(){return new Promise(function(res,rej){var r;try{r=indexedDB.open('labtools-share',1)}catch(e){return rej(e)}
+  r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains('photos'))r.result.createObjectStore('photos')};
+  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function put(k,b){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('photos','readwrite');t.objectStore('photos').put(b,k);t.oncomplete=function(){d.close();res(k)};t.onerror=function(){d.close();rej(t.error)}})})}
+function get(k){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('photos','readonly'),q=t.objectStore('photos').get(k);t.oncomplete=function(){d.close();res(q.result)};t.onerror=function(){d.close();rej(t.error)}})})}
+function del(k){return db().then(function(d){return new Promise(function(res){var t=d.transaction('photos','readwrite');t.objectStore('photos').delete(k);t.oncomplete=function(){d.close();res()};t.onerror=function(){d.close();res()}})})}
+function shrink(file){return new Promise(function(res,rej){var fr=new FileReader();
+  fr.onload=function(){var im=new Image();
+    im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,sc=Math.min(1,MAXW/Math.max(w,h));
+      var c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+      var cx=c.getContext('2d');cx.imageSmoothingEnabled=false;cx.drawImage(im,0,0,c.width,c.height);
+      c.toBlob(function(b){res({blob:b,w:c.width,h:c.height,ow:w,oh:h,sc:sc})},'image/png')};
+    im.onerror=function(){rej(new Error('이미지를 읽지 못했습니다'))};im.src=fr.result};
+  fr.onerror=function(){rej(fr.error)};fr.readAsDataURL(file)})}
+function addFiles(files){
+  var list=[].slice.call(files||[]).filter(function(f2){return f2&&/^image\//.test(f2.type)});
+  if(!list.length)return;
+  L.say('mc-status','이미지 '+list.length+'장을 읽는 중…');
+  var s=st();
+  list.reduce(function(chain,file){
+    return chain.then(function(){return shrink(file).then(function(r){
+      var k='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      return put(k,r.blob).then(function(){s.imgs.push({key:k,name:file.name||('이미지 '+(s.imgs.length+1)),w:r.w,h:r.h,ow:r.ow,oh:r.oh,sc:r.sc});});});});
+  },Promise.resolve()).then(function(){
+    s.cur=s.imgs.length-1;BATCH=null;S.touch();renderTabs();load();
+    L.say('mc-status','이미지 '+s.imgs.length+'장을 넣었습니다.');
+  },function(e){L.say('mc-status','넣지 못했습니다: '+((e&&e.message)||e))});
+}
+function load(){
+  var s=st(),im0=s.imgs[s.cur];
+  DEC=null;
+  if(!im0){DATA=null;W=H=0;$('mc-wrap').hidden=true;$('mc-info').textContent='';compute();return}
+  get(im0.key).then(function(b){
+    if(!b){DATA=null;$('mc-wrap').hidden=true;compute();return}
+    var url=URL.createObjectURL(b),im=new Image();
+    im.onload=function(){
+      W=im.naturalWidth;H=im.naturalHeight;
+      var c=$('mc-c'),o=$('mc-o');c.width=W;c.height=H;o.width=W;o.height=H;
+      var cx=c.getContext('2d');cx.clearRect(0,0,W,H);cx.drawImage(im,0,0);
+      DATA=cx.getImageData(0,0,W,H).data;DEC=null;
+      $('mc-wrap').hidden=false;
+      $('mc-info').textContent=im0.name+' · '+W+' × '+H+' 픽셀'+(im0.sc<1?' (원본 '+im0.ow+' × '+im0.oh+'에서 줄임)':'')+
+        (num(st().scale)?' · 시야 '+f(W*num(st().scale)/1000,2)+' × '+f(H*num(st().scale)/1000,2)+' mm':'');
+      URL.revokeObjectURL(url);compute();};
+    im.onerror=function(){compute()};im.src=url;},function(){compute()});
+}
+
+/* ---------- 겹쳐 그리기 ---------- */
+function overlay(res){
+  var o=$('mc-o');if(!o)return;var cx=o.getContext('2d');cx.clearRect(0,0,W,H);
+  if(st().ov!=='1'||!res)return;
+  var img=cx.createImageData(W,H),d=img.data,n=W*H,p;
+  if(res.mode==='nuc'||res.mode==='cell'){
+    var keep={};(res.objs||[]).forEach(function(ob){keep[ob.id]=ob});
+    var lab=res.lab;
+    for(p=0;p<n;p++){
+      var id=lab[p];if(!id||!keep[id])continue;
+      var x=p%W,y=(p-x)/W,edge=(x===0||lab[p-1]!==id)||(x===W-1||lab[p+1]!==id)||(y===0||lab[p-W]!==id)||(y===H-1||lab[p+W]!==id);
+      var i=p*4;
+      if(edge){var posi=res.mode==='cell'&&keep[id].mean>=res.th;
+        d[i]=posi?255:60;d[i+1]=posi?80:220;d[i+2]=posi?20:255;d[i+3]=255;}
+    }
+  }else if(res.mode==='ihc'&&res.posMask){
+    for(p=0;p<n;p++)if(res.posMask[p]){var i2=p*4;d[i2]=255;d[i2+1]=0;d[i2+2]=180;d[i2+3]=90;}
+  }else if(res.mode==='coloc'){
+    for(p=0;p<n;p++){var a=res.A[p]>=res.thA,b=res.B[p]>=res.thB,i3=p*4;
+      if(a&&b){d[i3]=255;d[i3+1]=255;d[i3+2]=255;d[i3+3]=150;}
+      else if(a){d[i3]=0;d[i3+1]=255;d[i3+2]=60;d[i3+3]=60;}
+      else if(b){d[i3]=255;d[i3+1]=60;d[i3+2]=0;d[i3+3]=60;}}
+  }
+  cx.putImageData(img,0,0);
+}
+
+/* ---------- 결과 출력 ---------- */
+function compute(){
+  if(!DATA){$('mc-out').innerHTML='<p class="hint">이미지를 넣으면 계산합니다.</p>';$('mc-tab').innerHTML='';$('mc-chart').innerHTML='';$('mc-method').textContent='';return}
+  var s=st(),res;
+  try{
+    res=s.mode==='nuc'?nucAnalyze(s):s.mode==='ihc'?ihcAnalyze(s):s.mode==='coloc'?colocAnalyze(s):cellAnalyze(s);
+  }catch(e){$('mc-out').innerHTML='<p class="hint">계산하지 못했습니다: '+esc((e&&e.message)||String(e))+'</p>';return}
+  LASTRES=res;overlay(res);
+  $('mc-out').innerHTML=outHtml(res);
+  $('mc-tab').innerHTML=BATCH?batchTable():objTable(res);
+  $('mc-chart').innerHTML=chartFor(res);
+  $('mc-method').textContent=methodText(res);
+}
+function kv(rows){return '<div class="grid2">'+rows.map(function(r){
+  return '<div class="outbox"><b>'+esc(r[0])+'</b><br>'+r[1]+(r[2]?'<br><span class="hint">'+esc(r[2])+'</span>':'')+'</div>'}).join('')+'</div>'}
+function outHtml(r){
+  var s=st(),sc=num(s.scale)||0;
+  if(r.mode==='nuc'){
+    if(r.note)return '<p class="hint">'+esc(r.note)+'</p>';
+    return kv([['핵 수','<span style="font-size:1.5em">'+r.count+'</span> 개',r.split?('봉우리 '+r.seeds+'개를 씨앗으로 나눔'):'나누지 않음'],
+      ['평균 크기',f(r.areaMean,0)+' 픽셀²'+(sc?' = '+f(r.umMean,1)+' µm²':''),'표준편차 '+f(r.areaSD,0)+' 픽셀²'],
+      ['평균 세기',f(r.intMean,1)+' (0–255)','표준편차 '+f(r.intSD,1)],
+      ['밀도',r.density!=null?f(r.density,0)+' 개/mm²':'축척을 적으면 계산합니다',r.fieldMM2?'시야 '+f(r.fieldMM2,3)+' mm²':''],
+      ['임계값',f(r.th,1)+(s.nth===''?' (Otsu 자동)':' (직접 지정)'),'채널 '+chName(s.nch)+(s.ninv==='1'?' · 어두운 핵':'')]]);}
+  if(r.mode==='ihc'){
+    if(r.note)return '<p class="hint">'+esc(r.note)+'</p>';
+    return kv([['DAB 양성 면적','<span style="font-size:1.5em">'+f(r.pct,2)+'</span> %','조직 '+r.tissuePx.toLocaleString()+' 화소 중 '+r.posPx.toLocaleString()+' 화소'],
+      ['H-score','<span style="font-size:1.5em">'+f(r.hscore,0)+'</span> / 300','1×약('+f(r.weak,2)+'%) + 2×중간('+f(r.mod,2)+'%) + 3×강함('+f(r.strong,2)+'%)'],
+      ['양성 평균 OD',f(r.meanOD,3),'양성 기준 '+f(r.th,3)+(st().dth===''?' (Otsu 자동)':'')],
+      ['면적',r.posUm2!=null?f(r.posUm2,0)+' µm² / 조직 '+f(r.tissueUm2,0)+' µm²':'축척을 적으면 µm²로 바꿉니다','조직 임계값 전체 OD ≥ '+f(r.tisTh,2)]]);}
+  if(r.mode==='coloc'){
+    return kv([['Pearson r','<span style="font-size:1.5em">'+f(r.pearson,3)+'</span>',r.scope+' '+r.pixels.toLocaleString()+'개'],
+      ['두 방식 비교','모든 화소 '+f(r.rAll,3)+' · 신호 화소만 '+f(r.rSig,3),'배경이 넓으면 모든 화소 쪽이 높게 나옵니다. 보고할 때 어느 쪽인지 밝히세요'],
+      ['Manders M1 / M2',f(r.m1,3)+' / '+f(r.m2,3),'A 신호 중 B와 겹친 비중 / 그 반대'],
+      ['겹친 화소',r.nAB.toLocaleString()+' 개','A 양성 '+r.nA.toLocaleString()+' · B 양성 '+r.nB.toLocaleString()],
+      ['겹침 비율','A의 '+f(r.pctAinB,1)+'% · B의 '+f(r.pctBinA,1)+'%','임계값 A '+f(r.thA,1)+' · B '+f(r.thB,1)],
+      ['겹침 계수(overlap)',f(r.overlap,3),'Pearson 과 달리 평균을 빼지 않은 값']]);}
+  if(r.note)return '<p class="hint">'+esc(r.note)+'</p>';
+  return kv([['양성 세포','<span style="font-size:1.5em">'+f(r.posPct,1)+'</span> %',r.posN+' / '+r.n+' 개'],
+    ['평균 세기',f(r.intMean,1),'표준편차 '+f(r.intSD,1)+' · 양성만 '+f(r.posMean,1)],
+    ['양성 기준',f(r.th,1)+(st().pth===''?' (세포별 평균값에 Otsu)':' (직접 지정)'),r.ring?'핵 바깥 고리에서 측정':'핵 안쪽에서 측정'],
+    ['배경',f(r.bg,1),st().bgsub==='1'?'핵 밖 중앙값을 뺐습니다':'빼지 않았습니다']]);}
+function chName(c){return {r:'빨강',g:'초록',b:'파랑',gray:'회색(밝기)',hema:'헤마톡실린',dab:'DAB'}[c]||c}
+function objTable(r){
+  if(r.mode==='ihc'||r.mode==='coloc')return '';
+  var objs=(r.objs||[]).slice(0,200);
+  if(!objs.length)return '';
+  var head=r.mode==='cell'?['#','면적(픽셀²)','평균 세기','양성','중심 x','중심 y']:['#','면적(픽셀²)','평균 세기','원형도','중심 x','중심 y'];
+  return '<thead><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+
+    objs.map(function(o,i){return '<tr><td>'+(i+1)+'</td><td>'+o.area+'</td><td>'+f(o.mean,1)+'</td>'+
+      (r.mode==='cell'?'<td>'+(o.mean>=r.th?'<b class="ok">양성</b>':'<span class="hint">음성</span>')+'</td>':'<td>'+f(o.circ,2)+'</td>')+
+      '<td>'+f(o.cx,0)+'</td><td>'+f(o.cy,0)+'</td></tr>'}).join('')+
+    '</tbody>'+((r.objs||[]).length>200?'<tfoot><tr><td colspan="6" class="hint">앞 200개만 보여 줍니다 (CSV에는 전부 들어갑니다)</td></tr></tfoot>':'');
+}
+function batchTable(){
+  if(!BATCH||!BATCH.rows.length)return '';
+  var head=BATCH.head,rows=BATCH.rows;
+  return '<thead><tr><th>이미지</th>'+head.map(function(h){return '<th>'+esc(h)+'</th>'}).join('')+'</tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td>'+r.vals.map(function(v){return '<td>'+(v==null?'–':f(v,v>=100?0:2))+'</td>'}).join('')+'</tr>'}).join('')+
+    '</tbody><tfoot><tr><td><b>평균 ± SD</b></td>'+head.map(function(h,k){
+      var v=rows.map(function(r){return r.vals[k]}).filter(function(x){return isFinite(x)});
+      return '<td><b>'+(v.length?f(avg(v),2)+' ± '+(v.length>1?f(sdv(v),2):'–'):'–')+'</b></td>'}).join('')+'</tr></tfoot>';
+}
+function chartFor(r){
+  var vals=r.mode==='nuc'?(r.objs||[]).map(function(o){return o.area}):r.mode==='cell'?(r.objs||[]).map(function(o){return o.mean}):null;
+  if(!vals||vals.length<5)return '';
+  var lab=r.mode==='nuc'?'핵 면적 (픽셀²)':'세포별 평균 세기';
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),nb=Math.min(24,Math.max(6,Math.round(Math.sqrt(vals.length))));
+  var hist=new Array(nb).fill(0);
+  vals.forEach(function(v){var b=Math.floor((v-mn)/((mx-mn)||1)*(nb-1e-9));hist[Math.max(0,Math.min(nb-1,b))]++});
+  var W2=560,H2=190,l=46,b2=34,pw=W2-l-12,ph=H2-b2-14,top=Math.max.apply(null,hist)||1;
+  var g='<svg viewBox="0 0 '+W2+' '+H2+'" width="100%" style="max-width:'+W2+'px" role="img" aria-label="'+esc(lab)+' 분포">';
+  g+='<text x="'+l+'" y="11" font-size="11" fill="var(--muted)">'+esc(lab)+' 분포 (n='+vals.length+')</text>';
+  hist.forEach(function(c,i){var bw=pw/nb,x=l+i*bw,h=c/top*ph;
+    g+='<rect x="'+(x+1).toFixed(1)+'" y="'+(14+ph-h).toFixed(1)+'" width="'+(bw-2).toFixed(1)+'" height="'+h.toFixed(1)+'" fill="var(--accent,#2f6fed)" opacity="0.75"/>'});
+  g+='<line x1="'+l+'" y1="'+(14+ph)+'" x2="'+(l+pw)+'" y2="'+(14+ph)+'" stroke="var(--line)"/>';
+  g+='<text x="'+l+'" y="'+(H2-8)+'" font-size="10.5" fill="var(--muted)">'+f(mn,0)+'</text>';
+  g+='<text x="'+(l+pw)+'" y="'+(H2-8)+'" text-anchor="end" font-size="10.5" fill="var(--muted)">'+f(mx,0)+'</text>';
+  if(r.mode==='cell'&&isFinite(r.th)){var xt=l+(r.th-mn)/((mx-mn)||1)*pw;
+    if(xt>=l&&xt<=l+pw)g+='<line x1="'+xt.toFixed(1)+'" y1="14" x2="'+xt.toFixed(1)+'" y2="'+(14+ph)+'" stroke="#c92a2a" stroke-dasharray="4 3"/><text x="'+(xt+4).toFixed(1)+'" y="24" font-size="10" fill="#c92a2a">양성 기준</text>'}
+  return g+'</svg>';
+}
+function methodText(r){
+  var s=st(),sc=num(s.scale)||0,n=st().imgs.length;
+  var base='이미지는 브라우저에서 색·세기 조정 없이 그대로 읽어 8비트 값으로 계산했다'+(sc?' (축척 '+sc+' µm/픽셀)':'')+'. ';
+  if(r.mode==='nuc')return base+'핵은 '+chName(s.nch)+' 채널을 '+(num(s.nblur)||0)+'픽셀 박스 평활(3회) 후 '+
+    (s.nth===''?'Otsu 자동 임계값 '+f(r.th,1):'임계값 '+f(r.th,1))+'으로 이진화하고, 면적 '+s.nmin+'–'+s.nmax+' 픽셀² 범위만 남겼다'+
+    (s.nsplit==='1'?'. 붙은 핵은 거리 변환의 국소 최대점(최소 간격 '+s.nsep+'픽셀)을 씨앗으로 분수령 방식으로 나눴다':'')+
+    (s.nedge==='0'?'. 시야 가장자리에 걸친 핵은 제외했다':'')+'. 이미지 '+n+'장에서 핵 수와 면적을 재고 평균 ± SD로 보고했다.';
+  if(r.mode==='ihc')return base+'Ruifrok-Johnston 색분해(헤마톡실린·에오신·DAB 기준 벡터)로 DAB 광학밀도를 분리했다. 전체 OD ≥ '+s.tissue+
+    '인 화소를 조직으로 보고, DAB OD ≥ '+f(r.th,3)+(s.dth===''?' (Otsu 자동)':'')+'을 양성으로 셌다. 세기는 '+s.d2+'와 '+s.d3+
+    ' OD를 경계로 약·중간·강함으로 나누고 H-score = 1×%약 + 2×%중간 + 3×%강함으로 계산했다.';
+  if(r.mode==='coloc')return base+chName(s.ca)+'와 '+chName(s.cb)+' 채널에서 '+(s.cmask==='all'?'모든 화소':'한쪽이라도 임계값을 넘는 화소')+
+    '의 Pearson 상관계수(r = '+f(r.pearson,3)+'; 모든 화소 기준 '+f(r.rAll,3)+', 신호 화소 기준 '+f(r.rSig,3)+')와, 임계값(A '+f(r.thA,1)+', B '+f(r.thB,1)+(s.ta===''?', Otsu 자동':'')+') 위 신호로 Manders M1·M2 계수를 구했다. Costes 자동 임계값·무작위 치환 검정은 쓰지 않았다.';
+  return base+'핵을 '+chName(s.nch)+' 채널로 찾고(임계값 '+f(r.nucTh,1)+'), 세포마다 '+chName(s.mch)+' 채널의 '+
+    (r.ring?'핵 바깥 '+s.rw+'픽셀 고리':'핵 안쪽')+' 평균 세기를 재었다'+(s.bgsub==='1'?' (핵 밖 중앙값 '+f(r.bg,1)+'을 배경으로 뺐다)':'')+
+    '. 평균 세기 '+f(r.th,1)+(s.pth===''?' (세포별 값에 Otsu 자동)':'')+' 이상을 양성으로 보아 양성 세포 비율을 계산했다.';
+}
+
+/* ---------- 모든 이미지 ---------- */
+function runAll(){
+  var s=st();if(!s.imgs.length||BUSY)return;
+  BUSY=true;L.say('mc-status','이미지 '+s.imgs.length+'장을 계산하는 중…');
+  var head=s.mode==='nuc'?['핵 수','평균 면적(픽셀²)','평균 세기','밀도(개/mm²)']
+    :s.mode==='ihc'?['DAB 양성 %','H-score','양성 평균 OD','조직 화소']
+    :s.mode==='coloc'?['Pearson r','Manders M1','Manders M2','겹친 화소']
+    :['양성 세포 %','세포 수','평균 세기','양성 평균 세기'];
+  var rows=[],i=0,keep=s.cur;
+  function step(){
+    if(i>=s.imgs.length){
+      BATCH={head:head,rows:rows,mode:s.mode,at:Date.now()};
+      s.cur=keep;S.touch();BUSY=false;
+      L.say('mc-status','이미지 '+rows.length+'장을 계산했습니다. 아래 표에 평균 ± SD가 있습니다.');
+      load();return;}
+    s.cur=i;
+    var im0=s.imgs[i];
+    get(im0.key).then(function(b){
+      return new Promise(function(res){
+        var url=URL.createObjectURL(b),im=new Image();
+        im.onload=function(){
+          var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+          var cx=c.getContext('2d');cx.drawImage(im,0,0);
+          W=c.width;H=c.height;DATA=cx.getImageData(0,0,W,H).data;DEC=null;
+          var r=s.mode==='nuc'?nucAnalyze(s):s.mode==='ihc'?ihcAnalyze(s):s.mode==='coloc'?colocAnalyze(s):cellAnalyze(s);
+          var vals=s.mode==='nuc'?[r.count,r.areaMean,r.intMean,r.density]
+            :s.mode==='ihc'?[r.pct,r.hscore,r.meanOD,r.tissuePx]
+            :s.mode==='coloc'?[r.pearson,r.m1,r.m2,r.nAB]
+            :[r.posPct,r.n,r.intMean,r.posMean];
+          rows.push({name:im0.name,vals:vals});
+          URL.revokeObjectURL(url);res();};
+        im.onerror=function(){rows.push({name:im0.name,vals:[null,null,null,null]});res()};
+        im.src=url;});
+    }).then(function(){i++;L.say('mc-status','계산 중… '+i+'/'+s.imgs.length);setTimeout(step,0);},
+      function(){i++;setTimeout(step,0)});
+  }
+  setTimeout(step,0);
+}
+function csvOut(){
+  var s=st(),lines=[];
+  if(BATCH){
+    lines.push(['image'].concat(BATCH.head).join(','));
+    BATCH.rows.forEach(function(r){lines.push([JSON.stringify(r.name)].concat(r.vals.map(function(v){return v==null?'':(+v).toFixed(5)})).join(','))});
+  }else if(LASTRES&&(LASTRES.mode==='nuc'||LASTRES.mode==='cell')){
+    lines.push(LASTRES.mode==='cell'?'object,area_px,mean_intensity,positive,cx,cy':'object,area_px,mean_intensity,circularity,cx,cy');
+    (LASTRES.objs||[]).forEach(function(o,i){
+      lines.push([i+1,o.area,(+o.mean).toFixed(4),LASTRES.mode==='cell'?(o.mean>=LASTRES.th?1:0):(+o.circ).toFixed(4),(+o.cx).toFixed(1),(+o.cy).toFixed(1)].join(','))});
+  }else if(LASTRES){
+    var r2=LASTRES;
+    if(r2.mode==='ihc')lines=['metric,value','dab_positive_percent,'+f(r2.pct,4),'h_score,'+f(r2.hscore,2),'mean_od_positive,'+f(r2.meanOD,4),'tissue_px,'+r2.tissuePx,'positive_px,'+r2.posPx];
+    else lines=['metric,value','pearson_r,'+f(r2.pearson,4),'manders_m1,'+f(r2.m1,4),'manders_m2,'+f(r2.m2,4),'overlap,'+f(r2.overlap,4),'px_A,'+r2.nA,'px_B,'+r2.nB,'px_AB,'+r2.nAB];
+  }
+  if(!lines.length){L.say('mc-status','저장할 결과가 없습니다.');return}
+  L.save('현미경정량_'+s.mode+'_'+new Date().toISOString().slice(0,10)+'.csv',new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));
+}
+
+/* ---------- 입력 ---------- */
+var FIELDS=['mode','scale','nch','ninv','nth','nblur','nmin','nmax','nsplit','nsep','nedge',
+  'tissue','dth','d2','d3','ca','cb','ta','tb','cmask','mch','ring','rw','pth','bgsub'];
+function renderInputs(){
+  var s=st();
+  FIELDS.forEach(function(k){var el=$('mc-'+k);if(el&&el.value!==s[k])el.value=s[k]==null?'':s[k];});
+  $('mc-nucp').hidden=!(s.mode==='nuc'||s.mode==='cell');
+  $('mc-ihcp').hidden=s.mode!=='ihc';
+  $('mc-colocp').hidden=s.mode!=='coloc';
+  $('mc-cellp').hidden=s.mode!=='cell';
+  $('mc-nucp').querySelector('h2').textContent=s.mode==='cell'?'2. 핵 찾기 (세포 경계 기준)':'2. 핵 찾기';
+  renderTabs();
+}
+function renderTabs(){
+  var s=st(),el=$('mc-tabs');if(!el)return;
+  if(!s.imgs.length){el.innerHTML='';return}
+  el.innerHTML=s.imgs.map(function(im,i){
+    return '<button type="button" data-mcsel="'+i+'"'+(i===s.cur?' class="on"':'')+'>'+esc(im.name.length>18?im.name.slice(0,17)+'…':im.name)+'</button>'}).join('')+
+    '<button type="button" data-mcdel="1">이 이미지 빼기</button>';
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.id==='mc-pick'){$('mc-file').click();return}
+  if(t.id==='mc-clear'){var s0=st();s0.imgs.forEach(function(im){del(im.key)});s0.imgs=[];s0.cur=0;BATCH=null;S.touch();renderTabs();load();return}
+  if(t.id==='mc-all'){runAll();return}
+  if(t.id==='mc-ov'){var s1=st();s1.ov=s1.ov==='1'?'0':'1';S.touch();compute();return}
+  if(t.id==='mc-csv'){csvOut();return}
+  if(t.id==='mc-copy'){
+    var txt=$('mc-out')?$('mc-out').innerText.replace(/\n{2,}/g,'\n'):'';
+    if(BATCH)txt+='\n\n'+BATCH.rows.map(function(r){return r.name+'\t'+r.vals.map(function(v){return v==null?'':f(v,3)}).join('\t')}).join('\n');
+    L.copy(txt,'mc-status');return}
+  if(t.id==='mc-tostat'){
+    if(!BATCH){L.say('mc-status','먼저 "모든 이미지 한 번에"를 누르세요.');return}
+    var col=0,txt2='name\tvalue\n'+BATCH.rows.map(function(r){return r.name+'\t'+(r.vals[col]==null?'':r.vals[col])}).join('\n');
+    L.copy(txt2,'mc-status');L.say('mc-status','첫 번째 측정값을 붙여넣기용으로 복사했습니다 — 허브의 그래프·통계 칸에 붙이세요.');return}
+  var sel=t.getAttribute&&t.getAttribute('data-mcsel');
+  if(sel!=null){var s2=st();s2.cur=+sel;BATCH=BATCH;S.touch();renderTabs();load();return}
+  if(t.getAttribute&&t.getAttribute('data-mcdel')){
+    var s3=st();if(!s3.imgs.length)return;
+    var gone=s3.imgs.splice(s3.cur,1)[0];if(gone)del(gone.key);
+    s3.cur=Math.max(0,Math.min(s3.cur,s3.imgs.length-1));BATCH=null;S.touch();renderTabs();load();return}
+});
+document.addEventListener('change',function(e){
+  var id=e.target.id;if(!id||id.indexOf('mc-')!==0)return;
+  if(id==='mc-file'){addFiles(e.target.files);e.target.value='';return}
+  var k=id.slice(3);if(FIELDS.indexOf(k)<0)return;
+  var s=st();s[k]=e.target.value;S.touch();
+  if(k==='mode'){BATCH=null;renderInputs();}
+  if(k==='scale')load();else compute();
+});
+document.addEventListener('input',function(e){
+  var id=e.target.id;if(!id||id.indexOf('mc-')!==0)return;
+  var k=id.slice(3);if(FIELDS.indexOf(k)<0)return;
+  if(e.target.tagName==='SELECT')return;
+  var s=st();s[k]=e.target.value;S.touch();compute();
+});
+var drop=null;
+function wireDrop(){
+  drop=$('mc-drop');if(!drop)return;
+  ['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')})});
+  ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over')})});
+  drop.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files)addFiles(e.dataTransfer.files)});
+  document.addEventListener('paste',function(e){
+    if(!document.getElementById('micro')||document.getElementById('micro').hidden)return;
+    var it=e.clipboardData&&e.clipboardData.items;if(!it)return;
+    for(var i=0;i<it.length;i++)if(it[i].type&&/^image\//.test(it[i].type)){var f2=it[i].getAsFile();if(f2)addFiles([f2]);}
+  });
+}
+function init(){renderInputs();wireDrop();load();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.MICRO={analyze:function(data,w,h,opts){DATA=data;W=w;H=h;DEC=null;
+  var s=Object.assign({},D0,opts||{});
+  return s.mode==='nuc'?nucAnalyze(s):s.mode==='ihc'?ihcAnalyze(s):s.mode==='coloc'?colocAnalyze(s):cellAnalyze(s)},
+  deconvMatrix:function(){return {stains:M3,inv:MINV}}};
 })();
 </script>
 <script>
@@ -7276,7 +7987,9 @@ function tauInt(v){
   return Math.max(0.5,tau)}
 /* reverse cumulative averaging: drop the shortest prefix after which the mean stops drifting */
 function equil(t,v){
-  var n=v.length;if(n<20)return {idx:0,why:'점이 적어 판정하지 않았습니다'};
+  var n=v.length;
+  if(n<20){var mm=L.mean(v),ss=L.sd(v);
+    return {idx:0,mean:mm,sd:ss,why:'점이 '+n+'개뿐이라 평형 판정과 자기상관(τ)은 내지 않았습니다 — 전체 구간의 평균 ± SD만 보여 줍니다. 20점 이상 저장해 주세요',few:true};}
   var best=null;
   for(var cut=0;cut<n-10;cut+=Math.max(1,Math.floor(n/100))){
     var seg=v.slice(cut),m=L.mean(seg),sd=L.sd(seg),tau=tauInt(seg),
@@ -7315,13 +8028,13 @@ function compute(){
     return {name:names[i]||('계열 '+(i+1)),v:v,eq:eq,bl:bl,plateau:plateau,col:L.colors[i%L.colors.length],
       drift:L.linfit(P.t.slice(eq.idx),seg2)}});
   R.forEach(function(r){
-    if(r.eq&&r.eq.ok===false)w.push(r.name+': '+r.eq.why);
+    if(r.eq&&(r.eq.ok===false||r.eq.few))w.push(r.name+': '+r.eq.why);
     if(r.eq&&r.eq.idx/P.t.length>0.5)w.push(r.name+': 전체의 절반 넘게 버려야 평형에 듭니다. 시뮬레이션이 짧습니다.');
-    if(r.drift&&Math.abs(r.drift.b)*(P.t[P.t.length-1]-P.t[r.eq.idx])>(r.eq.sd||0))w.push(r.name+': 평형 구간에서도 기울기가 남아 있습니다 ('+r.drift.b.toExponential(2)+' /'+s.tu+'). 아직 떠돌고 있을 수 있습니다.');
-    if(r.eq&&r.eq.nef<20)w.push(r.name+': 독립 표본이 '+f(r.eq.nef,0)+'개뿐입니다 (20개 이상 권장). 오차가 크게 잡힙니다.');});
+    if(!r.eq.few&&r.drift&&Math.abs(r.drift.b)*(P.t[P.t.length-1]-P.t[r.eq.idx])>(r.eq.sd||0))w.push(r.name+': 평형 구간에서도 기울기가 남아 있습니다 ('+r.drift.b.toExponential(2)+' /'+s.tu+'). 아직 떠돌고 있을 수 있습니다.');
+    if(r.eq&&!r.eq.few&&r.eq.nef<20)w.push(r.name+': 독립 표본이 '+f(r.eq.nef,0)+'개뿐입니다 (20개 이상 권장). 오차가 크게 잡힙니다.');});
   $('md-tab').innerHTML='<thead><tr><th>계열</th><th>평형 시작</th><th>평균 ± SD</th><th>표준오차</th><th>자기상관 τ</th><th>독립 표본 수</th><th>평형 구간 기울기</th></tr></thead><tbody>'+
     R.map(function(r){return '<tr><td><span style="color:'+r.col+'">●</span> '+esc(r.name)+'</td>'+
-      '<td class="n">'+f(P.t[r.eq.idx],1)+' '+esc(s.tu)+'</td>'+
+      '<td class="n">'+(r.eq.few?'판정 안 함':f(P.t[r.eq.idx],1)+' '+esc(s.tu))+'</td>'+
       '<td class="n"><b>'+f(r.eq.mean,3)+'</b> ± '+f(r.eq.sd,3)+' '+esc(s.yu||'')+'</td>'+
       '<td class="n">'+f(r.eq.se,4)+'</td>'+
       '<td class="n">'+f(r.eq.tau*dt,2)+' '+esc(s.tu)+'</td>'+
@@ -7666,7 +8379,7 @@ $('sn-send').addEventListener('click',function(){
 (function(){
 'use strict';
 var L=window.LT,$=L.$,esc=L.esc,PK='lab-tools-presets-v1';
-var KEYS={bca:'lab-tools-bca-v1',molarity:'lab-tools-molarity-v1','sds-page':'lab-tools-gel-v1',dar:'lab-tools-dar-v1',dosing:'lab-tools-dose-v1',cells:'lab-tools-cells-v1',buffer:'lab-tools-buffer-v1',convert:'lab-tools-convert-v1',qpcr:'lab-tools-qpcr-v1',seq:'lab-tools-seq-v1',nano:'lab-tools-nano-v1',wb:'lab-tools-wb-v1',serial:'lab-tools-serial-v1',animal:'lab-tools-animal-v1',curve:'lab-tools-curve-v1',via:'lab-tools-via-v1',plate:'lab-tools-plate-v1',proto:'lab-tools-proto-v1',label:'lab-tools-label-v1',trans:'lab-tools-trans-v1',conc:'lab-tools-conc-v1',freezer:'lab-tools-freezer-v1',calc:'lab-tools-calc-v1',pk:'lab-tools-pk-v1',diss:'lab-tools-diss-v1',hplc:'lab-tools-hplc-v1',stab:'lab-tools-stab-v1',doe:'lab-tools-doe-v1',img:'lab-tools-img-v1',mol:'lab-tools-mol-v1',sar:'lab-tools-sar-v1',ab:'lab-tools-ab-v1',pdb:'lab-tools-pdb-v1',md:'lab-tools-md-v1'};
+var KEYS={bca:'lab-tools-bca-v1',molarity:'lab-tools-molarity-v1','sds-page':'lab-tools-gel-v1',dar:'lab-tools-dar-v1',dosing:'lab-tools-dose-v1',cells:'lab-tools-cells-v1',buffer:'lab-tools-buffer-v1',convert:'lab-tools-convert-v1',qpcr:'lab-tools-qpcr-v1',seq:'lab-tools-seq-v1',nano:'lab-tools-nano-v1',wb:'lab-tools-wb-v1',serial:'lab-tools-serial-v1',animal:'lab-tools-animal-v1',curve:'lab-tools-curve-v1',via:'lab-tools-via-v1',plate:'lab-tools-plate-v1',proto:'lab-tools-proto-v1',label:'lab-tools-label-v1',trans:'lab-tools-trans-v1',conc:'lab-tools-conc-v1',freezer:'lab-tools-freezer-v1',calc:'lab-tools-calc-v1',pk:'lab-tools-pk-v1',diss:'lab-tools-diss-v1',hplc:'lab-tools-hplc-v1',stab:'lab-tools-stab-v1',doe:'lab-tools-doe-v1',img:'lab-tools-img-v1',micro:'lab-tools-micro-v1',mol:'lab-tools-mol-v1',sar:'lab-tools-sar-v1',ab:'lab-tools-ab-v1',pdb:'lab-tools-pdb-v1',md:'lab-tools-md-v1'};
 function view(){return (location.hash||'').slice(1).split('?')[0]||'bca'}
 function vname(v){var a=document.querySelector('nav.tools a[data-view="'+v+'"]');return a?a.textContent:v}
 function all(){try{var p=JSON.parse(localStorage.getItem(PK));return p&&typeof p==='object'?p:{}}catch(e){return {}}}
@@ -7731,7 +8444,7 @@ function putAll(map){var ks=Object.keys(map);if(!ks.length)return Promise.resolv
 function b64(blob){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.onerror=function(){rej(fr.error)};fr.readAsDataURL(blob)})}
 function unb64(s){return fetch(s).then(function(r){return r.blob()})}
 var NAMES={};function toolName(k){if(!Object.keys(NAMES).length)Array.prototype.forEach.call(document.querySelectorAll('nav.tools .toolrow a'),function(a){NAMES['lab-tools-'+a.dataset.view+'-v1']=a.textContent});
-  return NAMES[k]||({'lab-tools-timers-v1':'실험 타이머','lab-tools-presets-v1':'저장해 둔 조건','lab-tools-gel-v1':'SDS-PAGE gel','lab-tools-dose-v1':'투여량 계산기','lab-tools-view':'마지막으로 연 도구','lab-tools-theme':'테마','lab-tools-bk-at':'백업 기록','lab-tools-molarity-v1':'몰농도 계산기','lab-tools-pk-v1':'약동학 (NCA)','lab-tools-diss-v1':'용출시험 · f2','lab-tools-hplc-v1':'HPLC 검량선','lab-tools-stab-v1':'안정성 · 유효기간','lab-tools-doe-v1':'실험 설계 (DoE)','lab-tools-img-v1':'이미지 정량','lab-tools-mol-v1':'저분자 물성','lab-tools-sar-v1':'SAR 표','lab-tools-ab-v1':'항체 · 단백질 개발성','lab-tools-pdb-v1':'구조 파일 보기','lab-tools-md-v1':'MD 결과 해석','lab-tools-inject-v1':'주사량 표 (투여량 · 주사량)','lab-tools-stock-v1':'재고 · 유효기한 (냉동고 · 재고)','lab-tools-dose-v1':'투여량 · 주사량','lab-tools-home-v1':'홈 · 실험 일지'})[k]||k.replace('lab-tools-','').replace(/-v1$/,'')}
+  return NAMES[k]||({'lab-tools-timers-v1':'실험 타이머','lab-tools-presets-v1':'저장해 둔 조건','lab-tools-gel-v1':'SDS-PAGE gel','lab-tools-dose-v1':'투여량 계산기','lab-tools-view':'마지막으로 연 도구','lab-tools-theme':'테마','lab-tools-bk-at':'백업 기록','lab-tools-molarity-v1':'몰농도 계산기','lab-tools-pk-v1':'약동학 (NCA)','lab-tools-diss-v1':'용출시험 · f2','lab-tools-hplc-v1':'HPLC 검량선','lab-tools-stab-v1':'안정성 · 유효기간','lab-tools-doe-v1':'실험 설계 (DoE)','lab-tools-img-v1':'이미지 정량','lab-tools-micro-v1':'현미경 이미지 정량','lab-tools-mol-v1':'저분자 물성','lab-tools-sar-v1':'SAR 표','lab-tools-ab-v1':'항체 · 단백질 개발성','lab-tools-pdb-v1':'구조 파일 보기','lab-tools-md-v1':'MD 결과 해석','lab-tools-inject-v1':'주사량 표 (투여량 · 주사량)','lab-tools-stock-v1':'재고 · 유효기한 (냉동고 · 재고)','lab-tools-dose-v1':'투여량 · 주사량','lab-tools-home-v1':'홈 · 실험 일지'})[k]||k.replace('lab-tools-','').replace(/-v1$/,'')}
 var picked=null;
 function drawPick(){var ks=keys();picked=picked||{};ks.forEach(function(k){if(picked[k]==null)picked[k]=true});
   $('bk-pick').innerHTML=ks.map(function(k){return '<label class="bk-it"><input type="checkbox" data-bk="'+k+'"'+(picked[k]?' checked':'')+'> '+esc(toolName(k))+' <span class="hint">'+size((localStorage.getItem(k)||'').length*2)+'</span></label>'}).join('')||'<p class="hint">저장된 것이 없습니다.</p>'}
@@ -7818,7 +8531,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&isNum(e.targ
 </script>
 <script>
 (function(){
-  var views=['home','bca','molarity','sds-page','dar','dosing','cells','buffer','convert','qpcr','seq','nano','wb','serial','animal','curve','via','plate','proto','label','trans','conc','freezer','photo','calc','pk','diss','hplc','stab','doe','img','mol','sar','ab','pdb','md'],VK='lab-tools-view';
+  var views=['home','bca','molarity','sds-page','dar','dosing','cells','buffer','convert','qpcr','seq','nano','wb','serial','animal','curve','via','plate','proto','label','trans','conc','freezer','photo','calc','pk','diss','hplc','stab','doe','img','micro','mol','sar','ab','pdb','md'],VK='lab-tools-view';
   var cats=document.querySelectorAll('nav.tools .cats button[data-cat]'),links=document.querySelectorAll('nav.tools .toolrow a');
   function route(){
     var raw=location.hash.replace('#',''),h=raw.split('?')[0],saved='';var MOVED={inject:'dosing',stock:'freezer'};if(MOVED[h])h=MOVED[h];try{saved=localStorage.getItem(VK)||''}catch(e){}
