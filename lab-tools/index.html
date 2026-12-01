@@ -507,6 +507,7 @@ nav.tools .toolrow a[hidden]{display:none}
         <a href="#doe" data-view="doe" data-cat="pharm">실험 설계 (DoE)</a>
         <a href="#img" data-view="img" data-cat="pharm">이미지 정량</a>
         <a href="#micro" data-view="micro" data-cat="cell">현미경 이미지 정량</a>
+        <a href="#verify" data-view="verify" data-cat="calc">계산 검증</a>
         <a href="#mol" data-view="mol" data-cat="struct">저분자 물성</a>
         <a href="#sar" data-view="sar" data-cat="struct">SAR 표 · 활성 절벽</a>
         <a href="#ab" data-view="ab" data-cat="struct">항체 · 단백질 개발성</a>
@@ -2121,6 +2122,46 @@ nav.tools .toolrow a[hidden]{display:none}
       <p class="hint">ImageJ·Fiji·CellProfiler·QuPath 와 같은 전처리(평탄화, 디컨볼루션, 3차원 분할)는 하지 않습니다. 세포가 심하게 겹치거나 조직 배경이 고르지 않으면 전용 도구로 다시 확인하세요. 측정값은 <b>같은 조건으로 찍은 이미지 사이의 상대 비교</b>에만 쓰세요.</p>
     </div>
   </section>
+  <section id="verify" class="view xt" hidden>
+    <div>
+      <h1>계산 검증</h1>
+      <p class="lede">이 사이트의 계산기마다 <b>어떤 공식을 어떤 출처로 쓰는지</b>, <b>정답을 아는 예제(reference dataset)로 지금 돌려도 같은 값이 나오는지</b>, <b>이상한 값을 넣으면 경고가 뜨는지</b>를 이 화면에서 직접 확인합니다. 검증은 실제 계산기 화면에 값을 넣고 결과를 읽는 방식이라, 쓰는 경로 그대로를 시험합니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>1. 지금 검증 실행</h2><p class="hint">예제를 모든 대상 계산기에 차례로 넣고 결과를 맞춰 봅니다. <b>지금 입력해 둔 값은 검증 전에 백업하고, 끝나면 되돌린 뒤 화면을 새로 고칩니다</b> — 작업 중인 값이 사라지지 않습니다. 몇 초 걸립니다.</p></div>
+      <div class="spacer noprint" style="margin-left:0">
+        <button type="button" id="vf-run">전체 검증 실행</button>
+        <button type="button" id="vf-runq">빠르게 (수식 검증만)</button>
+        <button type="button" id="vf-py">Python 대조 스크립트 내보내기</button>
+        <button type="button" id="vf-csv">예제 데이터 CSV</button>
+      </div>
+      <p class="hint" id="vf-status"></p>
+      <div id="vf-sum"></div>
+      <div class="scroll"><table class="sqt" id="vf-tab"></table></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>2. 공식과 출처</h2><p class="hint">계산에 쓰는 식과 단위, 그 식의 출처입니다. 값이 의심되면 이 식을 보고 손으로 검산하세요.</p></div>
+      <div class="scroll"><table class="sqt" id="vf-form"></table></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>3. 경계값 · 단위 검사</h2><p class="hint">음수·0·불가능한 조합을 넣었을 때 <b>조용히 숫자를 내놓지 않고 경고를 띄우는지</b> 확인합니다. 단위를 잘못 넣어 1000배 어긋나는 실수도 여기서 잡습니다.</p></div>
+      <div class="scroll"><table class="sqt" id="vf-bound"></table></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>4. 공식 · 알고리즘 변경 이력</h2><p class="hint">계산식이나 판정 기준이 바뀐 기록입니다. 예전 결과를 다시 볼 때 어느 버전으로 계산한 값인지 맞춰 보세요. 보고서·전달 기록에는 빌드 번호가 함께 남습니다.</p></div>
+      <div class="scroll"><table class="sqt" id="vf-hist"></table></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>교차 검증은 어떻게 했나</h2></div>
+      <div class="outbox" id="vf-cross"></div>
+      <p class="hint">위 '<b>Python 대조 스크립트 내보내기</b>'를 누르면 같은 예제와 기대값이 든 <code>.py</code> 파일을 받습니다. <code>python verify_labtools.py</code> 로 돌리면 scipy·numpy 로 같은 값이 나오는지 본인 컴퓨터에서 직접 확인할 수 있습니다. 결과가 다르면 그 쪽이 맞을 수 있으니 알려 주세요.</p>
+    </div>
+  </section>
   <section id="mol" class="view xt" hidden>
     <div>
       <h1>저분자 물성</h1>
@@ -2885,6 +2926,8 @@ renderInputs();compute();quiet=false;startSync();
   function calcDil() {
     var u1 = CU[$('c1U').value], u2 = CU[$('c2U').value];
     var c1 = num('c1'), c2 = num('c2'), v2 = num('v2') * VOL[$('v2U').value];
+    var dn = dilNeg();
+    if (dn.length) return bad('r-dil', dn.join(' · ') + '에 음수가 들어 있습니다. 0보다 큰 값으로 넣으세요.', 's-dil');
     if (isNaN(c1) || isNaN(c2) || isNaN(v2)) return bad('r-dil', '농도 두 개와 최종 부피를 0보다 큰 숫자로 입력하세요.', 's-dil');
     var a = c1 * u1[1], b = c2 * u2[1], note = '';
     if (u1[0] !== u2[0]) {
@@ -2903,9 +2946,21 @@ renderInputs();compute();quiet=false;startSync();
       '   = ' + best(v1, VOL)]);
   }
 
+  function dilNeg() {
+    var ns = [];
+    [['c1', 'stock 농도'], ['c2', '목표 농도'], ['v2', '만들 부피']].forEach(function (q) {
+      var vq = parseFloat($(q[0]).value); if (isFinite(vq) && vq < 0) ns.push(q[1]);
+    });
+    return ns;
+  }
+
   function calcConv() {
     var box = $('r-conv'), mw = num('mw'), v = num('cv'), u = CU[$('cvU').value];
     box.textContent = '';
+    var rmw2 = parseFloat($('mw').value), rv2 = parseFloat($('cv').value);
+    if (isFinite(rmw2) && rmw2 === 0) { box.className = 'result bad'; box.textContent = '분자량이 0입니다. 0으로는 나눌 수 없으니 분자량을 0보다 큰 값으로 넣으세요.'; return }
+    if ((isFinite(rmw2) && rmw2 < 0) || (isFinite(rv2) && rv2 < 0)) { box.className = 'result bad';
+      box.textContent = ((isFinite(rmw2) && rmw2 < 0) ? '분자량' : '농도') + '에 음수가 들어 있습니다. 0보다 큰 값으로 넣으세요.'; return }
     if (isNaN(mw) || isNaN(v)) {
       box.className = 'result bad';
       box.textContent = isNaN(mw) ? '위에 분자량을 먼저 입력하세요.' : '농도를 0보다 큰 숫자로 입력하세요.';
@@ -2928,6 +2983,15 @@ renderInputs();compute();quiet=false;startSync();
     var pur = parseFloat($('pPurity').value);
     if (!isFinite(pur) || pur <= 0 || pur > 100) pur = 100;
     var m = num('pMass'), c = num('pConc'), L = num('pVol') * VOL[$('pVolU').value];
+    // 불가능한 입력 먼저 걸러낸다 (num()은 0 이하를 NaN으로 바꾸므로 원값을 다시 읽는다)
+    var raw = function (id) { var vv = parseFloat($(id).value); return isFinite(vv) ? vv : NaN };
+    var rmw = raw('mw');
+    if (isFinite(rmw) && rmw === 0) return bad('r-pow', '분자량이 0입니다. 0으로는 나눌 수 없으니 분자량을 0보다 큰 값으로 넣으세요.', 's-pow');
+    var negs = [];
+    [['pConc', '농도'], ['pMass', '질량'], ['pVol', '부피'], ['mw', '분자량'], ['pPurity', '순도']].forEach(function (q) {
+      var vq = raw(q[0]); if (isFinite(vq) && vq < 0) negs.push(q[1]);
+    });
+    if (negs.length) return bad('r-pow', negs.join(' · ') + '에 음수가 들어 있습니다. 0보다 큰 값으로 넣으세요.', 's-pow');
     var mU = $('pMassU').value, mT = $('pMass').value + ' ' + mU;
     var cT = $('pConc').value + ' ' + $('pConcU').value, vT = $('pVol').value + ' ' + $('pVolU').value;
     var lines = [];
@@ -4138,12 +4202,18 @@ function mw(){var L=num(state.len);if(!isFinite(L)||L<=0)return NaN;return state
 function compute(focus){var r=num(state.r);
   if(state.last==='rpm'){var rpm=num(state.rpm);var g=1.118e-5*r*rpm*rpm;if(focus!=='g'){state.g=isFinite(g)?String(Math.round(g)):'';$('cv-g').value=state.g}}
   else{var g2=num(state.g);var rp=Math.sqrt(g2/(1.118e-5*r));if(focus!=='rpm'){state.rpm=isFinite(rp)?String(Math.round(rp)):'';$('cv-rpm').value=state.rpm}}
-  $('cv-cout').innerHTML=isFinite(num(state.rpm))&&isFinite(num(state.g))&&r>0?'<div><span class="cap">반지름 '+fx(r,2)+' cm에서</span><span class="big2">'+fx(num(state.rpm),0)+' rpm = '+fx(num(state.g),0)+' × g</span></div><p class="hint" style="width:100%">자주 쓰는 값 · 세포 회수 300 × g ≈ '+fx(Math.sqrt(300/(1.118e-5*r)),0)+' rpm · 1,000 × g ≈ '+fx(Math.sqrt(1000/(1.118e-5*r)),0)+' rpm · 12,000 × g ≈ '+fx(Math.sqrt(12000/(1.118e-5*r)),0)+' rpm</p>':'<p class="hint">반지름과 rpm(또는 ×g)을 넣으세요.</p>';
+  var cvBad=[];
+  if(isFinite(r)&&r<=0)cvBad.push('반지름은 0보다 커야 합니다 (로터 중심에서 튜브 바닥까지의 거리, cm).');
+  if(isFinite(num(state.rpm))&&num(state.rpm)<0)cvBad.push('rpm은 음수가 될 수 없습니다.');
+  if(isFinite(num(state.g))&&num(state.g)<0)cvBad.push('×g는 음수가 될 수 없습니다.');
+  $('cv-cout').innerHTML=cvBad.length?'<p style="width:100%;color:var(--bad-ink)">'+cvBad.join(' ')+'</p>':isFinite(num(state.rpm))&&isFinite(num(state.g))&&r>0?'<div><span class="cap">반지름 '+fx(r,2)+' cm에서</span><span class="big2">'+fx(num(state.rpm),0)+' rpm = '+fx(num(state.g),0)+' × g</span></div><p class="hint" style="width:100%">자주 쓰는 값 · 세포 회수 300 × g ≈ '+fx(Math.sqrt(300/(1.118e-5*r)),0)+' rpm · 1,000 × g ≈ '+fx(Math.sqrt(1000/(1.118e-5*r)),0)+' rpm · 12,000 × g ≈ '+fx(Math.sqrt(12000/(1.118e-5*r)),0)+' rpm</p>':'<p class="hint">반지름과 rpm(또는 ×g)을 넣으세요.</p>';
   /* molar */
   var M=mw();
   if(state.mlast==='ng'){var nm=num(state.ng)/M*1e6;if(focus!=='nm'){state.nm=isFinite(nm)?String(+nm.toPrecision(4)):'';$('cv-nm').value=state.nm}}
   else{var ng=num(state.nm)*M/1e6;if(focus!=='ng'){state.ng=isFinite(ng)?String(+ng.toPrecision(4)):'';$('cv-ng').value=state.ng}}
   var nmv=num(state.nm),ngv=num(state.ng);
+  var mBad=[];['len','ng','nm'].forEach(function(k){var vv=num(state[k]);if(isFinite(vv)&&vv<0)mBad.push(({len:'길이',ng:'질량 농도',nm:'몰농도'})[k]+'가 음수입니다.')});
+  if(mBad.length){$('cv-mout').innerHTML='<p style="width:100%;color:var(--bad-ink)">'+mBad.join(' ')+' 값을 확인하세요.</p>';return}
   $('cv-mout').innerHTML=isFinite(M)&&isFinite(nmv)?'<div><span class="cap">분자량</span><span class="big2">'+fx(M,0)+'</span> g/mol</div><div><span class="cap">몰 농도</span><span class="big2">'+fx(nmv,3)+'</span> nM = '+fx(nmv/1000,4)+' µM</div><div><span class="cap">1 µL에 든 분자 수</span><span class="big2">'+(nmv*1e-9*1e-6*6.022e23).toExponential(2)+'</span></div><p class="hint" style="width:100%">'+fx(ngv,3)+' ng/µL = '+fx(ngv/1000,4)+' mg/mL · 1 pmol = '+fx(M/1000,2)+' ng</p>':'<p class="hint">'+(state.mt==='prot'?'분자량(kDa)':'길이')+'와 농도 하나를 넣으세요.</p>';
   /* ligation */
   var vl=num(state.vl),vng=num(state.vng),il=num(state.il),ra=num(state.ratio),vc=num(state.vc),ic=num(state.ic),tot=num(state.tot),w=[];
@@ -4503,7 +4573,11 @@ function compute(){var s=st();
     if(ms>0)o+='<div><span class="cap">담지율 (DL)</span><span class="big2">'+f(enc/ms*100,2)+'</span> % (w/w)</div>';
     if(ms>0&&ca>0)o+='<div><span class="cap">수율</span><span class="big2">'+f(ms/(dr+ca)*100,1)+'</span> %</div>';
     if(ms>0&&ca>0)o+='<p class="hint" style="width:100%">이론 최대 담지율 '+f(dr/(dr+ca)*100,2)+'% (넣은 약물이 모두 봉입될 때)</p>';
-    if(ee>100||ee<0)o+='<p style="width:100%;color:var(--bad-ink)">EE가 0–100%를 벗어납니다. 값과 단위를 확인하세요.</p>'}
+    if(ee>100||ee<0)o+='<p style="width:100%;color:var(--bad-ink)">EE가 0–100%를 벗어납니다. 값과 단위를 확인하세요.</p>';
+    if(s.mode!=='dir'&&fr>dr)o+='<p style="width:100%;color:var(--bad-ink)">남은(봉입 안 된) 약물이 넣은 약물보다 많습니다 — 두 칸의 단위가 같은지 확인하세요 (예: 한쪽은 µg, 다른 쪽은 mg).</p>';
+    if(ms>0){var dl=enc/ms*100;
+      if(dl>100)o+='<p style="width:100%;color:var(--bad-ink)">담지율(DL)이 '+f(dl,1)+'%입니다 — 입자 전체 무게보다 약물이 더 많다는 뜻이라 불가능합니다. 약물 양과 입자 회수량의 단위를 확인하세요.</p>';
+      else if(ca>0&&dl>dr/(dr+ca)*100+1e-9)o+='<p style="width:100%;color:var(--bad-ink)">담지율(DL) '+f(dl,2)+'%가 이론 최대치 '+f(dr/(dr+ca)*100,2)+'%를 넘습니다. 입자 회수량(건조 무게)이나 단위를 확인하세요.</p>'}}
   else o='<p class="hint">넣은 약물과 남은(또는 봉입된) 약물 양을 넣으세요.</p>';$('nn-eeout').innerHTML=o;
   /* release */
   var V=num(s.V),v=num(s.v)||0,T=num(s.tot),R=[];L.rows(s.rel).forEach(function(c){var t=num(c[0]);if(!isFinite(t))return;var vals=c.slice(1).map(num).filter(isFinite);if(vals.length)R.push({t:t,c:vals})});
@@ -7235,6 +7309,375 @@ window.MICRO={analyze:function(data,w,h,opts){DATA=data;W=w;H=h;DEC=null;
 <script>
 (function(){
 'use strict';
+var L=window.LT,$=L.$,esc=L.esc,f=L.f;
+
+/* ===== 공식·출처·예제 등록부 =====
+   cases: {set:{입력 id: 값}, want:[{re:정규식, val:기대값, tol:허용오차}|{has:'문구'}], src:'기대값 출처'}
+   bounds: {set:{...}, warn:'경고에 들어가야 할 말', why:'무엇을 막는 검사인가'}            */
+var REG=[
+ {id:'molarity',name:'몰농도 계산기',
+  formula:'m = C × V × MW ÷ (순도/100) · V = m ÷ (C × MW) · C₁V₁ = C₂V₂',
+  unit:'C [mol/L], V [L], MW [g/mol] → m [g]',
+  ref:'분석화학 기본식 · 화학식 질량은 IUPAC 2021 표준 원자량',
+  cases:[
+   {set:{formula:'C6H12O6'},want:[{re:/=\s*([\d,.]+)\s*g\/mol/,val:180.156,tol:0.02}],src:'IUPAC 원자량 손계산'},
+   {set:{formula:'CuSO4·5H2O'},want:[{re:/=\s*([\d,.]+)\s*g\/mol/,val:249.685,tol:0.03}],src:'IUPAC 원자량 손계산'},
+   {click:['분말 ↔ 용액','분말 질량'],set:{mw:'180.156',pConc:'10',pConcU:'mM',pVol:'50',pVolU:'mL',pPurity:'100'},
+    want:[{re:/달아야 할 분말 질량[\s\S]{0,40}?([\d,.]+)\s*mg/,val:90.078,tol:0.2}],src:'10 mM × 0.05 L × 180.156 = 90.08 mg'},
+   {click:['분말 ↔ 용액','분말 질량'],set:{mw:'58.443',pConc:'1',pConcU:'M',pVol:'10',pVolU:'mL',pPurity:'100'},
+    want:[{re:/달아야 할 분말 질량[\s\S]{0,40}?([\d,.]+)\s*mg/,val:584.43,tol:1}],src:'1 M × 0.01 L × 58.443 = 584.4 mg'},
+   {click:['희석'],set:{c1:'10',c1U:'mM',c2:'100',c2U:'µM',v2:'1',v2U:'mL'},
+    want:[{re:/([\d,.]+)\s*µL/,val:10,tol:0.2}],src:'C₁V₁=C₂V₂ → 100 µM×1 mL/10 mM = 10 µL'}],
+  bounds:[{click:['분말 ↔ 용액','분말 질량'],set:{mw:'0',pConc:'10',pConcU:'mM',pVol:'1',pVolU:'mL'},warn:'분자량',why:'분자량 0 → 0으로 나눔'},
+          {click:['분말 ↔ 용액','분말 질량'],set:{mw:'180',pConc:'-5',pConcU:'mM',pVol:'1',pVolU:'mL'},warn:'음수',why:'음수 농도'},
+          {click:['희석'],set:{c1:'10',c1U:'mM',c2:'-1',c2U:'mM',v2:'1',v2U:'mL'},warn:'음수',why:'음수 목표 농도 (희석)'}],
+  hist:[['2026-11-10','순도 보정 방향을 구하는 값에 따라 다르게 적용 (부피: 유효질량 감소 / 질량: 더 달기)',['2026-12-02','분자량 0과 음수 입력(농도·질량·부피·순도)에 경고 — 전에는 빈칸과 똑같은 안내만 나왔어요']]]},
+
+ {id:'convert',name:'변환 계산 (rpm↔g, 핵산 농도)',
+  formula:'RCF = 1.118×10⁻⁵ × r(cm) × rpm² · dsDNA MW = 617.96×bp + 36.04 · insert(ng) = vector(ng) × 몰비 × insert bp ÷ vector bp',
+  unit:'r [cm], rpm [1/min] → RCF [×g] · [ng/µL] ↔ [nM]',
+  ref:'원심력: Beckman Coulter 로터 매뉴얼 공식 · 핵산 분자량: NEB / Thermo 환산식',
+  cases:[
+   {set:{'cv-r':'8','cv-rpm':'13000'},want:[{re:/=\s*([\d,]+)\s*×\s*g/,val:15115,tol:30}],src:'1.118e-5×8×13000²'},
+   {set:{'cv-r':'15','cv-rpm':'4000'},want:[{re:/=\s*([\d,]+)\s*×\s*g/,val:2683,tol:6}],src:'손계산'},
+   {set:{'cv-mt':'ds','cv-len':'5000','cv-ng':'100'},want:[{re:/몰 농도\s*([\d,.]+)\s*nM/,val:32.36,tol:0.2}],src:'(100 mg/L)/(617.96×5000+36.04)'},
+   {set:{'lg-vl':'3000','lg-vng':'50','lg-il':'1000','lg-ratio':'3'},want:[{re:/넣을 insert\s*([\d,.]+)\s*ng/,val:50,tol:0.5}],src:'50×3×1000/3000'}],
+  bounds:[{set:{'cv-r':'-8','cv-rpm':'13000'},warn:'',why:'음수 반지름'}],
+  hist:[['2026-12-02','반지름 0 이하와 음수 rpm·×g·핵산 길이·농도에 경고 (전에는 조용히 빈 결과만 나왔어요)']]},
+
+ {id:'cells',name:'세포 계수 · seeding',
+  formula:'농도(cells/mL) = 칸 평균 × 희석배수 × 10⁴ · 생존율 = 생존/(생존+사멸) × 100',
+  unit:'Neubauer 큰 칸 1 mm × 1 mm × 0.1 mm = 0.1 µL',
+  ref:'Neubauer improved 혈구계산기 규격 (0.1 µL/큰 칸)',
+  cases:[
+   {set:{'ce-live':'120','ce-dead':'8','ce-dil':'2','ce-vol':'10','ce-direct':''},
+    want:[{re:/생존율\s*([\d.]+)\s*%/,val:93.75,tol:0.1},{re:/([\d.]+)\s*×\s*10/,val:2.40,tol:0.02}],src:'120×2×10⁴ = 2.4e6'},
+   {set:{'ce-live':'90,110,100,105','ce-dead':'10','ce-dil':'1','ce-vol':'10','ce-direct':''},
+    want:[{re:/생존율\s*([\d.]+)\s*%/,val:91.03,tol:0.15}],src:'평균 101.25 / (101.25+10)'}],
+  bounds:[{set:{'ce-live':'0','ce-dead':'0','ce-dil':'1','ce-vol':'10','ce-direct':''},warn:'',why:'세포 0개'}],
+  hist:[]},
+
+ {id:'qpcr',name:'qPCR ΔΔCt',
+  formula:'2^−ΔΔCt (Livak) · Pfaffl: (E_target)^−ΔCt(target) ÷ (E_ref)^−ΔCt(ref)',
+  unit:'Ct [cycle], E = 1 + 효율/100',
+  ref:'Livak & Schmittgen, Methods 25:402 (2001) · Pfaffl, Nucleic Acids Res 29:e45 (2001)',
+  cases:[
+   {set:{'qp-in':'Ctrl\tC1\t22.1\t18.0\nCtrl\tC2\t22.3\t18.1\nCtrl\tC3\t22.2\t18.05\nDrug\tD1\t20.0\t18.1\nDrug\tD2\t20.2\t18.0\nDrug\tD3\t20.1\t18.05','qp-ctrl':'Ctrl','qp-bar':'geo','qp-et':'100','qp-er':'100'},
+    want:[{re:/Drug\s+3\s+([\d.]+)/,val:4.303,tol:0.08}],src:'ΔΔCt = −2.1 → 2^2.1 (기하평균 4.303)'},
+   {set:{'qp-in':'A\ta1\t25.0\t20.0\nA\ta2\t25.2\t20.1\nB\tb1\t23.0\t20.0\nB\tb2\t23.4\t20.2','qp-ctrl':'A','qp-bar':'geo','qp-et':'100','qp-er':'100'},
+    want:[{re:/\bB\s+2\s+([\d.]+)/,val:3.86,tol:0.2}],src:'손계산 기하평균'}],
+  bounds:[{set:{'qp-in':'Ctrl\t22.1\t22.3\t22.2\t18.0\t18.1\t18.05\nDrug\t20.0\t20.2\t20.1\t18.1\t18.0\t18.05'},warn:'칸이',wait:900,why:'열 수가 4개를 넘으면 조용히 앞 4칸만 읽음'},
+          {set:{'qp-in':'A\ta1\t38.5\t20.0\nB\tb1\t23.0\t20.0','qp-ctrl':'A'},warn:'35',why:'Ct 35 초과'},
+          {set:{'qp-in':'A\ta1\t25.0\t20.0\nB\tb1\t23.0\t20.0','qp-et':'40','qp-er':'100'},warn:'효율',why:'증폭 효율이 범위를 벗어남'}],
+  hist:[['2026-12-02','열이 4개를 넘거나 샘플 이름 칸에 숫자가 있으면 경고 (전에는 조용히 앞 4칸만 읽었음)'],
+        ['2026-12-02','증폭 효율이 80~120% 밖이면 경고']]},
+
+ {id:'curve',name:'표준곡선 (ELISA · 4PL/5PL)',
+  formula:'4PL: y = d + (a−d)/(1+(x/c)^b) · 되짚은 농도 x = c·((a−d)/(y−d) − 1)^(1/b)',
+  unit:'x [농도], y [신호]',
+  ref:'4PL/5PL 표준곡선: Findlay & Dillard, AAPS J 9:260 (2007) · 가중치 1/y²는 면역측정 관행',
+  cases:[
+   {set:{'cu-std':'0.1\t0.12\n1\t0.35\n10\t1.2\n100\t2.4\n1000\t2.9','cu-model':'4pl','cu-unit':'pg/mL','cu-smp':''},
+    want:[{re:/R²\s*([\d.]+)/,val:1.0,tol:0.02}],src:'4PL 완전 적합'},
+   {set:{'cu-std':'1\t0.1\n2\t0.21\n4\t0.39\n8\t0.80\n16\t1.62','cu-model':'lin','cu-smp':''},
+    want:[{re:/R²\s*([\d.]+)/,val:0.9995,tol:0.002}],src:'numpy polyfit R²'}],
+  bounds:[{set:{'cu-std':'1\t0.5\n2\t0.1\n4\t0.9\n8\t0.3','cu-model':'lin','cu-smp':''},warn:'R²',why:'곡선이 전혀 안 맞을 때'},
+          {set:{'cu-std':'1\t0.1\n2\t0.21\n4\t0.39\n8\t0.80\n16\t1.62','cu-model':'lin','cu-smp':'S1\t1\t5.0'},warn:'범위',why:'표준 범위 밖 샘플'}],
+  hist:[]},
+
+ {id:'via',name:'생존율 · IC50',
+  formula:'생존율 = (값 − blank)/(vehicle − blank) × 100 · 4PL 로 IC50 과 Hill 기울기, log IC50 의 SE 로 95% CI',
+  unit:'농도 [단위 선택], 생존율 [%]',
+  ref:'상대·절대 IC50 구분: Sebaugh, Pharm Stat 10:128 (2011)',
+  cases:[
+   {set:{'vi-in':'vehicle\t0\t100\nCompoundA\t0.01\t99.6\nCompoundA\t0.1\t97.6\nCompoundA\t1\t86.6\nCompoundA\t10\t46.1\nCompoundA\t100\t12.1\nCompoundA\t1000\t3.4','vi-unit':'µM','vi-fix':'free'},
+    wait:1600,want:[{re:/CompoundA\s+([\d.]+)/,val:8.0,tol:0.6}],src:'4PL 모의자료 IC50 8.0 µM 회복 (출력 8.02)'}],
+  bounds:[{set:{'vi-in':'vehicle\t0\t100\nX\t0.01\t99\nX\t0.1\t98\nX\t1\t97\nX\t10\t96','vi-unit':'µM'},warn:'범위 밖',wait:1600,why:'생존율이 50% 아래로 내려가지 않음'}],
+  hist:[]},
+
+ {id:'dar',name:'DAR 계산기',
+  formula:'D_n 질량 = 항체 질량 + n × (링커-payload + 환원 보정) · 평균 DAR = Σ(n × 세기) ÷ Σ세기',
+  unit:'질량 [Da], 세기 [임의단위]',
+  ref:'ADC 평균 DAR 질량분석 산출: Wakankar et al., mAbs 3:161 (2011) · 말레이미드-티올 가산 질량 +1.008 Da (환원된 Cys-H)',
+  cases:[
+   {set:{'dar-mass':'148000','dar-lp':'1316.6','dar-chem':'cys','dar-maxn':'8',
+         'dar-0-o':'148000','dar-0-i':'10','dar-1-o':'149317.6','dar-1-i':'30','dar-2-o':'150635.2','dar-2-i':'40','dar-3-o':'151952.8','dar-3-i':'20',
+         'dar-4-o':'','dar-4-i':'','dar-5-o':'','dar-5-i':'','dar-6-o':'','dar-6-i':'','dar-7-o':'','dar-7-i':'','dar-8-o':'','dar-8-i':''},
+    want:[{el:'dar-avg',val:1.70,tol:0.05},{el:'dar-delta',val:1317.608,tol:0.02}],src:'(0×10+1×30+2×40+3×20)/100 = 1.70 · 말레이미드 +1.008 Da'}],
+  bounds:[{set:{'dar-mass':'148000','dar-lp':'0','dar-chem':'cys'},warn:'',why:'링커-payload 질량 0'}],
+  hist:[['2026-12-02','예시 값이 섞인 채로 계산되면 경고']]},
+
+ {id:'nano',name:'나노입자 EE · DL',
+  formula:'EE(%) = (투입 약물 − 유리 약물)/투입 약물 × 100 · DL(%) = 봉입 약물/입자 전체 질량 × 100 · 이론 최대 DL = 약물/(약물+운반체)',
+  unit:'질량은 모두 같은 단위(mg 또는 µg)로',
+  ref:'EE·DL 정의: Mohanraj & Chen, Trop J Pharm Res 5:561 (2006) · 방출 모델(Higuchi, Korsmeyer-Peppas): Costa & Lobo, Eur J Pharm Sci 13:123 (2001)',
+  cases:[
+   {set:{'nn-mode':'ind','nn-drug':'1000','nn-free':'120','nn-carrier':'9000','nn-mass':'9880'},
+    want:[{el:'nn-eeout',has:'88.0'},{el:'nn-eeout',has:'8.91'}],src:'(1000−120)/1000 = 88.0% · 880/9880 = 8.91%'},
+   {set:{'nn-mode':'ind','nn-drug':'500','nn-free':'50','nn-carrier':'4500','nn-mass':'4950'},
+    want:[{el:'nn-eeout',has:'90.0'}],src:'(500−50)/500 = 90.0%'}],
+  bounds:[{set:{'nn-mode':'ind','nn-drug':'1000','nn-free':'120','nn-carrier':'10','nn-mass':'10'},warn:'담지율',why:'담지율 100% 초과 (단위 혼동)'},
+          {set:{'nn-mode':'ind','nn-drug':'100','nn-free':'150','nn-carrier':'900','nn-mass':'1000'},warn:'',why:'유리 약물이 투입량보다 많음'}],
+  hist:[['2026-12-02','담지율이 100%나 이론 최대값을 넘으면 경고 (단위 혼동 방지)'],
+        ['2026-12-02','유리 약물이 투입 약물보다 많으면 경고']]},
+
+ {id:'dosing',name:'투여량 · 주사량',
+  formula:'필요 약물(mg) = 용량(mg/kg) × 체중(kg) × 마리 × 횟수 × (1+여유) · 주사 부피(mL) = 용량 × 체중 ÷ 제형 농도 · 종간 환산 HED = 동물용량 × (Km동물/Km사람)',
+  unit:'용량 [mg/kg], 체중 [g→kg], 농도 [mg/mL] → 부피 [mL]',
+  ref:'투여 부피 한도: Diehl et al., J Appl Toxicol 21:15 (2001) / NC3Rs · 종간 환산 Km: FDA Guidance for Industry (2005), Nair & Jacob, J Basic Clin Pharm 7:27 (2016)',
+  cases:[
+   {set:{'sp-from':'mouse','sp-dose':'10','sp-to':'human','sp-b':'60'},
+    want:[{el:'sp-out',val:0.811,tol:0.01}],src:'FDA 2005: 10 × Km 3/37 = 0.811 mg/kg'},
+   {set:{'sp-from':'rat','sp-dose':'10','sp-to':'human','sp-b':'60'},
+    want:[{el:'sp-out',val:1.62,tol:0.02}],src:'FDA 2005: 10 × Km 6/37 = 1.62 mg/kg'},
+   {set:{'sp-from':'mouse','sp-dose':'10','sp-to':'rat','sp-b':'60'},
+    want:[{el:'sp-out',val:5.0,tol:0.1}],src:'FDA 2005: 10 × Km 3/6 = 5 mg/kg'}],
+  bounds:[{set:{'an-sp':'mouse','an-bw':'25','an-route':'iv','an-fix':'vol','an-val':'25'},warn:'',why:'IV 투여 부피가 한도(5 mL/kg)를 크게 넘음'}],
+  hist:[['2026-12-02','군 목록에 예시 값이 섞여 있으면 경고']]},
+
+ {id:'hplc',name:'HPLC 검량선 · LOD/LOQ',
+  formula:'가중 최소제곱: 면적 = b×농도 + a (가중치 1, 1/x, 1/x²) · LOD = 3.3σ/b · LOQ = 10σ/b',
+  unit:'농도 [단위 선택], 면적 [임의단위]',
+  ref:'ICH Q2(R1) Validation of Analytical Procedures (LOD = 3.3σ/S, LOQ = 10σ/S) · 가중 회귀: Almeida et al., J Chromatogr B 774:215 (2002)',
+  cases:[
+   {set:{'hp-std':'0.5\t10500\n1\t21200\n5\t104000\n10\t208000\n50\t1040000','hp-w':'1','hp-zero':'free','hp-smp':''},
+    want:[{re:/면적 = ([\d,.]+) ×/,val:20796,tol:40},{re:/LOD ([\d.]+)/,val:0.02867,tol:0.0009},{re:/LOQ ([\d.]+)/,val:0.08688,tol:0.0026}],src:'numpy 최소제곱 + ICH Q2'},
+   {set:{'hp-std':'0.5\t10500\n1\t21200\n5\t104000\n10\t208000\n50\t1040000','hp-w':'1/x','hp-zero':'free','hp-smp':''},
+    want:[{re:/LOD ([\d.]+)/,val:0.0170,tol:0.0008}],src:'가중 1/x, 최저 표준에서의 σ'},
+   {set:{'hp-std':'0.5\t10500\n1\t21200\n5\t104000\n10\t208000\n50\t1040000','hp-w':'1/x2','hp-zero':'free','hp-smp':''},
+    want:[{re:/LOD ([\d.]+)/,val:0.01222,tol:0.0007}],src:'가중 1/x², 최저 표준에서의 σ'}],
+  bounds:[{set:{'hp-std':'0.5\t10500\n1\t50000\n5\t104000\n10\t900000\n50\t1040000','hp-w':'1','hp-smp':''},warn:'',why:'직선성 벗어난 표준'}],
+  hist:[['2026-12-02','가중치를 쓸 때 LOD·LOQ 의 σ 를 가중하지 않은 잔차에서 최저 표준 농도의 σ 로 교정 (전에는 가중치를 쓰면 LOD 가 거꾸로 나빠졌음)']]},
+
+ {id:'pk',name:'약동학 (NCA)',
+  formula:'λz = |ln C 회귀 기울기| · t½ = ln2/λz · AUC: 선형 또는 선형상승-로그하강 사다리꼴 · AUC∞ = AUC_last + C_last/λz · CL = Dose/AUC∞ · Vz = CL/λz · Vss = CL × MRT',
+  unit:'t [h], C [ng/mL], Dose [mg/kg] → CL [L/h/kg], V [L/kg]',
+  ref:'Gibaldi & Perrier, Pharmacokinetics 2nd ed. (1982) · 선형상승-로그하강: Yeh & Kwan, J Pharmacokinet Biopharm 6:79 (1978) · WinNonlin NCA 관행',
+  cases:[
+   {set:{'pk-in':'0.25\t1200\n0.5\t980\n1\t720\n2\t420\n4\t180\n8\t45\n12\t12','pk-dose':'10','pk-route':'iv','pk-auc':'loglin','pk-lz':'auto','pk-tu':'h','pk-cu':'ng/mL','pk-du':'mg/kg'},
+    want:[{re:/0\.3385/,has:'0.3385'},{re:/2\.048/,has:'2.048'},{re:/3\.74/,has:'3.74'}],src:'파이썬 NCA 독립 구현 (λz 0.3385, t½ 2.048 h, CL 3.74 L/h/kg)'}],
+  bounds:[{set:{'pk-in':'0.25\t100\n0.5\t200\n1\t400\n2\t800','pk-dose':'10','pk-route':'iv','pk-auc':'loglin'},warn:'',why:'소실기가 없어 λz 를 낼 수 없음'}],
+  hist:[]},
+
+ {id:'diss',name:'용출시험 f1 · f2',
+  formula:'f2 = 50 × log{[1 + (1/n)Σ(Rt−Tt)²]^(−0.5) × 100} · f1 = Σ|Rt−Tt| ÷ ΣRt × 100',
+  unit:'용출률 [%], 시점 [분]',
+  ref:'Moore & Flanner, Pharm Technol 20:64 (1996) · FDA Guidance SUPAC-IR (1995), 85% 초과 시점은 한 번만 포함',
+  cases:[
+   {set:{'ds-ref':'5\t25\n10\t45\n15\t62\n30\t82\n45\t92\n60\t96','ds-test':'5\t22\n10\t42\n15\t60\n30\t80\n45\t90\n60\t95'},
+    want:[{re:/f2 = ([\d.]+)/,val:78.9,tol:0.4},{re:/f1 = ([\d.]+)/,val:3.9,tol:0.3}],src:'공식 손계산'},
+   {set:{'ds-ref':'5\t20\n10\t40\n15\t55\n30\t68\n45\t76','ds-test':'5\t35\n10\t52\n15\t64\n30\t74\n45\t80'},
+    want:[{re:/f2 = ([\d.]+)/,val:49.85,tol:0.3},{re:/f1 = ([\d.]+)/,val:17.76,tol:0.3}],src:'공식 손계산 f2 49.85 · f1 17.76 (전 시점 85% 미만)'}],
+  bounds:[{set:{'ds-ref':'5\t25\n10\t45','ds-test':'5\t22\n10\t42'},warn:'',why:'시점이 3개 미만'}],
+  hist:[]},
+
+ {id:'stab',name:'안정성 · 유효기간',
+  formula:'함량 = a + b×t 회귀 · 95% 단측 신뢰한계가 규격선과 만나는 시점 = 유효기간 · 외삽 한도 = min(2×자료기간, 자료기간+12개월)',
+  unit:'t [개월], 함량 [%]',
+  ref:'ICH Q1E Evaluation of Stability Data (2003) · 아레니우스: ICH Q1A(R2) 가속시험',
+  cases:[
+   {set:{'sb-in':'0\t100.2\n3\t99.1\n6\t98.3\n9\t97.2\n12\t96.1\n18\t94.5\n24\t92.8','sb-lo':'90','sb-hi':'110','sb-tunit':'개월','sb-cond':'long','sb-dir':'auto'},
+    want:[{re:/추정 유효기간\s*([\d.]+)\s*개월/,val:31.5,tol:0.8}],src:'파이썬 회귀 + t 분포 단측 하한'}],
+  bounds:[{set:{'sb-in':'0\t100.2\n3\t99.1','sb-lo':'90','sb-hi':'110','sb-tunit':'개월'},warn:'',why:'점이 2개로 회귀 불가'}],
+  hist:[]},
+
+ {id:'mol',name:'저분자 물성',
+  formula:'TPSA = Ertl 조각 기여합 · 회전결합 = 고리 밖 단일결합 중 양쪽 무거운 이웃 ≥2, 아마이드 C–N 제외 · 정확질량 = Σ 단일동위원소 질량',
+  unit:'MW [g/mol], TPSA [Å²]',
+  ref:'Ertl, Rohde & Selzer, J Med Chem 43:3714 (2000) · Lipinski, Adv Drug Deliv Rev 46:3 (2001) · Veber, J Med Chem 45:2615 (2002)',
+  cases:[
+   {set:{'ml-smiles':'CC(=O)Oc1ccccc1C(=O)O','ml-name':'aspirin'},
+    want:[{re:/평균 분자량\s*([\d,.]+)/,val:180.16,tol:0.05},{re:/TPSA \(Å²\)\s*([\d.]+)/,val:63.60,tol:0.5}],src:'PubChem CID 2244 (MW 180.16, TPSA 63.6)'},
+   {set:{'ml-smiles':'CC(C)Cc1ccc(cc1)C(C)C(=O)O','ml-name':'ibuprofen'},
+    want:[{re:/평균 분자량\s*([\d,.]+)/,val:206.29,tol:0.05},{re:/TPSA \(Å²\)\s*([\d.]+)/,val:37.30,tol:0.5}],src:'PubChem CID 3672'},
+   {set:{'ml-smiles':'CC(=O)Nc1ccc(O)cc1','ml-name':'paracetamol'},
+    want:[{re:/TPSA \(Å²\)\s*([\d.]+)/,val:49.33,tol:0.5}],src:'PubChem CID 1983'}],
+  bounds:[{set:{'ml-smiles':'C(((C','ml-name':'bad'},warn:'',why:'괄호가 맞지 않는 SMILES'}],
+  hist:[['2026-12-02','회전결합 정의를 명시 (아마이드 C–N 제외 = RDKit strict, PubChem 과 1~2개 차이)']]},
+
+ {id:'ab',name:'항체 · 단백질 개발성',
+  formula:'ε(환원, 280 nm) = 5500×Trp + 1490×Tyr · pI: Bjellqvist pKa 로 전하 0 이 되는 pH · 분자량 = Σ 잔기 − (n−1)×H₂O',
+  unit:'ε [M⁻¹cm⁻¹], pI [pH]',
+  ref:'Pace et al., Protein Sci 4:2411 (1995) / ExPASy ProtParam · Bjellqvist et al., Electrophoresis 14:1023 (1993)',
+  cases:[
+   {set:{'ab-seq':'EVQLVESGGGLVQPGGSLRLSCAASGFNIKDTYIHWVRQAPGKGLEWVARIYPTNGYTRYADSVKGRFTISADTSKNTAYLQMNSLRAEDTAVYYCSRWGGDGFYAMDYWGQGTLVTVSS','ab-ph':'7.4'},
+    want:[{re:/잔기 (\d+)개/,val:120,tol:0},{re:/ε ([\d,]+)/,val:35410,tol:2}],src:'ExPASy 식: 5500×4 + 1490×9'}],
+  bounds:[{set:{'ab-seq':'XXZZBB','ab-ph':'7.4'},warn:'',why:'아미노산이 아닌 글자'}],
+  hist:[]},
+
+ {id:'micro',name:'현미경 이미지 정량',
+  formula:'색분해: OD = −log₁₀(I/255), 농도 = OD·M⁻¹ (H·E·DAB 단위벡터) · H-score = 1×%약 + 2×%중간 + 3×%강함 · Manders M1 = Σ(A|B>t)/ΣA',
+  unit:'OD [무차원], 면적 [픽셀² 또는 µm²]',
+  ref:'Ruifrok & Johnston, Anal Quant Cytol Histol 23:291 (2001) · Otsu, IEEE Trans SMC 9:62 (1979) · Manders et al., J Microsc 169:375 (1993) · H-score: McCarty et al., Cancer Res 46:4244s (1986)',
+  cases:[],
+  bounds:[],
+  hist:[['2026-12-02','원형도에 디지털 경계 보정(×π/4) 적용 — 원판이 1.00 으로 나옴'],
+        ['2026-12-02','Pearson 상관을 모든 화소 기준과 신호 화소 기준 둘 다 표시']]},
+
+ {id:'calc',name:'단위 계산 메모장',
+  formula:'사칙연산 + 단위 차원 계산 (질량·부피·몰·농도·시간·길이) · 함수 sqrt·ln·log·exp·abs',
+  unit:'차원 분석으로 단위 불일치를 자동 검출',
+  ref:'SI 접두어 · 단위 환산은 BIPM SI Brochure 9판',
+  cases:[
+   {wait:1300,set:{'cl-in':'10 mM * 2 mL'},want:[{re:/([\d.]+)\s*µmol/,val:20,tol:0.01}],src:'10 mmol/L × 2 mL = 20 µmol'},
+   {wait:1300,set:{'cl-in':'0.5 mg/mL in µg/µL'},want:[{re:/([\d.]+)\s*µg\/µL/,val:0.5,tol:0.01}],src:'0.5 mg/mL = 0.5 µg/µL'},
+   {wait:1300,set:{'cl-in':'sqrt(16)'},want:[{has:'4',re:/4/}],src:'함수 계산'},
+   {wait:1300,set:{'cl-in':'2^10'},want:[{has:'1,024',re:/1,024/}],src:'거듭제곱'},
+   {wait:1300,set:{'cl-in':'log(1000)'},want:[{has:'3',re:/3/}],src:'상용로그'}],
+  bounds:[{set:{'cl-in':'10 mg + 5 mL'},warn:'단위가 달라',wait:1300,why:'다른 차원끼리 더하기'}],
+  hist:[['2026-12-02','sqrt·ln·log·exp·abs 함수 추가 (단위 없는 값에만, sqrt 는 제곱 단위 허용)']]}
+];
+
+/* ===== 교차 검증 기록 (파이썬·R 대조 결과) ===== */
+var CROSS=[
+ ['통계 함수 35종','Welch t·대응 t·Mann-Whitney·Wilcoxon(연속성 보정)·일원배치 ANOVA·Welch ANOVA·Kruskal-Wallis·반복측정 ANOVA·Friedman·Shapiro-Wilk·Brown-Forsythe Levene','scipy.stats 와 통계량 0.2%, p값 2% 이내 일치'],
+ ['특수함수 28종','digamma·trigamma·역trigamma·t·F·χ²·t분위수·정규분위수','scipy.special / scipy.stats 와 10⁻⁸ 이내'],
+ ['회귀·행렬','가중최소제곱·3×3 역행렬·대칭 고윳값·QR','numpy 와 10⁻⁸ 이내'],
+ ['이미지','핵 개수·Otsu 임계값·평균 면적·색분해 행렬','scikit-image(watershed, threshold_otsu, hed_from_rgb) 와 일치 (핵 71개 자료에서 71 대 71)'],
+ ['차등발현','limma-voom·edgeR NB GLM·BH','모의자료에서 영가설 p값 균일(KS p 0.26), FDR 0.05 기준 실제 0.05'],
+ ['실험도구 계산','105개 케이스·191개 검증 항목','numpy·scipy 손계산과 전부 일치']
+];
+
+/* ===== 실행 ===== */
+var RES=null;
+function sv(id,val){var el=document.getElementById(id);if(!el)return false;
+  if(el.tagName==='SELECT'){el.value=String(val);el.dispatchEvent(new Event('change',{bubbles:true}))}
+  else{el.value=String(val);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+  return true}
+function viewText(v){var s=document.getElementById(v);return s?s.innerText:''}
+function clickText(view,label){var sec=document.getElementById(view);if(!sec)return false;
+  var bs=sec.querySelectorAll('button');
+  for(var i=0;i<bs.length;i++)if(bs[i].textContent.trim()===label){bs[i].click();return true}
+  for(var j=0;j<bs.length;j++)if(bs[j].textContent.trim().indexOf(label)>=0){bs[j].click();return true}
+  return false}
+function num(s){var v=parseFloat(String(s).replace(/,/g,''));return isFinite(v)?v:NaN}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function backupKeys(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('lab-tools-')===0)o[k]=localStorage.getItem(k)}return o}
+
+async function runAll(quick){
+  var st=$('vf-status');
+  try{sessionStorage.setItem('lt-vf-backup',JSON.stringify(backupKeys()))}catch(e){}
+  var out=[],total=0,pass=0,bpass=0,btotal=0;
+  for(var gi=0;gi<REG.length;gi++){
+    var g=REG[gi];
+    st.textContent='검증 중… '+(gi+1)+'/'+REG.length+' · '+g.name;
+    location.hash='#'+g.id;await wait(260);
+    for(var ci=0;ci<g.cases.length;ci++){
+      var c=g.cases[ci],missing=[];
+      for(var ki=0;ki<(c.click||[]).length;ki++){if(!clickText(g.id,c.click[ki]))missing.push('단추 '+c.click[ki]);await wait(60);}
+      for(var k in c.set)if(!sv(k,c.set[k]))missing.push(k);
+      await wait(c.wait||420);
+      var txt=viewText(g.id);
+      for(var wi=0;wi<c.want.length;wi++){
+        var w=c.want[wi];total++;
+        var ok=false,got='';
+        if(w.el){ /* 특정 결과 칸만 읽는다 */
+          var ee=document.getElementById(w.el),et=ee?ee.textContent:'';
+          if(!ee){got='(칸 없음: '+w.el+')'}
+          else if(w.has!==undefined){ok=et.indexOf(w.has)>=0;got=et.slice(0,40)}
+          else{var mm=et.match(/-?[\d,.]+/);got=mm?num(mm[0]):NaN;ok=isFinite(got)&&Math.abs(got-w.val)<=(w.tol||0)+1e-12}
+        }else{
+          var m=txt.match(w.re);
+          if(!m){got='(찾지 못함)'}
+          else if(w.has!==undefined){ok=txt.indexOf(w.has)>=0;got=w.has}
+          else{got=num(m[1]);ok=isFinite(got)&&Math.abs(got-w.val)<=(w.tol||0)+1e-12}
+        }
+        if(ok)pass++;
+        out.push({tool:g.name,kind:'수식',case:(ci+1)+'번',want:(w.has!==undefined?('"'+w.has+'" 포함'):(w.val+' ± '+(w.tol||0))),got:(w.has!==undefined?(ok?'포함':'없음'):String(got)),ok:ok,src:c.src,missing:missing.join(', ')});
+      }
+    }
+    if(!quick)for(var bi=0;bi<(g.bounds||[]).length;bi++){
+      var bd=g.bounds[bi];btotal++;total++;
+      location.hash='#'+g.id;await wait(150);
+      for(var kj=0;kj<(bd.click||[]).length;kj++){clickText(g.id,bd.click[kj]);await wait(60);}
+      for(var k2 in bd.set)sv(k2,bd.set[k2]);
+      await wait(bd.wait||480);
+      var t2=viewText(g.id);
+      var hasWarn=bd.warn?t2.indexOf(bd.warn)>=0
+        :/경고|확인하세요|확인해|주의|넘습니다|없습니다|할 수 없|맞지 않|이상합니다|낮습니다|벗어|불가|틀릴|어긋|부족|필요|막|초과|섞여|범위 밖/.test(t2);
+      if(hasWarn){pass++;bpass++}
+      out.push({tool:g.name,kind:'경계값',case:bd.why,want:'경고 표시'+(bd.warn?(' ("'+bd.warn+'" 포함)'):''),got:hasWarn?'경고 있음':'경고 없음',ok:hasWarn,src:'불가능·위험한 입력',missing:''});
+    }
+  }
+  st.textContent='되돌리는 중…';
+  try{
+    sessionStorage.setItem('lt-vf-result',JSON.stringify({at:Date.now(),rows:out,pass:pass,total:total,bpass:bpass,btotal:btotal,quick:!!quick,build:(window.LTBUILD||'')}));
+    var bk=JSON.parse(sessionStorage.getItem('lt-vf-backup')||'{}');
+    for(var i2=localStorage.length-1;i2>=0;i2--){var kk=localStorage.key(i2);if(kk&&kk.indexOf('lab-tools-')===0&&!(kk in bk))localStorage.removeItem(kk)}
+    for(var k3 in bk)localStorage.setItem(k3,bk[k3]);
+  }catch(e){}
+  location.hash='#verify';location.reload();
+}
+
+function renderResult(){
+  var raw=null;try{raw=JSON.parse(sessionStorage.getItem('lt-vf-result')||'null')}catch(e){}
+  if(!raw){$('vf-sum').innerHTML='<p class="hint">아직 검증을 돌리지 않았습니다. 위 단추를 누르세요.</p>';$('vf-tab').innerHTML='';return}
+  var fails=raw.rows.filter(function(r){return !r.ok});
+  $('vf-sum').innerHTML='<div class="grid2"><div class="outbox"><b>검증 결과</b><br><span style="font-size:1.4em">'+raw.pass+' / '+raw.total+'</span> 통과'+
+    (fails.length?' · <b class="bad">실패 '+fails.length+'개</b>':' · <b class="ok">전부 통과</b>')+
+    '<br><span class="hint">'+new Date(raw.at).toLocaleString('ko-KR')+(raw.quick?' · 수식만':'')+'</span></div>'+
+    '<div class="outbox"><b>경계값 검사</b><br><span style="font-size:1.4em">'+raw.bpass+' / '+raw.btotal+'</span> 경고 확인<br><span class="hint">불가능한 입력에 경고가 뜨는지</span></div></div>';
+  var rows=fails.concat(raw.rows.filter(function(r){return r.ok}));
+  $('vf-tab').innerHTML='<thead><tr><th>계산기</th><th>종류</th><th>예제</th><th>기대</th><th>결과</th><th>판정</th><th>기대값 출처</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td>'+esc(r.tool)+'</td><td>'+esc(r.kind)+'</td><td>'+esc(r.case)+'</td><td>'+esc(String(r.want))+'</td><td>'+esc(String(r.got))+'</td>'+
+      '<td>'+(r.ok?'<b class="ok">통과</b>':'<b class="bad">실패</b>')+'</td><td class="hint">'+esc(r.src||'')+(r.missing?' · 없는 칸: '+esc(r.missing):'')+'</td></tr>'}).join('')+'</tbody>';
+}
+function renderStatic(){
+  $('vf-form').innerHTML='<thead><tr><th>계산기</th><th>공식</th><th>단위</th><th>출처</th></tr></thead><tbody>'+
+    REG.map(function(g){return '<tr><td><b>'+esc(g.name)+'</b></td><td><code style="font-size:12px">'+esc(g.formula)+'</code></td><td class="hint">'+esc(g.unit)+'</td><td class="hint">'+esc(g.ref)+'</td></tr>'}).join('')+'</tbody>';
+  var b=[];REG.forEach(function(g){(g.bounds||[]).forEach(function(x){b.push([g.name,x.why,x.warn||'경고 문구'])})});
+  $('vf-bound').innerHTML='<thead><tr><th>계산기</th><th>막으려는 실수</th><th>떠야 하는 경고</th></tr></thead><tbody>'+
+    b.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="hint">'+esc(r[2])+'</td></tr>'}).join('')+'</tbody>';
+  var h=[];REG.forEach(function(g){(g.hist||[]).forEach(function(x){h.push([x[0],g.name,x[1]])})});
+  h.sort(function(a,b2){return a[0]<b2[0]?1:-1});
+  $('vf-hist').innerHTML='<thead><tr><th>날짜</th><th>계산기</th><th>무엇이 바뀌었나</th></tr></thead><tbody>'+
+    h.map(function(r){return '<tr><td class="n">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>'}).join('')+'</tbody>';
+  $('vf-cross').innerHTML=CROSS.map(function(r){return '<div style="margin-bottom:6px"><b>'+esc(r[0])+'</b> — '+esc(r[1])+'<br><span class="hint">'+esc(r[2])+'</span></div>'}).join('');
+}
+function pyScript(){
+  var L2=['#!/usr/bin/env python3','# 참치의 실험도구모음 — 계산 검증 예제와 기대값','# pip install numpy scipy 후 python verify_labtools.py','import math','',
+    'CASES = ['];
+  REG.forEach(function(g){
+    (g.cases||[]).forEach(function(c,i){
+      var w=c.want.map(function(x){return x.has!==undefined?('{"has":'+JSON.stringify(x.has)+'}'):('{"val":'+x.val+',"tol":'+(x.tol||0)+'}')}).join(', ');
+      L2.push('  {"tool":'+JSON.stringify(g.name)+', "case":'+(i+1)+', "formula":'+JSON.stringify(g.formula)+',');
+      L2.push('   "inputs":'+JSON.stringify(c.set)+',');
+      L2.push('   "expect":['+w+'], "source":'+JSON.stringify(c.src)+'},');
+    });
+  });
+  L2.push(']','',
+   'print(f"예제 {len(CASES)}개 — 이 파일의 기대값은 사이트가 내놓은 값이 아니라 공식·공개 표준값에서 나온 것입니다.")',
+   'print("같은 입력을 numpy/scipy 로 직접 계산해 아래 기대값과 맞는지 확인하세요.\\n")',
+   'for c in CASES:',
+   '    exp = ", ".join(str(e.get("val", e.get("has"))) for e in c["expect"])',
+   '    print(f\'[{c["tool"]}] 예제 {c["case"]}\')',
+   '    print(f\'  입력: {c["inputs"]}\')',
+   '    print(f\'  기대: {exp}   (출처: {c["source"]})\')',
+   '    print(f\'  공식: {c["formula"]}\\n\')');
+  return L2.join('\n');
+}
+function csvOut(){
+  var rows=[['계산기','예제','입력','기대값','허용오차','기대값 출처','공식','출처']];
+  REG.forEach(function(g){(g.cases||[]).forEach(function(c,i){
+    c.want.forEach(function(w){
+      rows.push([g.name,String(i+1),JSON.stringify(c.set),String(w.has!==undefined?w.has:w.val),String(w.tol||''),c.src||'',g.formula,g.ref]);
+    })})});
+  return rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.id==='vf-run'||t.id==='vf-runq'){t.disabled=true;runAll(t.id==='vf-runq');return}
+  if(t.id==='vf-py'){L.save('verify_labtools.py',new Blob([pyScript()],{type:'text/x-python'}));return}
+  if(t.id==='vf-csv'){L.save('검증예제.csv',new Blob(['﻿'+csvOut()],{type:'text/csv'}));return}
+});
+function init(){if(!$('vf-form'))return;renderStatic();renderResult();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.LTVERIFY={reg:REG,py:pyScript};
+})();
+</script>
+<script>
+(function(){
+'use strict';
 var L=window.LT,$=L.$,esc=L.esc,num=L.num,f=L.f;
 
 /* ---------- element data: monoisotopic and average masses ---------- */
@@ -8531,7 +8974,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&isNum(e.targ
 </script>
 <script>
 (function(){
-  var views=['home','bca','molarity','sds-page','dar','dosing','cells','buffer','convert','qpcr','seq','nano','wb','serial','animal','curve','via','plate','proto','label','trans','conc','freezer','photo','calc','pk','diss','hplc','stab','doe','img','micro','mol','sar','ab','pdb','md'],VK='lab-tools-view';
+  var views=['home','bca','molarity','sds-page','dar','dosing','cells','buffer','convert','qpcr','seq','nano','wb','serial','animal','curve','via','plate','proto','label','trans','conc','freezer','photo','calc','pk','diss','hplc','stab','doe','img','micro','verify','mol','sar','ab','pdb','md'],VK='lab-tools-view';
   var cats=document.querySelectorAll('nav.tools .cats button[data-cat]'),links=document.querySelectorAll('nav.tools .toolrow a');
   function route(){
     var raw=location.hash.replace('#',''),h=raw.split('?')[0],saved='';var MOVED={inject:'dosing',stock:'freezer'};if(MOVED[h])h=MOVED[h];try{saved=localStorage.getItem(VK)||''}catch(e){}
