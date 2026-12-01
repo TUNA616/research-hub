@@ -244,6 +244,8 @@ table.t td:first-child{font-family:var(--f-mono);font-size:13px;white-space:nowr
 .mob-only{display:none}
 @media (max-width:420px){.figgrid{grid-template-columns:1fr}.what{grid-template-columns:1fr}}
 @media (hover:none){.desk-only{display:none}.mob-only{display:inline}}
+.recmark{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:600;vertical-align:middle}
+
 .labdata{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--sunk)}
 .labdata>summary{cursor:pointer;font-size:13.5px;font-weight:600}
 .ldi{border-top:1px solid var(--line);padding:8px 0;margin-top:6px}
@@ -1386,7 +1388,9 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ls={get(k,d){try{const v=localStorage.getItem("hub:"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("hub:"+k,JSON.stringify(v));}catch(e){}}};
+const BUILD_ID="2026-12-01.0fb8cc97";
 const H={u:{$,$$,esc,uid,ls}};
+H.build=BUILD_ID;
 H.embedded=!!(window.claude&&window.claude.use);
 H.cfg=Object.assign({aiKey:"",aiModel:"claude-sonnet-5-5",oaKey:"",s2Key:"",gKey:"",gImg:"",gTxt:""},ls.get("cfg",{}));
 /* older builds saved their default Gemini model names into the settings; those names are retired, so let the automatic choice take over */
@@ -2055,7 +2059,7 @@ H.skillTable=()=>`      <p class="muted" style="margin:0 0 10px;font-size:13.5px
       <tr><td><b>홈 · 새 논문 알림</b></td><td>검색어를 구독하면 새로 나온 논문만 모아 보기</td><td>파일</td><td>직접 만듦</td></tr>
       <tr><td><b>관계도</b></td><td>논문 중심 선행·후속·비슷한 연구, 여러 논문에서 놓친 핵심 논문 찾기</td><td>파일</td><td>ResearchRabbit 방식 참고</td></tr>
       <tr><td><b>관계도 · 라이브러리 지도</b></td><td>내 논문을 키워드가 겹치는 것끼리 이어 주제 묶음 보기</td><td>모두</td><td>직접 만듦</td></tr>
-      <tr><td><b>DB 조회</b></td><td>공개 DB 조회와 AI 해석: 유전자·서열(NCBI Gene, GenBank·RefSeq, Ensembl), 단백질·구조(UniProt, PDB), 변이(ClinVar, dbSNP), 경로(Reactome·KEGG), 암·면역·오믹스(GEO, GDC·TCGA, cBioPortal, Open Targets), 질문 한 줄로 AI가 알맞은 DB를 1–3개 골라 조회하고 결과를 근거로 답하기, 이름으로 DB 찾기·최근 조회·관련 DB로 넘기기, 연결 점검(어느 DB가 이 브라우저에서 되는지), 조회 실패 시 그 자리에서 대체 사이트 바로가기, 독성·식품 위해(PubChem 독성·GHS, openFDA 식품 회수, EFSA·JECFA·식품안전나라 바로가기), 스포츠 도핑(약리 분류로 WADA 금지 범주 추정, Global DRO·KADA 확인), 유전자 목록 농축 분석(g:Profiler — GO·KEGG·Reactome·WikiPathways·전사인자, 보정 p와 겹친 유전자), 단백질 상호작용망(STRING — 망 그림, 허브 단백질, 근거 종류별 점수, 기능 농축), 조직·단일세포 발현(Human Protein Atlas — 신장 발현량과 세포 유형, KPMP 바로가기), 단일세포 데이터셋(CELLxGENE — 조직·질환별 공개 데이터셋, 세포 수, 탐색기 링크, Census 코드), 신장 조직 지도(KPMP — 유전자별 Explorer·Repository 바로가기), 표적–리간드 약리(IUPHAR/BPS Guide to PHARMACOLOGY — 리간드별 pKi·pIC50, 작용 종류), PROTAC·분해제(PROTAC-DB 바로가기와 표적·E3별 PubMed 분해제 논문), 원문 오픈액세스 찾기(Unpaywall·OpenAlex — DOI나 제목으로 읽을 수 있는 PDF와 버전·라이선스), 생물활성(ChEMBL·PubChem BioAssay의 EC50·IC50·Ki·Kd를 표적별로 묶어 가장 강한 값·중앙값·건수, 값 분포, 원 기록 링크), 합성 생성물 예측(반응물 + 반응물 | 반응 종류 → 부산물을 뺀 분자식·분자량, AI가 예측한 생성물 구조 그림과 SMILES, 분자식 교차 확인, 예측 질량 스펙트럼), 질량·스펙트럼(분자식·이름·펩타이드 서열로 이론 m/z, 흔한 이온 표, [M+H]⁺ 동위원소 분포 그림, PubChem에 모인 실측 LC-MS/MS·GC-MS 봉우리 그림, UV 흡수, 역상 HPLC 참고), 마약류 검출(정확 질량과 [M+H]⁺ 등 이론 m/z, DEA 규제 기록, MassBank·SWGDRUG 스펙트럼), 세포주(Cellosaurus — ATCC·DSMZ·JCRB·KCLB 분양 번호, 오염·오인 경고, RRID), 항체(Antibody Registry — RRID, 판매처·카탈로그, 용도, 인용 수), 동물 모델(Alliance — 질환·유전자별 마우스·렛드·제브라피시 모델, IMSR·JAX·MMRRC 분양 찾기), 화합물(PubChem), 문헌·임상(PubMed, ClinicalTrials.gov), 그 밖의 공공데이터 바로가기(ENA, DDBJ, EGA, JGA, ImmPort, IEDB, 국내 포털 등)</td><td>파일</td><td>science-skills · scientific-agent-skills</td></tr>
+      <tr><td><b>DB 조회</b></td><td>공개 DB 조회와 AI 해석: 유전자·서열(NCBI Gene, GenBank·RefSeq, Ensembl), 단백질·구조(UniProt, PDB), 변이(ClinVar, dbSNP), 경로(Reactome·KEGG), 암·면역·오믹스(GEO, GDC·TCGA, cBioPortal, Open Targets), 질문 한 줄로 AI가 알맞은 DB를 1–3개 골라 조회하고 결과를 근거로 답하기, 이름으로 DB 찾기·최근 조회·관련 DB로 넘기기, 연결 점검(어느 DB가 이 브라우저에서 되는지), 조회 실패 시 그 자리에서 대체 사이트 바로가기, 독성·식품 위해(PubChem 독성·GHS, openFDA 식품 회수, EFSA·JECFA·식품안전나라 바로가기), 스포츠 도핑(약리 분류로 WADA 금지 범주 추정, Global DRO·KADA 확인), 유전자 목록 농축 분석(g:Profiler — GO·KEGG·Reactome·WikiPathways·전사인자, 보정 p와 겹친 유전자), 단백질 상호작용망(STRING — 망 그림, 허브 단백질, 근거 종류별 점수, 기능 농축), 조직·단일세포 발현(Human Protein Atlas — 조직별 발현량과 세포 유형), 단일세포 데이터셋(CELLxGENE — 조직·질환별 공개 데이터셋, 세포 수, 탐색기 링크, Census 코드), 신장 조직 지도(KPMP — 유전자별 Explorer·Repository 바로가기), 표적–리간드 약리(IUPHAR/BPS Guide to PHARMACOLOGY — 리간드별 pKi·pIC50, 작용 종류), PROTAC·분해제(PROTAC-DB 바로가기와 표적·E3별 PubMed 분해제 논문), 원문 오픈액세스 찾기(Unpaywall·OpenAlex — DOI나 제목으로 읽을 수 있는 PDF와 버전·라이선스), 생물활성(ChEMBL·PubChem BioAssay의 EC50·IC50·Ki·Kd를 표적별로 묶어 가장 강한 값·중앙값·건수, 값 분포, 원 기록 링크), 합성 생성물 예측(반응물 + 반응물 | 반응 종류 → 부산물을 뺀 분자식·분자량, AI가 예측한 생성물 구조 그림과 SMILES, 분자식 교차 확인, 예측 질량 스펙트럼), 질량·스펙트럼(분자식·이름·펩타이드 서열로 이론 m/z, 흔한 이온 표, [M+H]⁺ 동위원소 분포 그림, PubChem에 모인 실측 LC-MS/MS·GC-MS 봉우리 그림, UV 흡수, 역상 HPLC 참고), 마약류 검출(정확 질량과 [M+H]⁺ 등 이론 m/z, DEA 규제 기록, MassBank·SWGDRUG 스펙트럼), 세포주(Cellosaurus — ATCC·DSMZ·JCRB·KCLB 분양 번호, 오염·오인 경고, RRID), 항체(Antibody Registry — RRID, 판매처·카탈로그, 용도, 인용 수), 동물 모델(Alliance — 질환·유전자별 마우스·렛드·제브라피시 모델, IMSR·JAX·MMRRC 분양 찾기), 화합물(PubChem), 문헌·임상(PubMed, ClinicalTrials.gov), 그 밖의 공공데이터 바로가기(ENA, DDBJ, EGA, JGA, ImmPort, IEDB, 국내 포털 등)</td><td>파일</td><td>science-skills · scientific-agent-skills</td></tr>
       <tr><td><b>발현 행렬 분석</b><br><small class="muted">DB 조회 탭</small></td><td>RNA-seq 카운트·단백체·대사체 행렬(CSV)을 올려 걸러내기·CPM 정규화·주성분 분석·두 군 비교(Welch t + BH 보정)·볼케이노, 유의 유전자 목록을 g:Profiler 농축 분석으로 바로 보내기 (선별용)</td><td>모두</td><td>직접 만듦</td></tr>
       <tr class="skst"><td colspan="4">② 모으고 읽기</td></tr>
       <tr><td><b>라이브러리</b></td><td>프로젝트별로 걸러 보기(실험실·리서치와 같은 프로젝트 선택을 함께 씀), 논문마다 프로젝트 지정, 체크해서 여러 편 고른 뒤 리서치로 보내거나 프로젝트에 한꺼번에 넣기, 목록은 따로 스크롤되고 읽는 화면에서 이전·다음 논문으로 이동. 파일(PDF·Word·한글·PPT·엑셀)을 넣으면 요약·연구 노트·핵심 용어·Figure·표 정리, 주제 폴더 자동 분류, 관련 논문, 즐겨찾기, 읽기 상태와 읽기 노트, 용어집</td><td>모두</td><td>paper-curation · hwpx</td></tr>
@@ -2261,6 +2265,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 return H;
 })();
+
 
 </script>
 <script>
@@ -4225,7 +4230,7 @@ document.addEventListener("click",async e=>{if(HUB.view!=="library")return;const
   if(k==="edit"){RULEEDIT=RULEEDIT===id?"":id;render();}
   else if(k==="save"){const i=$(`[data-ufrulein="${CSS.escape(id)}"]`);const v=(i&&i.value||"").trim();await fcol().update(id,{rule:v,ruleAt:Date.now()});RULEEDIT="";setTimeout(render,60);toast(v?"규칙을 저장했어요. 앞으로 들어오는 논문에 적용돼요":"규칙을 지웠어요");}
   else if(k==="now"){const i=$(`[data-ufrulein="${CSS.escape(id)}"]`);const v=(i&&i.value||"").trim();if(v)await fcol().update(id,{rule:v,ruleAt:Date.now()});RULEEDIT="";const n=await autoFile(true);if(!n)toast("폴더 밖에 있는 논문 중 규칙에 맞는 논문이 없어요");setTimeout(render,60);}},true);
-function ruleBox(f){return RULEEDIT===f.id?`<div class="ufrule"><label><span>이 단어가 제목·키워드·저널·초록에 있으면 자동으로 이 폴더에 넣기 (쉼표로 구분)</span><input data-ufrulein="${esc(f.id)}" value="${esc(f.rule||"")}" placeholder="예: kidney, AKI, nephro"></label><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-ufrule="save" data-id="${esc(f.id)}">저장</button><button class="btn sm" type="button" data-ufrule="now" data-id="${esc(f.id)}">저장하고 폴더 밖 논문에도 적용</button><button class="btn sm ghost" type="button" data-ufrule="edit" data-id="${esc(f.id)}">닫기</button></div></div>`:"";}
+function ruleBox(f){return RULEEDIT===f.id?`<div class="ufrule"><label><span>이 단어가 제목·키워드·저널·초록에 있으면 자동으로 이 폴더에 넣기 (쉼표로 구분)</span><input data-ufrulein="${esc(f.id)}" value="${esc(f.rule||"")}" placeholder="예: biomarker, imaging, 대사"></label><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-ufrule="save" data-id="${esc(f.id)}">저장</button><button class="btn sm" type="button" data-ufrule="now" data-id="${esc(f.id)}">저장하고 폴더 밖 논문에도 적용</button><button class="btn sm ghost" type="button" data-ufrule="edit" data-id="${esc(f.id)}">닫기</button></div></div>`:"";}
 
 /* ===== 5. continue reading ===== */
 let recT=null;
@@ -4757,7 +4762,7 @@ async function aiFit(ctx,kws){
 검색 키워드: ${kws.join(", ")}
 저널 목록 (번호. 이름):
 ${L.map(x=>x.i+". "+x.j.name).join("\n")}
-할 일: (1) 이 주제의 논문이 실제로 자주 실리는 저널의 번호를 모두 고르세요. 종합 학술지(Nature, Science, Cell, PNAS, Nature Communications, Science Advances)는 넣으세요. 주제와 거리가 먼 분야(예: 신장 연구인데 에너지·배터리 저널)는 빼세요. (2) 목록에 없지만 이 주제로 IF가 높은 저널이 있으면 최대 8개 추천하세요. ISSN을 모르면 빈 문자열로.
+할 일: (1) 이 주제의 논문이 실제로 자주 실리는 저널의 번호를 모두 고르세요. 종합 학술지(Nature, Science, Cell, PNAS, Nature Communications, Science Advances)는 넣으세요. 주제와 거리가 먼 분야(예: 생명과학 연구인데 에너지·배터리 저널)는 빼세요. (2) 목록에 없지만 이 주제로 IF가 높은 저널이 있으면 최대 8개 추천하세요. ISSN을 모르면 빈 문자열로.
 형식: {"fit":[번호,...],"suggest":[{"name":"정식 저널명","issn":"","why":"한국어 한 줄"}]}`,{modelTier:"default"});
   const keys=[...new Set(((r&&r.fit)||[]).map(Number).filter(i=>journals[i]).map(i=>norm(journals[i].name)))];
   return {keys,sugg:((r&&r.suggest)||[]).filter(s=>s&&s.name&&!jName.has(norm(s.name))).slice(0,8).map(s=>({name:String(s.name),issn:String(s.issn||"").split(/[\s,]+/).filter(Boolean),why:String(s.why||""),n:0,cites:0}))};}
@@ -5716,7 +5721,7 @@ Object.assign(DB,{
    const row=x=>{const o=x.model||x.subject||x.agm||x;const nm=stripTags(o.name||o.modelName||x.name||"—"),cu=o.curie||o.primaryExternalId||o.id||x.id||"",sp=(o.species||x.species||{}).name||(o.taxon||{}).name||"",src=(o.dataProvider||x.dataProvider||{}).abbreviation||o.dataProvider||(cu.split(":")[0]||""),dis=(x.diseaseModels||x.diseases||[]).map(dd=>stripTags(dd.diseaseModel||dd.name||(dd.disease||{}).name||"")).filter(Boolean).slice(0,2).join("; ");
      const url=/^MGI:/.test(cu)?"https://www.informatics.jax.org/allele/genoview/"+cu:/^RGD:/.test(cu)?"https://rgd.mcw.edu/rgdweb/report/strain/main.html?id="+cu.slice(4):/^ZFIN:/.test(cu)?"https://zfin.org/"+cu.slice(5):"";
      return `| ${url?`[${cellT(nm).replace(/[\[\]]/g,m=>m=="["?"(":")")}](${url})`:cellT(nm)} | ${cellT(sp)} | ${cellT(dis||hn)} | ${cellT(typeof src==="string"?src:"")} |`;};
-   return `## 동물 모델 · ${kind==="disease"?"질환":"유전자"} '${hn}' (${id}) — ${L.length?(m.total||L.length)+"건 중 "+L.length+"건":"등록된 모델 없음"}\n`+(L.length?`| 모델 (유전형·계통) | 종 | 관련 질환 | 출처 |\n|---|---|---|---|\n`+L.map(row).join("\n"):"")+`\n\n- [Alliance에서 '${hn}' 보기](https://www.alliancegenome.org/${kind}/${id})\n- 분양 가능한 마우스 찾기: [IMSR (findmice.org)](https://www.findmice.org/summary?query=${encodeURIComponent(q)}) · [JAX 마우스](https://www.jax.org/search?q=${encodeURIComponent(q)}) · [MMRRC](https://www.mmrrc.org/catalog/StrainCatalogSearchForm.php?search_query=${encodeURIComponent(q)})\n- 랫드: [RGD](https://rgd.mcw.edu/rgdweb/search/search.html?term=${encodeURIComponent(q)}) · 질환 모델 문헌: [MGI 질환 모델](https://www.informatics.jax.org/diseasePortal?phenotypes=${encodeURIComponent(q)})\n\n유전자 조작·자연 발생 모델 위주예요. 약물·수술로 만드는 모델(예: 시스플라틴, 허혈-재관류)은 PubMed나 문헌 검색 탭에서 찾는 게 좋아요.`;}}
+   return `## 동물 모델 · ${kind==="disease"?"질환":"유전자"} '${hn}' (${id}) — ${L.length?(m.total||L.length)+"건 중 "+L.length+"건":"등록된 모델 없음"}\n`+(L.length?`| 모델 (유전형·계통) | 종 | 관련 질환 | 출처 |\n|---|---|---|---|\n`+L.map(row).join("\n"):"")+`\n\n- [Alliance에서 '${hn}' 보기](https://www.alliancegenome.org/${kind}/${id})\n- 분양 가능한 마우스 찾기: [IMSR (findmice.org)](https://www.findmice.org/summary?query=${encodeURIComponent(q)}) · [JAX 마우스](https://www.jax.org/search?q=${encodeURIComponent(q)}) · [MMRRC](https://www.mmrrc.org/catalog/StrainCatalogSearchForm.php?search_query=${encodeURIComponent(q)})\n- 랫드: [RGD](https://rgd.mcw.edu/rgdweb/search/search.html?term=${encodeURIComponent(q)}) · 질환 모델 문헌: [MGI 질환 모델](https://www.informatics.jax.org/diseasePortal?phenotypes=${encodeURIComponent(q)})\n\n유전자 조작·자연 발생 모델 위주예요. 약물이나 수술로 만드는 모델은 PubMed나 문헌 검색 탭에서 찾는 게 좋아요.`;}}
 });
 DB.portals.run=(f=>async q=>{const e=encodeURIComponent(q);let md=await f(q);
   return md.replace(/\n\| 국내 \|/,`\n| 세포주 | ATCC | 세포주 분양 (미국) | https://www.atcc.org/search#q=${e} |\n| 세포주 | KCLB 한국세포주은행 | 국내 세포주 분양 | https://cellbank.snu.ac.kr/ |\n| 세포주 | DSMZ · ECACC · JCRB | 독일·영국·일본 세포주 분양 | https://www.dsmz.de/collection/catalogue |\n| 항체 | CiteAb · Antibodypedia | 논문 인용 많은 항체, 검증 자료 | https://www.citeab.com/search?q=${e} |\n| 동물 모델 | 한국마우스표현형센터 (KMPC) | 국내 마우스 표현형 분석·자원 | https://www.kmpc.kr/ |\n| 국내 |`).replace(/\| ([^|]+) \| ([^|]+) \| ([^|]+) \| (https:\/\/[^\s|]+) \|/g,(a,b,c2,d2,u)=>`| ${b} | ${c2} | ${d2} | [열기](${u}) |`);})(DB.portals.run);
@@ -5918,17 +5923,16 @@ Object.assign(DB,{
    const img=imgTok(`${base}/highres_image/network?${par}&network_flavor=evidence`,`STRING 상호작용망 — ${G.slice(0,4).join(", ")}${G.length>4?" 외":""}`);
    const top=[...N].sort((a,b)=>b.score-a.score).slice(0,20);
    return `## STRING 상호작용망 — ${cellT(G.join(", "))} (${org==="hsapiens"?"사람":org==="mmusculus"?"마우스":"랫드"})\n- 넣은 단백질 ${G.length}개 · 자동으로 가까운 단백질을 더해 상호작용 ${N.length}건\n\n${img}\n\n### 연결이 많은 단백질 (허브 후보)\n| 단백질 | 연결 수 |\n|---|---|\n${hub.map(([n,c])=>`| [${n}](https://string-db.org/cgi/network?identifiers=${encodeURIComponent(n)}&species=${sp}) | ${c} |`).join("\n")}\n\n### 근거가 강한 상호작용 상위 ${top.length}건\n| A | B | 종합 점수 | 실험 | 데이터베이스 | 문헌 |\n|---|---|---|---|---|---|\n${top.map(e=>`| ${e.preferredName_A} | ${e.preferredName_B} | ${(+e.score).toFixed(3)} | ${(+e.escore||0).toFixed(2)} | ${(+e.dscore||0).toFixed(2)} | ${(+e.tscore||0).toFixed(2)} |`).join("\n")}\n\n종합 점수 0.7 이상이면 근거가 꽤 강한 편이에요. 문헌(text mining) 점수만 높은 쌍은 같은 논문에 함께 나왔다는 뜻이라 직접 결합을 뜻하지 않아요.${byc.size?`\n\n### 이 묶음에서 몰려 있는 기능 (FDR < 0.05)\n`+[...byc].filter(([c])=>["Process","KEGG","RCTM","WikiPathways","Component"].includes(c)).slice(0,4).map(([c,L])=>`**${CN[c]||c}**\n`+L.slice(0,6).map(x=>`- ${cellT(x.description)} — FDR ${(+x.fdr).toExponential(2)} (${x.number_of_genes}개: ${cellT(String(x.inputGenes||"").split(",").slice(0,8).join(", "))})`).join("\n")).join("\n\n"):""}\n\n- [STRING에서 열기](https://string-db.org/cgi/network?identifiers=${encodeURIComponent(G.join("%0d"))}&species=${sp}) · [이 그림 원본](${base}/highres_image/network?${par}) · [Cytoscape로 보내기](https://cytoscape.org/)`;}},
- hpa:{g:"기전 분석·발현",label:"조직·단일세포 발현 (신장 중심)",name:"Human Protein Atlas",ph:"유전자 기호 예: HAVCR1, LRP2, NPHS2, SLC34A1",from:"Human Protein Atlas (조직 RNA, 신장 단일세포, 항체 염색)",async run(q){
+ hpa:{g:"기전 분석·발현",label:"조직·단일세포 발현",name:"Human Protein Atlas",ph:"유전자 기호 예: HAVCR1, LRP2, NPHS2, SLC34A1",from:"Human Protein Atlas (조직 RNA, 단일세포, 항체 염색)",async run(q){
    const G=geneList(q).slice(0,8);if(!G.length)throw new Error("유전자 기호를 넣어 주세요.");
    const cols="g,gs,gd,eg,rnatsm,rnatd,rnassm,rnascs,scl,ab,up,di";const rows=[];
    for(const g of G){try{const d=await HUB.getJson(`https://www.proteinatlas.org/api/search_download.php?search=${encodeURIComponent(g)}&format=json&columns=${cols}&compress=no`);
      const r=(d||[]).find(x=>String(x.Gene||"").toUpperCase()===g.toUpperCase())||(d||[])[0];if(r)rows.push({g,r});}catch(e){}}
    if(!rows.length)return `## Human Protein Atlas — ${G.join(", ")}\n기록을 받지 못했어요. HPA가 브라우저 요청을 막았을 수 있어요.\n\n`+G.map(g=>`- [${g} HPA에서 열기](https://www.proteinatlas.org/search/${encodeURIComponent(g)})`).join("\n");
    const pick=(r,keys)=>{for(const k of Object.keys(r))if(keys.some(x=>k.toLowerCase().includes(x)))return r[k];return "";};
-   const kid=v=>{if(v==null)return "—";if(typeof v==="object"){const e=Object.entries(v).filter(([k])=>/kidney/i.test(k));if(e.length)return e.map(([k,x])=>`${k}: ${typeof x==="object"?JSON.stringify(x).slice(0,40):x}`).join("; ");
-     const t=Object.entries(v).sort((a,b)=>(+b[1]||0)-(+a[1]||0)).slice(0,4).map(([k,x])=>`${k} ${x}`).join(", ");return t||"—";}return String(v);};
+   const kid=v=>{if(v==null)return "—";if(typeof v==="object"){const t=Object.entries(v).sort((a,b)=>(+b[1]||0)-(+a[1]||0)).slice(0,4).map(([k,x])=>`${k} ${x}`).join(", ");return t||"—";}return String(v);};
    return `## Human Protein Atlas — ${rows.length}개 유전자\n`+rows.map(({g,r})=>{const name=pick(r,["gene description"])||"",spec=pick(r,["rna tissue specificity"])||"",dist=pick(r,["rna tissue distribution"])||"",sc=pick(r,["single cell type specificity","rna single cell"])||"",loc=pick(r,["subcellular location"])||"",ts=r["RNA tissue specific nTPM"]||r["RNA tissue nTPM"],scn=r["RNA single cell type specific nTPM"];
-     return `### ${g}${name?" — "+cellT(name):""}\n- 조직 특이성: ${cellT(spec)} · 분포: ${cellT(dist)}\n- 신장 조직 발현(nTPM): ${cellT(kid(ts))}\n- 단일세포: ${cellT(sc)}${scn?` · 세포 유형별: ${cellT(kid(scn))}`:""}\n- 세포 내 위치: ${cellT(loc)}\n- [HPA 조직](https://www.proteinatlas.org/search/${g}) · [신장 단일세포 지도 (KPMP)](https://atlas.kpmp.org/explorer/?gene=${encodeURIComponent(g)}) · [Kidney Interactive Transcriptomics](http://humphreyslab.com/SingleCell/)`;}).join("\n\n")+`\n\nnTPM은 RNA 발현량이에요. 사람 조직 기준이라 HK-2 같은 세포주나 마우스 모델과는 다를 수 있어요. 단일세포 항목으로 근위세뇨관·족세포 등 어느 세포에서 나오는지 확인하세요.`;}},
+     return `### ${g}${name?" — "+cellT(name):""}\n- 조직 특이성: ${cellT(spec)} · 분포: ${cellT(dist)}\n- 조직 발현 상위(nTPM): ${cellT(kid(ts))}\n- 단일세포: ${cellT(sc)}${scn?` · 세포 유형별: ${cellT(kid(scn))}`:""}\n- 세포 내 위치: ${cellT(loc)}\n- [HPA 조직](https://www.proteinatlas.org/search/${g}) · [HPA 단일세포](https://www.proteinatlas.org/search/${g}/single+cell+type)`;}).join("\n\n")+`\n\nnTPM은 RNA 발현량이에요. 사람 조직 기준이라 세포주나 동물 모델과는 다를 수 있어요. 단일세포 항목으로 어느 세포 유형에서 나오는지 확인하세요.`;}},
  protac:{g:"화합물",label:"PROTAC·분해제 (PROTAC-DB)",name:"PROTAC-DB",ph:"표적 | E3 리가아제 예: BRD4 | VHL, AR | CRBN, BTK",from:"PROTAC-DB 3.0 (바로가기) + PubMed의 분해제 논문",async run(q){
    const [t0,e0]=String(q).split("|").map(s=>s.trim());const t=t0||"",e3=(e0||"").toUpperCase().replace(/^CEREBLON$/,"CRBN");if(!t)throw new Error("표적 단백질을 넣어 주세요. 예: BRD4 | VHL");
    const pdb=`https://cadd.zju.edu.cn/protacdb/search/target=${encodeURIComponent(t)}&dataset=protac${e3?"&e3="+encodeURIComponent(e3):""}`;
@@ -5954,21 +5958,21 @@ Object.assign(DB,{
      return `## Guide to PHARMACOLOGY — 리간드 ${cellT(l.name)}\n- 종류: ${cellT(l.type)}${l.approved?" · 승인 약물":""}${l.inn?` · INN ${cellT(l.inn)}`:""} · [GtoPdb 리간드 페이지](${lLink(l.ligandId)})\n\n`+(I.length?`### 표적 ${I.length}건 (친화도 높은 순)\n| 표적 | 작용 | 친화도 | 종 | 1차 표적 |\n|---|---|---|---|---|\n`+I.slice(0,60).map(i=>`| ${i.targetId?`[${cellT(i.targetName||i.target||"표적 "+i.targetId)}](${tLink(i.targetId)})`:cellT(i.targetName)} | ${cellT(i.action||i.type)} | ${cellT(affOf(i))} | ${cellT(i.targetSpecies||i.species)} | ${i.primaryTarget===true?"예":i.primaryTarget===false?"아니오":"—"} |`).join("\n"):"### 표적\n등록된 표적 상호작용이 없어요.")+`\n\npKi·pIC50 등은 클수록 강해요 (8 = 10 nM).`;}
    if(firstErr)throw new Error(KEY?firstErr.message:`${firstErr.message}. GtoPdb는 2026년 8월 말부터 API 키를 요구해요. 설정에 'GtoPdb API 키'를 넣으면 돼요`);
    return `## Guide to PHARMACOLOGY — '${esc(s)}'\n표적(유전자 기호·이름)이나 리간드 이름으로 찾지 못했어요. 사람 유전자 기호(예: PTPN1)나 약물의 영문 일반명(예: losartan)으로 넣어 보세요.\n\n- [GtoPdb에서 직접 검색](https://www.guidetopharmacology.org/GRAC/DatabaseSearchForward?searchString=${e}&searchCategories=all&species=none&type=all&comments=includeComments&order=rank&submit=Search+Database)`;}},
- cellxgene:{g:"기전 분석·발현",label:"단일세포 데이터셋 (CELLxGENE)",name:"CELLxGENE Discover",ph:"조직·질환 (| 유전자) 예: kidney chronic kidney disease | HAVCR1, 신장 | LRP2",from:"CZ CELLxGENE Discover (공개 단일세포 데이터셋 목록) + Census 코드",async run(q){
+ cellxgene:{g:"기전 분석·발현",label:"단일세포 데이터셋 (CELLxGENE)",name:"CELLxGENE Discover",ph:"조직·질환 (| 유전자) 예: lung idiopathic pulmonary fibrosis | SFTPC, 간 | ALB",from:"CZ CELLxGENE Discover (공개 단일세포 데이터셋 목록) + Census 코드",async run(q){
    const [a0,g0]=String(q).split("|").map(s=>s.trim());const KO={"신장":"kidney","콩팥":"kidney","만성 신장":"chronic kidney disease","급성 신장":"acute kidney","간":"liver","폐":"lung","심장":"heart","뇌":"brain","췌장":"pancreas","피부":"skin","혈액":"blood","장":"intestine","마우스":"mouse","생쥐":"mouse","사람":"human"};
    let txt=(a0||"").toLowerCase();Object.keys(KO).sort((x,y)=>y.length-x.length).forEach(k=>{txt=txt.split(k).join(" "+KO[k]+" ");});
    const mouse=/\bmouse|mus musculus\b/.test(txt),human=/\bhuman\b/.test(txt);txt=txt.replace(/\b(mouse|mus musculus|human|homo sapiens)\b/g," ");
    const words=txt.split(/[\s,;]+/).filter(w=>w&&w.length>1&&!/^(and|of|the|in|disease)$/.test(w));const G=geneList(g0||"").slice(0,6);
-   if(!words.length&&!G.length)throw new Error("조직이나 질환을 영어나 한국어로 넣어 주세요. 예: kidney | HAVCR1");
+   if(!words.length&&!G.length)throw new Error("조직이나 질환을 영어나 한국어로 넣어 주세요. 예: lung | SFTPC");
    if(!CXG)CXG=HUB.getJson("https://api.cellxgene.cziscience.com/curation/v1/datasets").catch(err=>{CXG=null;throw err;});
    const all=await CXG;const lab=v=>(Array.isArray(v)?v:[]).map(x=>x&&(x.label||x.name||x)).filter(Boolean);
    const hay=d=>[d.title,d.collection_name,...lab(d.tissue),...lab(d.disease),...lab(d.assay)].join(" ").toLowerCase();
    let hit=(all||[]).filter(d=>{const h=hay(d),org=lab(d.organism).join(" ");return words.every(w=>h.includes(w))&&(!mouse||/mus musculus/i.test(org))&&(!human||/homo sapiens/i.test(org));});
    hit.sort((x,y)=>(+y.cell_count||0)-(+x.cell_count||0));const cells=hit.reduce((s,d)=>s+(+d.cell_count||0),0);
-   const tissueGen=words.length?words.join(" "):"kidney";
+   const tissueGen=words.length?words.join(" "):"lung";
    const code=["import cellxgene_census","with cellxgene_census.open_soma() as census:","    ad = cellxgene_census.get_anndata(census,",`        organism="${mouse?"Mus musculus":"Homo sapiens"}",`,G.length?`        var_value_filter="feature_name in [${G.map(g=>`'${g}'`).join(", ")}]",`:"        # var_value_filter=\"feature_name in ['HAVCR1']\",",`        obs_value_filter="tissue_general == '${tissueGen.split(" ")[0]}' and is_primary_data == True",`,'        obs_column_names=["cell_type", "disease", "tissue", "assay", "dataset_id"])',"# 세포 유형·질환별 평균 발현","import pandas as pd","df = ad.to_df().join(ad.obs[[\"cell_type\", \"disease\"]])","print(df.groupby([\"cell_type\", \"disease\"]).mean(numeric_only=True).round(3))"].join("\n");
    const glinks=G.length?`\n- 유전자별 세포 유형 발현 그림: [CELLxGENE Gene Expression](https://cellxgene.cziscience.com/gene-expression) 에서 ${G.join(", ")} 입력 · `+G.map(g=>`[${g} HPA 단일세포](https://www.proteinatlas.org/search/${encodeURIComponent(g)})`).join(" · "):"";
-   return `## CELLxGENE — '${esc(a0||G.join(", "))}' 데이터셋 ${hit.length}개 (세포 ${cells.toLocaleString()}개)\n`+(hit.length?`| 데이터셋 | 연구(컬렉션) | 종 | 조직 | 질환 | 방법 | 세포 수 |\n|---|---|---|---|---|---|---|\n`+hit.slice(0,40).map(d=>`| ${d.explorer_url?`[${cellT(d.title)}](${d.explorer_url})`:cellT(d.title)} | ${d.collection_id?`[${cellT(d.collection_name||"컬렉션")}](https://cellxgene.cziscience.com/collections/${d.collection_id})`:cellT(d.collection_name)} | ${cellT(lab(d.organism).join(", "))} | ${cellT(lab(d.tissue).slice(0,3).join(", "))} | ${cellT(lab(d.disease).slice(0,3).join(", "))} | ${cellT(lab(d.assay).slice(0,2).join(", "))} | ${(+d.cell_count||0).toLocaleString()} |`).join("\n")+(hit.length>40?`\n\n세포 수가 많은 순으로 40개만 보여요. 단어를 더 넣어 좁혀 보세요 (예: kidney acute kidney failure).`:""):"조건에 맞는 데이터셋이 없어요. 단어를 줄이거나 영어 질환명(예: chronic kidney disease)으로 넣어 보세요.")+
+   return `## CELLxGENE — '${esc(a0||G.join(", "))}' 데이터셋 ${hit.length}개 (세포 ${cells.toLocaleString()}개)\n`+(hit.length?`| 데이터셋 | 연구(컬렉션) | 종 | 조직 | 질환 | 방법 | 세포 수 |\n|---|---|---|---|---|---|---|\n`+hit.slice(0,40).map(d=>`| ${d.explorer_url?`[${cellT(d.title)}](${d.explorer_url})`:cellT(d.title)} | ${d.collection_id?`[${cellT(d.collection_name||"컬렉션")}](https://cellxgene.cziscience.com/collections/${d.collection_id})`:cellT(d.collection_name)} | ${cellT(lab(d.organism).join(", "))} | ${cellT(lab(d.tissue).slice(0,3).join(", "))} | ${cellT(lab(d.disease).slice(0,3).join(", "))} | ${cellT(lab(d.assay).slice(0,2).join(", "))} | ${(+d.cell_count||0).toLocaleString()} |`).join("\n")+(hit.length>40?`\n\n세포 수가 많은 순으로 40개만 보여요. 단어를 더 넣어 좁혀 보세요 (예: lung pulmonary fibrosis).`:""):"조건에 맞는 데이터셋이 없어요. 단어를 줄이거나 영어 질환명(예: idiopathic pulmonary fibrosis)으로 넣어 보세요.")+
      `\n\n### 더 보기${glinks}\n- [CELLxGENE에서 데이터셋 둘러보기](https://cellxgene.cziscience.com/datasets) · [Census 사용법](https://chanzuckerberg.github.io/cellxgene-census/)\n\n### 세포 유형별 발현 값을 직접 뽑으려면 (Python, Census)\n\`\`\`python\n${code}\n\`\`\`\n\n데이터셋 이름을 누르면 브라우저에서 UMAP과 유전자 발현을 바로 볼 수 있어요. 질환 데이터셋은 'normal'과 질환 세포가 섞여 있으니 질환 칸을 확인하세요.`;}},
  kpmp:{g:"기전 분석·발현",label:"신장 조직 지도 (KPMP)",name:"KPMP Kidney Tissue Atlas",ph:"유전자 기호 (여러 개 가능) 예: HAVCR1, LCN2, VCAM1, SPP1",from:"Kidney Precision Medicine Project (정상·AKI·CKD 신장 생검 지도, 바로가기)",local:true,async run(q){
    const G=geneList(q).slice(0,10);const e=encodeURIComponent;
@@ -6364,7 +6368,7 @@ const DBLINKS={
  cello:q=>`- [Cellosaurus에서 '${q}' 검색](https://www.cellosaurus.org/search?input=${encodeURIComponent(q)})\n- [ATCC](https://www.atcc.org/search#q=${encodeURIComponent(q)}) · [KCLB 한국세포주은행](https://cellbank.snu.ac.kr/) · [DSMZ](https://www.dsmz.de/collection/catalogue) · [JCRB](https://cellbank.nibiohn.go.jp/english/)`,
  string:q=>`- [STRING에서 직접 보기](https://string-db.org/cgi/network?identifiers=${encodeURIComponent(String(q).split(/[\s,;]+/).filter(Boolean).join("%0d"))})\n- [GeneMANIA](https://genemania.org/search/human/${encodeURIComponent(String(q).split(/[\s,;]+/).filter(Boolean).join("/"))}) · [BioGRID](https://thebiogrid.org/)`,
  enrich:q=>`- [g:Profiler 웹에서 같은 목록 넣기](https://biit.cs.ut.ee/gprofiler/gost?query=${encodeURIComponent(String(q).split(/[\s,;|]+/).filter(Boolean).join("\n"))})\n- [Enrichr](https://maayanlab.cloud/Enrichr/) · [DAVID](https://david.ncifcrf.gov/) · [Metascape](https://metascape.org/)`,
- hpa:q=>String(q).split(/[\s,;]+/).filter(Boolean).slice(0,8).map(g=>`- [${g} — Human Protein Atlas](https://www.proteinatlas.org/search/${encodeURIComponent(g)}) · [KPMP 신장 단일세포](https://atlas.kpmp.org/explorer/?gene=${encodeURIComponent(g)})`).join("\n"),
+ hpa:q=>String(q).split(/[\s,;]+/).filter(Boolean).slice(0,8).map(g=>`- [${g} — Human Protein Atlas](https://www.proteinatlas.org/search/${encodeURIComponent(g)}) · [HPA 단일세포](https://www.proteinatlas.org/search/${encodeURIComponent(g)}/single+cell+type)`).join("\n"),
  bioact:q=>`- [ChEMBL에서 '${q}' 검색](https://www.ebi.ac.uk/chembl/explore/compounds/STATE_ID:?search=${encodeURIComponent(q)}) · [BindingDB](https://www.bindingdb.org/rwd/bind/searchby_name.jsp?name=${encodeURIComponent(q)}) · [IUPHAR/BPS](https://www.guidetopharmacology.org/GRAC/DatabaseSearchForward?searchString=${encodeURIComponent(q)}&searchCategories=all)`,
  foodrec:q=>`- [FDA 회수 목록](https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts) · [EU RASFF](https://webgate.ec.europa.eu/rasff-window/screen/search) · [식품안전나라](https://www.foodsafetykorea.go.kr/)`,
  models:q=>`- [IMSR (findmice.org)](https://www.findmice.org/summary?query=${encodeURIComponent(q)}) · [JAX](https://www.jax.org/search?q=${encodeURIComponent(q)}) · [MMRRC](https://www.mmrrc.org/catalog/StrainCatalogSearchForm.php?search_query=${encodeURIComponent(q)}) · [RGD](https://rgd.mcw.edu/rgdweb/search/search.html?term=${encodeURIComponent(q)})`,
@@ -6404,7 +6408,7 @@ const PROBE=[["NCBI (Gene·GEO·PubMed 등)","https://eutils.ncbi.nlm.nih.gov/en
  ["Open Targets","https://api.platform.opentargets.org/api/v4/graphql?query=%7B__typename%7D",["ot"]],
  ["Cellosaurus (세포주)","https://api.cellosaurus.org/release-info?format=json",["cello"]],
  ["Antibody Registry (항체)","https://www.antibodyregistry.org/api/fts-antibodies?q=GFAP&size=1&page=1",["abreg"]],
- ["Alliance (동물 모델)","https://www.alliancegenome.org/api/search?q=kidney&limit=1",["models"]],
+ ["Alliance (동물 모델)","https://www.alliancegenome.org/api/search?q=liver&limit=1",["models"]],
  ["g:Profiler (농축 분석)","https://biit.cs.ut.ee/gprofiler/api/util/organisms_list/",["enrich"]],
  ["STRING","https://string-db.org/api/json/network?identifiers=TP53&species=9606",["string"]],
  ["Human Protein Atlas","https://www.proteinatlas.org/api/search_download.php?search=TP53&format=json&columns=g&compress=no",["hpa"]],
@@ -6457,7 +6461,7 @@ const DBASK2={
  doping:"이 도핑 확인 결과를 해석하세요. 형식: **한 줄 정리** → '### 금지 가능성' (추정 범주와 금지 시기, 추정일 뿐이라는 점) → '### 주의할 점' (투여 경로·용량·종목, 복합제·보충제 오염) → '### 확인 절차' (Global DRO·KADA 확인, TUE). 확정 판정이나 복용 조언을 하지 말 것.",
  enrich:"이 농축 분석 결과를 해석하세요. 형식: **한 줄 정리** (이 유전자 묶음이 무엇을 말하는지) → '### 묶이는 주제' (겹치는 경로를 2~4개 주제로 묶고, 보정 p와 겹친 유전자를 그대로 인용) → '### 눈여겨볼 경로' (3개 이내와 이유) → '### 확인할 실험' (대표 마커·억제제는 '일반 지식'이라고 밝히고 짧게) → '### 주의' (경로 겹침, 유전자 수). 표에 없는 경로를 지어내지 말 것.",
  string:"이 상호작용망을 해석하세요. 형식: **한 줄 정리** → '### 망의 구조' (허브 단백질과 묶음) → '### 근거의 질' (실험·데이터베이스 점수가 높은 쌍과 문헌 점수만 높은 쌍을 구분) → '### 기전 가설' (망에서 읽히는 연결, 추정이라고 밝히고) → '### 다음 실험' (공침강·녹다운 등, 일반 지식이라고 밝히고). 표에 없는 상호작용을 지어내지 말 것.",
- hpa:"이 발현 기록을 해석하세요. 형식: **한 줄 정리** → '### 유전자별 발현' (조직 특이성, 신장 발현량, 어느 세포 유형인지를 값 그대로 인용) → '### 내 모델에 쓸 때' (세포주·동물에서 다를 수 있는 점, 마커로 쓸 만한지) → '### 더 확인할 곳'. 기록에 없는 발현을 지어내지 말 것.",
+ hpa:"이 발현 기록을 해석하세요. 형식: **한 줄 정리** → '### 유전자별 발현' (조직 특이성, 조직별 발현량, 어느 세포 유형인지를 값 그대로 인용) → '### 내 모델에 쓸 때' (세포주·동물에서 다를 수 있는 점, 마커로 쓸 만한지) → '### 더 확인할 곳'. 기록에 없는 발현을 지어내지 말 것.",
  bioact:"이 생물활성 기록을 약리학자 관점에서 해석하세요. 형식: **한 줄 정리** → '### 주 표적과 세기' (값을 그대로 인용, 중앙값과 건수 함께) → '### 선택성' (표적 간 값 차이, 몇 배인지) → '### 값이 엇갈리는 곳' (분석 종류·종 차이로 볼 수 있는 이유) → '### 실험 농도 잡을 때' (일반 지식이라고 밝히고 짧게). 표에 없는 값을 지어내지 말 것.",
  rxn:"이 반응 생성물 예측을 합성 화학자 관점에서 검토하세요. 형식: **한 줄 정리** → '### 반응이 맞는지' (반응 부위, 당량, 경쟁 작용기) → '### 생성물 확인 방법' (먼저 볼 이온과 이론 m/z를 그대로 인용, NMR에서 볼 변화는 일반 지식이라고 밝히고) → '### 조건·정제 참고' (일반 지식, 짧게). 구조는 예측일 뿐이라는 점을 지킬 것.",
  spectra:"이 질량·스펙트럼 정보를 분석화학자 관점에서 해석하세요. 형식: **한 줄 정리** → '### 무엇을 보면 되나' (극성 모드별로 먼저 찾을 이온과 이론 m/z를 그대로 인용, 동위원소 분포로 확인할 점) → '### 실측 스펙트럼 읽기' (기록된 주요 봉우리와 전구 이온; 조각 구조 해석은 '추정'이라고 밝히고) → '### HPLC·MALDI 조건 참고' (일반 지식이라고 밝히고 짧게). 표에 없는 봉우리를 지어내지 말 것.",
@@ -7595,6 +7599,7 @@ function welch(a,b){const n1=a.length,n2=b.length,m1=mean(a),m2=mean(b),v1=sd(a)
   return {t,df,p:tTwo(t,df),diff:m1-m2,se,lo:m1-m2-tcrit*se,hi:m1-m2+tcrit*se,d,g,dlo:d-1.96*sed,dhi:d+1.96*sed};}
 function pairedT(a,b){const d=a.map((x,i)=>x-b[i]),n=d.length,m=mean(d),s=sd(d),se=s/Math.sqrt(n),
     t=m/se,df=n-1,tc=tq(0.025,df),dz=m/s;
+  if(!(s>0))return {t:NaN,df,p:NaN,diff:m,se:0,lo:m,hi:m,d:NaN,n,flat:true};
   return {t,df,p:tTwo(t,df),diff:m,se,lo:m-tc*se,hi:m+tc*se,d:dz,n};}
 function mannWhitney(a,b){const all=a.concat(b),{r,ties}=ranks(all),n1=a.length,n2=b.length;
   const R1=r.slice(0,n1).reduce((s,x)=>s+x,0),U1=R1-n1*(n1+1)/2,U2=n1*n2-U1,U=Math.min(U1,U2);
@@ -7638,6 +7643,22 @@ function friedman(mat){const n=mat.length,k=mat[0].length;let sum=0;const Rj=new
   Rj.forEach(R=>sum+=R*R);
   const chi=12/(n*k*(k+1))*sum-3*n*(k+1),df=k-1;
   return {chi,df,p:chi2Up(chi,df),W:chi/(n*(k-1))};}
+function welchAnova(groups){
+  const k=groups.length,n=groups.map(g=>g.v.length),m=groups.map(g=>mean(g.v)),v=groups.map(g=>sd(g.v)**2);
+  if(v.some(x=>!isFinite(x)||x<=0))return {F:NaN,p:NaN};
+  const w=n.map((ni,i)=>ni/v[i]),sw=w.reduce((a,b)=>a+b,0),mw=w.reduce((a,wi,i)=>a+wi*m[i],0)/sw;
+  const A=w.reduce((a,wi,i)=>a+wi*(m[i]-mw)**2,0)/(k-1);
+  const q=n.reduce((a,ni,i)=>a+(1/(ni-1))*(1-w[i]/sw)**2,0);
+  const B=1+(2*(k-2)/(k*k-1))*q,F=A/B,df2=3/(k*k-1)*q;
+  return {F,df1:k-1,df2:1/df2,p:fUp(F,k-1,1/df2)};}
+function pairwiseWelch(groups){
+  const out=[];
+  for(let a=0;a<groups.length;a++)for(let b=a+1;b<groups.length;b++){
+    const r=welch(groups[a].v,groups[b].v);
+    out.push({a:groups[a].name,b:groups[b].name,t:r.t,df:r.df,p:r.p,g:r.g,diff:r.diff,lo:r.lo,hi:r.hi});}
+  const ord=out.map((x,i)=>i).sort((x,y)=>out[x].p-out[y].p);let prev=0;
+  ord.forEach((idx,i)=>{const adj=Math.min(1,Math.max(prev,(out.length-i)*out[idx].p));out[idx].padj=adj;prev=adj;});
+  return out;}
 function oneway(groups){const all=groups.flatMap(g=>g.v),N=all.length,k=groups.length,gm=mean(all);
   let ssb=0,ssw=0;groups.forEach(g=>{const m=mean(g.v);ssb+=g.v.length*(m-gm)*(m-gm);g.v.forEach(x=>ssw+=(x-m)*(x-m));});
   const df1=k-1,df2=N-k,F=(ssb/df1)/(ssw/df2),eta=ssb/(ssb+ssw),
@@ -7645,6 +7666,15 @@ function oneway(groups){const all=groups.flatMap(g=>g.v),N=all.length,k=groups.l
   return {F,df1,df2,p:fUp(F,df1,df2),eta,omega:om};}
 
 /* ---------- data ---------- */
+async function fileHash(buf){
+  try{const d=await crypto.subtle.digest("SHA-256",buf);
+    return {algo:"SHA-256",hex:[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("")};}
+  catch(e){ /* crypto.subtle needs a secure context; fall back to a simple checksum */
+    const v=new Uint8Array(buf);let h=2166136261>>>0;
+    for(let i=0;i<v.length;i++){h^=v[i];h=Math.imul(h,16777619)>>>0;}
+    return {algo:"FNV-1a (SHA-256을 쓸 수 없는 환경)",hex:("00000000"+h.toString(16)).slice(-8)};}}
+const anId=()=>"AN-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+let ANID="";
 let SRC=ls.get("dataan",null); /* provenance of the last import */
 function parseGroups(text){return String(text||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
   const i=l.indexOf(":"),name=(i>0?l.slice(0,i):"").trim(),rest=i>0?l.slice(i+1):l;
@@ -7666,17 +7696,18 @@ function parseCsv(text){
   return rows.filter(r=>r.some(c=>String(c).trim()));}
 async function readTable(file){
   const buf=await file.arrayBuffer();
+  const hash=await fileHash(buf);
   if(/\.(csv|tsv|txt)$/i.test(file.name)){
     let t=new TextDecoder("utf-8").decode(buf);
     if(t.split(String.fromCharCode(65533)).length>4){try{t=new TextDecoder("euc-kr").decode(buf);}catch(e){}}
     const rows=parseCsv(t);
     if(!rows.length)throw new Error("표를 찾지 못했어요");
-    return {sheets:[{name:"표",rows}],name:file.name,size:file.size};}
+    return {sheets:[{name:"표",rows}],name:file.name,size:file.size,hash:hash,mtime:file.lastModified||0};}
   if(!window.XLSX)throw new Error("엑셀 파일을 읽는 도구를 불러오지 못했어요 (인터넷 연결을 확인하거나 CSV로 저장해 주세요)");
   const wb=XLSX.read(new Uint8Array(buf.slice(0)),{type:"array"});
   const sheets=wb.SheetNames.map(n=>({name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:"",raw:false}).filter(r=>r.some(c=>String(c).trim()))})).filter(s=>s.rows.length);
   if(!sheets.length)throw new Error("표를 찾지 못했어요");
-  return {sheets,name:file.name,size:file.size};}
+  return {sheets,name:file.name,size:file.size,hash:hash,mtime:file.lastModified||0};}
 
 let IMP=null;
 function impModal(){
@@ -7766,25 +7797,32 @@ function drawPrev(){
 function useImport(){
   const {G,issues}=impRows();
   if(!G.length){HUB.toast("넣을 숫자가 없어요");return;}
+  /* paired designs: line the groups up by subject id, not by the order the rows happened to be in */
+  const paired=(()=>{if(IMP.shape!=="long"||IMP.s===""||IMP.s==null||G.length<2)return false;
+    const sets=G.map(g=>[...new Set(g.sub||[])].sort().join("|"));
+    return sets.every(x=>x===sets[0])&&sets[0].length>0;})();
+  let sortedBy="";
+  if(paired){
+    const order=[...new Set(G[0].sub)].sort((a,b)=>String(a).localeCompare(String(b),"ko",{numeric:true}));
+    G.forEach(g=>{const by=new Map();g.v.forEach((v,i)=>{const k=g.sub[i];if(!by.has(k))by.set(k,v);});
+      g.v=order.map(k=>by.get(k));g.sub=order.slice();});
+    sortedBy=order.join(", ");}
   const text=G.map(g=>`${g.name}: ${g.v.join(", ")}`).join("\n");
   const S=IMP.sheets[IMP.si];
-  SRC={file:IMP.name,size:IMP.size,sheet:S.name,shape:IMP.shape,at:Date.now(),
+  SRC={file:IMP.name,size:IMP.size,sheet:S.name,shape:IMP.shape,at:Date.now(),hash:IMP.hash||null,mtime:IMP.mtime||0,build:(HUB.build||""),
     groups:G.map(g=>({name:g.name,n:g.v.length})),miss:issues.miss,nonnum:issues.nonnum,
-    /* a design is paired only when the same subjects appear in every group */
-    paired:(()=>{if(IMP.shape!=="long"||IMP.s===""||IMP.s==null||G.length<2)return false;
-      const sets=G.map(g=>[...new Set(g.sub||[])].sort().join("|"));
-      return sets.every(x=>x===sets[0])&&sets[0].length>0;})(),
+    paired:paired,pairOrder:paired?G[0].sub.slice():null,
     rep:IMP.s!==""&&IMP.s!=null?IMP.rep:"",folded:issues.tech||0,
     subjects:G.map(g=>({name:g.name,n:new Set(g.sub||[]).size}))};
   ls.set("dataan",SRC);
   const ylab=IMP.shape==="long"&&IMP.head?String((IMP.sheets[IMP.si].rows[0]||[])[+IMP.v]||""):"";
   HUB.illust.setData(text,ylab||undefined);
   closeModal();
-  HUB.toast(`${G.length}개 그룹 ${G.reduce((s,g)=>s+g.v.length,0)}개 값을 넣었어요`,5000);}
+  HUB.toast(`${G.length}개 그룹 ${G.reduce((s,g)=>s+g.v.length,0)}개 값을 넣었어요`+(paired?` · 같은 개체끼리 짝을 맞춰 정렬했어요 (${G[0].sub.length}개체)`:""),5500);}
 function closeModal(){["daModal","dgModal"].forEach(id=>{const d=document.getElementById(id);if(d){d.hidden=true;d.innerHTML="";}});}
 
 /* ---------- diagnostics ---------- */
-function diagModal(){
+function diagModal(){ANID=anId();
   const ta=$("#ilData");if(!ta){HUB.toast("그래프 데이터를 먼저 열어 주세요");return;}
   const G=parseGroups(ta.value);
   let d=$("#dgModal");
@@ -7809,8 +7847,8 @@ function diagHtml(G){
   }else{
     if(paired){rec=anyNonNormal||small?"Friedman 검정":"반복측정 분산분석";why="같은 개체를 여러 번 측정했습니다.";}
     else if(anyNonNormal||small){rec="Kruskal-Wallis + Dunn (비모수)";why=small?`가장 작은 군의 n이 ${minN}입니다.`:"정규성 가정이 깨졌습니다.";}
-    else if(unequal){rec="Welch 분산분석 또는 쌍별 Welch t + Holm";why="군마다 분산이 다릅니다 (Levene p < 0.05).";}
-    else {rec="일원배치 분산분석 + 사후검정";why="정규성·등분산 모두 문제 없습니다.";}}
+    else if(unequal){rec="Welch 분산분석 + 쌍별 Welch t (Holm 보정)";why="군마다 분산이 다릅니다 (Levene p < 0.05).";}
+    else {rec="일원배치 분산분석 + 쌍별 Welch t (Holm 보정)";why="정규성·등분산 모두 문제 없습니다.";}}
   /* run the tests */
   let res="",method="";
   if(k===2){
@@ -7820,7 +7858,8 @@ function diagHtml(G){
     res=`<table><thead><tr><th>검정</th><th>통계량</th><th>p</th><th></th><th>효과 크기</th><th>95% 신뢰구간</th></tr></thead><tbody>
       <tr><td>Welch t</td><td>t = ${sig(w.t)} (df ${w.df.toFixed(1)})</td><td>${fmtP(w.p)}</td><td>${star(w.p)}</td><td>Hedges' g = ${sig(w.g)}</td><td>차이 ${sig(w.diff)} [${sig(w.lo)}, ${sig(w.hi)}]</td></tr>
       <tr><td>Mann-Whitney U</td><td>U = ${sig(mw.U)}${mw.exact?' <span class="muted">(n이 작아 근사)</span>':""}</td><td>${fmtP(mw.p)}</td><td>${star(mw.p)}</td><td>순위이연 r = ${sig(mw.rb)}</td><td>–</td></tr>
-      ${pt?`<tr><td>대응 t</td><td>t = ${sig(pt.t)} (df ${pt.df})</td><td>${fmtP(pt.p)}</td><td>${star(pt.p)}</td><td>d<sub>z</sub> = ${sig(pt.d)}</td><td>차이 ${sig(pt.diff)} [${sig(pt.lo)}, ${sig(pt.hi)}]</td></tr>`:""}
+      ${pt?(pt.flat?`<tr><td>대응 t</td><td colspan="5" class="muted">모든 개체의 차이가 ${sig(pt.diff)}로 똑같아(변동 0) 검정할 수 없습니다 — 값이나 짝이 맞는지 확인하세요</td></tr>`
+        :`<tr><td>대응 t</td><td>t = ${sig(pt.t)} (df ${pt.df})</td><td>${fmtP(pt.p)}</td><td>${star(pt.p)}</td><td>d<sub>z</sub> = ${sig(pt.d)}</td><td>차이 ${sig(pt.diff)} [${sig(pt.lo)}, ${sig(pt.hi)}]</td></tr>`):""}
       ${wx?`<tr><td>Wilcoxon 부호순위</td><td>W = ${sig(wx.W)} (n ${wx.n})</td><td>${fmtP(wx.p)}</td><td>${star(wx.p)}</td><td>r = ${sig(wx.rb)}</td><td>–</td></tr>`:""}
       </tbody></table>`;
     method=`${a.name}와 ${b.name}를 ${rec}으로 비교했다. `+
@@ -7829,24 +7868,36 @@ function diagHtml(G){
        :pt&&rec.startsWith("대응 t")?`대응 t(${pt.df}) = ${sig(pt.t)}, p = ${fmtP(pt.p)}, d_z = ${sig(pt.d)}.`
        :wx?`Wilcoxon 부호순위 W = ${sig(wx.W)}, p = ${fmtP(wx.p)}.`:"");
   }else{
-    const ow=oneway(G),kw=kruskal(G);
+    const ow=oneway(G),wa=welchAnova(G),kw=kruskal(G),pw=pairwiseWelch(G);
     const rm=paired?rmAnova(G[0].v.map((_,i)=>G.map(g=>g.v[i]))):null;
     const fr=paired?friedman(G[0].v.map((_,i)=>G.map(g=>g.v[i]))):null;
-    res=`<table><thead><tr><th>검정</th><th>통계량</th><th>p</th><th></th><th>효과 크기</th></tr></thead><tbody>
-      <tr><td>일원배치 분산분석</td><td>F(${ow.df1}, ${ow.df2}) = ${sig(ow.F)}</td><td>${fmtP(ow.p)}</td><td>${star(ow.p)}</td><td>η² = ${sig(ow.eta)} · ω² = ${sig(ow.omega)}</td></tr>
-      <tr><td>Kruskal-Wallis</td><td>H(${kw.df}) = ${sig(kw.H)}</td><td>${fmtP(kw.p)}</td><td>${star(kw.p)}</td><td>ε² = ${sig(kw.eps)}</td></tr>
-      ${rm?`<tr><td>반복측정 분산분석</td><td>F(${rm.df1}, ${rm.df2}) = ${sig(rm.F)}</td><td>${fmtP(rm.p)}</td><td>${star(rm.p)}</td><td>부분 η² = ${sig(rm.eta)}</td></tr>`:""}
-      ${fr?`<tr><td>Friedman</td><td>χ²(${fr.df}) = ${sig(fr.chi)}</td><td>${fmtP(fr.p)}</td><td>${star(fr.p)}</td><td>Kendall W = ${sig(fr.W)}</td></tr>`:""}
-      </tbody></table>
-      <h4 style="margin:14px 0 6px;font-size:14px">Dunn 사후검정 (Holm 보정)</h4>
+    const mark=n=>rec.startsWith(n)?' <span class="recmark">추천</span>':"";
+    const nonpar=rec.startsWith("Kruskal")||rec.startsWith("Friedman");
+    const phPar=`<h4 style="margin:14px 0 6px;font-size:14px">쌍별 Welch t · Holm 보정${nonpar?"":' <span class="recmark">추천 경로</span>'}</h4>
+      <table><thead><tr><th>비교</th><th>평균 차이 [95% CI]</th><th>t (df)</th><th>p</th><th>보정 p</th><th></th><th>Hedges' g</th></tr></thead><tbody>
+      ${pw.map(p=>`<tr><td>${esc(p.a)} vs ${esc(p.b)}</td><td>${sig(p.diff)} [${sig(p.lo)}, ${sig(p.hi)}]</td><td>${sig(p.t)} (${p.df.toFixed(1)})</td>
+        <td>${fmtP(p.p)}</td><td>${fmtP(p.padj)}</td><td>${star(p.padj)}</td><td>${sig(p.g)}</td></tr>`).join("")}
+      </tbody></table>`;
+    const phNon=`<h4 style="margin:14px 0 6px;font-size:14px">Dunn 사후검정 · Holm 보정${nonpar?' <span class="recmark">추천 경로</span>':""}</h4>
       <table><thead><tr><th>비교</th><th>z</th><th>p</th><th>보정 p</th><th></th></tr></thead><tbody>
       ${kw.pairs.map(p=>`<tr><td>${esc(p.a)} vs ${esc(p.b)}</td><td>${sig(p.z)}</td><td>${fmtP(p.p)}</td><td>${fmtP(p.padj)}</td><td>${star(p.padj)}</td></tr>`).join("")}
       </tbody></table>`;
+    res=`<table><thead><tr><th>검정</th><th>통계량</th><th>p</th><th></th><th>효과 크기</th></tr></thead><tbody>
+      <tr><td>일원배치 분산분석 <span class="muted">(등분산 가정)</span>${mark("일원배치")}</td><td>F(${ow.df1}, ${ow.df2}) = ${sig(ow.F)}</td><td>${fmtP(ow.p)}</td><td>${star(ow.p)}</td><td>η² = ${sig(ow.eta)} · ω² = ${sig(ow.omega)}</td></tr>
+      <tr><td>Welch 분산분석 <span class="muted">(등분산 불필요)</span>${mark("Welch")}</td><td>${isFinite(wa.F)?`F(${wa.df1}, ${wa.df2.toFixed(1)}) = ${sig(wa.F)}`:"–"}</td><td>${fmtP(wa.p)}</td><td>${star(wa.p)}</td><td class="muted">분산이 다를 때 이 줄을 씁니다</td></tr>
+      <tr><td>Kruskal-Wallis <span class="muted">(비모수)</span>${mark("Kruskal")}</td><td>H(${kw.df}) = ${sig(kw.H)}</td><td>${fmtP(kw.p)}</td><td>${star(kw.p)}</td><td>ε² = ${sig(kw.eps)}</td></tr>
+      ${rm?`<tr><td>반복측정 분산분석${mark("반복측정")}</td><td>F(${rm.df1}, ${rm.df2}) = ${sig(rm.F)}</td><td>${fmtP(rm.p)}</td><td>${star(rm.p)}</td><td>부분 η² = ${sig(rm.eta)}</td></tr>`:""}
+      ${fr?`<tr><td>Friedman${mark("Friedman")}</td><td>χ²(${fr.df}) = ${sig(fr.chi)}</td><td>${fmtP(fr.p)}</td><td>${star(fr.p)}</td><td>Kendall W = ${sig(fr.W)}</td></tr>`:""}
+      </tbody></table>
+      ${nonpar?phNon+phPar:phPar+phNon}
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">사후검정은 Holm 보정을 씁니다. Tukey HSD·Games-Howell은 넣지 않았습니다 — Holm 보정 쌍별 검정이 조금 더 보수적이지만 등분산이 깨져도 쓸 수 있고, 보고할 때 방법을 그대로 적으면 됩니다.</p>`;
+    const phTxt=`사후검정은 ${nonpar?"Dunn 검정":"쌍별 Welch t 검정"}에 Holm 보정을 적용했다`;
     method=`${k}개 군을 ${rec}으로 비교했다. `+
-      (rec.startsWith("Kruskal")?`Kruskal-Wallis H(${kw.df}) = ${sig(kw.H)}, p = ${fmtP(kw.p)}; 사후검정은 Dunn 검정에 Holm 보정을 적용했다.`
-       :rm&&rec.startsWith("반복")?`반복측정 분산분석 F(${rm.df1}, ${rm.df2}) = ${sig(rm.F)}, p = ${fmtP(rm.p)}, 부분 η² = ${sig(rm.eta)}.`
-       :fr&&rec.startsWith("Friedman")?`Friedman χ²(${fr.df}) = ${sig(fr.chi)}, p = ${fmtP(fr.p)}.`
-       :`일원배치 분산분석 F(${ow.df1}, ${ow.df2}) = ${sig(ow.F)}, p = ${fmtP(ow.p)}, η² = ${sig(ow.eta)}.`);}
+      (rec.startsWith("Kruskal")?`Kruskal-Wallis H(${kw.df}) = ${sig(kw.H)}, p = ${fmtP(kw.p)}, ε² = ${sig(kw.eps)}; ${phTxt}.`
+       :rm&&rec.startsWith("반복측정")?`반복측정 분산분석 F(${rm.df1}, ${rm.df2}) = ${sig(rm.F)}, p = ${fmtP(rm.p)}, 부분 η² = ${sig(rm.eta)}.`
+       :fr&&rec.startsWith("Friedman")?`Friedman χ²(${fr.df}) = ${sig(fr.chi)}, p = ${fmtP(fr.p)}, Kendall W = ${sig(fr.W)}.`
+       :rec.startsWith("Welch")?`Welch 분산분석 F(${wa.df1}, ${isFinite(wa.df2)?wa.df2.toFixed(1):"–"}) = ${sig(wa.F)}, p = ${fmtP(wa.p)}; ${phTxt}.`
+       :`일원배치 분산분석 F(${ow.df1}, ${ow.df2}) = ${sig(ow.F)}, p = ${fmtP(ow.p)}, η² = ${sig(ow.eta)}; ${phTxt}.`);}
   const prov=provText(G,method);
   const repNote=SRC&&SRC.rep==="tech"?`기술적 반복을 개체별 평균으로 묶은 자료입니다 (n = 생물학적 반복 수).`
     :SRC&&SRC.rep==="bio"&&(SRC.subjects||[]).some(x=>{const g=G.find(y=>y.name===x.name);return g&&x.n&&x.n<g.v.length;})
@@ -7874,11 +7925,15 @@ function provText(G,method){
   const now=new Date();
   const L=[];
   L.push(`분석 일시: ${now.toLocaleString("ko-KR")}`);
-  L.push(`도구: 나의 연구 허브 · 통계 진단 (브라우저 내 계산, 외부 전송 없음)`);
-  if(SRC&&SRC.file){L.push(`원자료: ${SRC.file} (${(SRC.size/1024).toFixed(0)} KB)${SRC.sheet?` · 시트 ${SRC.sheet}`:""} · ${SRC.shape==="long"?"긴 형식":"넓은 형식"}`);
-    L.push(`불러온 때: ${new Date(SRC.at).toLocaleString("ko-KR")} · 제외한 칸: 빈 칸 ${SRC.miss}, 숫자 아님 ${SRC.nonnum}`);}
+  L.push(`분석 ID: ${ANID||(ANID=anId())}   ← 이 번호를 그림·표 설명에 적어 두면 나중에 이 계산을 찾을 수 있습니다`);
+  L.push(`도구: 나의 연구 허브 · 통계 진단 (브라우저 내 계산, 외부 전송 없음) · 빌드 ${HUB.build||"(알 수 없음)"}`);
+  L.push(`계산 방법 구현: Shapiro-Wilk(Royston AS R94), Levene(Brown-Forsythe), Welch t, Welch ANOVA, Mann-Whitney U(정규근사·동점보정), Wilcoxon 부호순위, Kruskal-Wallis(동점보정), Dunn, 반복측정 ANOVA, Friedman — 모두 이 페이지 안의 자체 구현`);
+  if(SRC&&SRC.file){L.push(`원자료: ${SRC.file} (${(SRC.size/1024).toFixed(0)} KB)${SRC.sheet?` · 시트 ${SRC.sheet}`:""} · ${SRC.shape==="long"?"긴 형식":"넓은 형식"}${SRC.mtime?` · 파일 수정 ${new Date(SRC.mtime).toLocaleString("ko-KR")}`:""}`);
+    if(SRC.hash)L.push(`원자료 지문(${SRC.hash.algo}): ${SRC.hash.hex}`);
+    L.push(`불러온 때: ${new Date(SRC.at).toLocaleString("ko-KR")} · 제외한 칸: 빈 칸 ${SRC.miss}개, 숫자 아님 ${SRC.nonnum}개 (제외한 칸은 계산에 쓰지 않았고 원본은 그대로입니다)`);}
   else L.push(`원자료: 직접 입력한 값 (파일 불러오기를 쓰면 파일 이름까지 기록됩니다)`);
   L.push(`그룹과 n: ${G.map(g=>`${g.name} n=${g.v.length}`).join(", ")}`);
+  if(SRC&&SRC.paired&&SRC.pairOrder)L.push(`대응 구조: 같은 개체가 모든 군에 있어 개체 기준으로 정렬해 짝지었습니다 (${SRC.pairOrder.length}개체: ${SRC.pairOrder.slice(0,12).join(", ")}${SRC.pairOrder.length>12?" …":""})`);
   if(SRC&&SRC.rep)L.push(`반복의 종류: ${SRC.rep==="tech"?`기술적 반복을 개체별 평균으로 묶음 (묶은 값 ${SRC.folded}개) — n은 생물학적 반복 수`:"생물학적 반복 (한 줄이 독립된 개체)"}`);
   L.push(`요약: ${G.map(g=>`${g.name} ${sig(mean(g.v))}±${sig(sd(g.v))}`).join(", ")}`);
   L.push(`검정: ${method}`);
@@ -7915,7 +7970,7 @@ document.addEventListener("click",async e=>{
       const body=b.closest(".body"),m=body.querySelector(".note-bar[style]"),p=body.querySelector(".prov");
       const tbl=[...body.querySelectorAll("table")].map(t=>[...t.rows].map(r=>[...r.cells].map(c=>c.textContent.trim()).join(" | ")).join("\n")).join("\n\n");
       const md=`## 통계 분석\n\n${m?m.textContent:""}\n\n### 결과\n\n\`\`\`\n${tbl}\n\`\`\`\n\n### 분석 출처 기록\n\n\`\`\`\n${p?p.textContent:""}\n\`\`\`\n`;
-      HUB.col("reports").set(uid(),{title:"통계 분석 "+new Date().toLocaleDateString("ko-KR"),tool:"stats",md,addedAt:Date.now()});
+      HUB.col("reports").set(uid(),{title:"통계 분석 "+(ANID?ANID+" · ":"")+new Date().toLocaleDateString("ko-KR"),tool:"stats",md,addedAt:Date.now()});
       HUB.toast("보고서에 저장했어요",5000);}
     return;}
   const c=e.target.closest("[data-dacol]");
@@ -7998,8 +8053,15 @@ function guessGroups(names){
   /* strip trailing replicate numbers: Ctrl_1, Ctrl_2 → Ctrl */
   return names.map(n=>{const m=String(n).match(/^(.*?)[\s_\-.]*\(?\d+\)?$/);
     return (m&&m[1]&&m[1].length>1?m[1]:String(n)).trim();});}
+async function hashOf(txt){
+  try{const buf=new TextEncoder().encode(txt),d=await crypto.subtle.digest("SHA-256",buf);
+    return {algo:"SHA-256",hex:[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("")};}
+  catch(e){let h=2166136261>>>0;for(let i=0;i<txt.length;i++){h^=txt.charCodeAt(i)&255;h=Math.imul(h,16777619)>>>0;}
+    return {algo:"FNV-1a (SHA-256을 쓸 수 없는 환경)",hex:("00000000"+h.toString(16)).slice(-8)};}}
+const anId=()=>"AN-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
 async function loadFile(f){
   const text=await f.text(),rows=parseCsv(text);
+  const hash=await hashOf(text);
   if(rows.length<3)throw new Error("행이 너무 적어요");
   const head=rows[0],samples=head.slice(1).map((h,i)=>String(h).trim()||("샘플 "+(i+1)));
   const genes=[],mat=[];
@@ -8012,7 +8074,7 @@ async function loadFile(f){
   if(!genes.length)throw new Error("숫자를 찾지 못했어요");
   const looksCount=mat.slice(0,500).every(r=>r.every(x=>!isFinite(x)||(x>=0&&Number.isInteger(x))));
   const big=Math.max(...mat.slice(0,500).flat().filter(isFinite));
-  M={name:f.name,size:f.size,genes,mat,samples,groups:guessGroups(samples),
+  M={name:f.name,size:f.size,hash:hash,mtime:f.lastModified||0,genes,mat,samples,groups:guessGroups(samples),
      log:big<32&&!looksCount,counts:looksCount,minCount:looksCount?10:0,norm:looksCount?"cpm":"none",minValid:2};
   RES=null;render();}
 
@@ -8074,7 +8136,7 @@ function analyse(){
   const pcs=used.map((_,i)=>({x:ev[0]?ev[0].vec[i]*Math.sqrt(Math.max(0,ev[0].val)):0,
                               y:ev[1]?ev[1].vec[i]*Math.sqrt(Math.max(0,ev[1].val)):0,
                               name:M.samples[used[i]],group:gs[used[i]]}));
-  RES={A,B,na,nb,two,groups:uniq,ns:idx.map(a=>a.length),rows:rows.sort((x,y)=>x.p-y.p),
+  RES={anid:anId(),A,B,na,nb,two,groups:uniq,ns:idx.map(a=>a.length),rows:rows.sort((x,y)=>x.p-y.p),
     kept:keep.length,total:M.mat.length,dropMiss,dropLow,minPer,
     pcs,var1:tot?Math.max(0,ev[0].val)/tot*100:NaN,var2:tot?Math.max(0,ev[1].val)/tot*100:NaN,
     at:Date.now(),
@@ -8150,6 +8212,7 @@ function result(){
     : `<b>${RES.groups.map((g,i)=>esc(g)+" (n="+RES.ns[i]+")").join(" · ")}</b> — 군 ${RES.groups.length}개를 유전자마다 일원배치 분산분석으로 비교했습니다 · 걸러낸 뒤 ${RES.kept.toLocaleString()}개(전체 ${RES.total.toLocaleString()}개) · <b>FDR &lt; 0.05: ${hits.length}개</b>`;
   return `<hr class="sep">
     <div class="note-bar">${head}</div>
+    <p class="muted" style="font-size:12.5px;margin:0 0 4px">분석 ID <b>${esc(RES.anid)}</b> · 원자료 지문 ${esc(M.hash?M.hash.hex.slice(0,16):"-")}… — 그림 설명에 적어 두면 이 계산을 다시 찾을 수 있습니다</p>
     <p class="muted" style="font-size:12.5px;margin:0 0 8px">제외: 군마다 측정이 ${RES.minPer}개 미만인 항목 ${RES.dropMiss.toLocaleString()}개${RES.dropLow?`, 카운트가 낮은 항목 ${RES.dropLow.toLocaleString()}개`:""}</p>
     <div class="omcharts"><div>${pcaSvg(RES.pcs)}</div><div>${RES.two?volcano(RES.rows):""}</div></div>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0">
@@ -8207,8 +8270,8 @@ document.addEventListener("click",async e=>{
     const top=RES.rows.slice(0,50);
     const md=`## 발현 행렬 분석 — ${RES.B} vs ${RES.A}\n\n${methodText()}\n\n### 상위 유전자\n\n| 유전자 | log2FC | p | FDR |\n|---|---|---|---|\n`+
       top.map(r=>`| ${r.gene} | ${r.lfc.toFixed(2)} | ${fmtP(r.p)} | ${fmtP(r.fdr)} |`).join("\n")+
-      `\n\n### 분석 출처 기록\n\n\`\`\`\n파일: ${M.name} (${(M.size/1024).toFixed(0)} KB)\n분석 일시: ${new Date(RES.at).toLocaleString("ko-KR")}\n군: ${RES.A} n=${RES.na} / ${RES.B} n=${RES.nb}\n정규화: ${M.norm==="cpm"?"CPM":"없음"} · 로그: ${M.log?"입력이 이미 로그":"log2(x+1)"} · 최소 카운트 ${M.minCount}\n검정: 유전자별 Welch t, Benjamini-Hochberg 보정\n도구: 나의 연구 허브 (브라우저 내 계산)\n\`\`\`\n`;
-    HUB.col("reports").set(uid(),{title:`발현 분석 ${RES.B} vs ${RES.A}`,tool:"omics",md,addedAt:Date.now()});
+      `\n\n### 분석 출처 기록\n\n\`\`\`\n분석 ID: ${RES.anid}\n파일: ${M.name} (${(M.size/1024).toFixed(0)} KB)${M.mtime?` · 파일 수정 ${new Date(M.mtime).toLocaleString("ko-KR")}`:""}\n원자료 지문(${M.hash?M.hash.algo:"-"}): ${M.hash?M.hash.hex:"-"}\n분석 일시: ${new Date(RES.at).toLocaleString("ko-KR")}\n군: ${RES.groups.map((g,i)=>g+" n="+RES.ns[i]).join(" / ")}\n정규화: ${M.norm==="cpm"?"CPM":"없음"} · 로그: ${M.log?"입력이 이미 로그":"log2(x+1)"} · 최소 카운트 ${M.minCount} · 군마다 필요한 측정 수 ${RES.minPer}\n제외: 결측 기준 미달 ${RES.dropMiss}개${RES.dropLow?`, 카운트 낮음 ${RES.dropLow}개`:""} (전체 ${RES.total} → 분석 ${RES.kept})\n검정: ${RES.two?"항목별 Welch t":"항목별 일원배치 분산분석"}, Benjamini-Hochberg 보정 · PCA는 변동 큰 상위 ${Math.min(2000,RES.kept)}개\n도구: 나의 연구 허브 (브라우저 내 계산) · 빌드 ${HUB.build||"(알 수 없음)"}\n주의: 선별용 분석이며 DESeq2·edgeR·limma의 모형 기반 검정을 대신하지 못합니다\n\`\`\`\n`;
+    HUB.col("reports").set(uid(),{title:`발현 분석 ${RES.anid} · ${RES.two?RES.B+" vs "+RES.A:RES.groups.join("/")}`,tool:"omics",md,addedAt:Date.now()});
     HUB.toast("보고서에 저장했어요",5000);return;}
 });
 document.addEventListener("input",e=>{
@@ -10194,7 +10257,7 @@ function labDataHtml(r){
         ${tabs.length?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${tabs.map(t=>`<button class="btn ghost sm" type="button" data-ldcsv="${r.id}" data-i="${di}" data-p="${t.p}" data-t="${t.t}">${esc(t.sec||"표")} ${t.rows}줄 CSV</button>`).join("")}</div>`:""}
         <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn ghost sm" type="button" data-ldjson="${r.id}" data-i="${di}">JSON 내려받기</button>
           <button class="btn ghost sm" type="button" data-ldmethod="${r.id}" data-i="${di}">설정값 문장으로 복사</button></div></div>`}).join("")}
-    <p class="muted" style="font-size:12px;margin:8px 0 0">실험도구모음에서 보낸 입력값과 표가 줄임 없이 그대로 들어 있습니다. 논문 보충자료나 재분석에 쓰세요.</p></details>`;}
+    <p class="muted" style="font-size:12px;margin:8px 0 0">실험도구모음에서 보낸 입력값과 표가 줄임 없이 그대로 들어 있습니다. 논문 보충자료나 재분석에 쓰세요. 한 노트에는 최근 20건까지 남고, 그보다 오래된 기록은 밀려 나갑니다 — 오래 보관할 것은 JSON으로 내려받아 두세요.</p></details>`;}
 function ldFind(id,i){const n=HUB.col("notes").list.find(x=>x.id===id);return n&&Array.isArray(n.labdata)?n.labdata[+i]:null;}
 document.addEventListener("click",e=>{
   const c=e.target.closest&&e.target.closest("[data-ldcsv]");
@@ -10237,7 +10300,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   if(k==="put"){const nc=HUB.col("notes");if(!nc){HUB.toast("실험노트를 불러오지 못했어요");return;}const sel=(document.querySelector(`[data-ibsel="${CSS.escape(it.id)}"]`)||{}).value||"";
     const d=new Date(),p2=x=>String(x).padStart(2,"0"),day=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;let nid=sel;
     try{if(sel){const n=nc.list.find(x=>x.id===sel);if(!n){HUB.toast("그 실험노트를 찾지 못했어요");return;}
-        const ld=Array.isArray(n.labdata)?n.labdata.slice(0,20):[];if(it.data)ld.push(it.data);
+        const prev=Array.isArray(n.labdata)?n.labdata:[];const ld=it.data?prev.slice(-19).concat([it.data]):prev.slice(-20);
         await nc.update(sel,{result:((n.result||"").trim()?n.result.trim()+"\n\n":"")+it.body,labdata:ld,
           project:n.project||((it.project&&it.project.id)||""),
           aim:n.aim||""});}
