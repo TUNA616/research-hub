@@ -1329,13 +1329,13 @@ button.attpill{cursor:pointer;font:inherit;font-size:12px}
       <hr class="sep">
       <label class="field" for="cfgAiKey">Anthropic API 키 (선택 · 내려받은 파일에서 요약과 분석을 자동으로 돌릴 때)
         <input id="cfgAiKey" type="password" autocomplete="off" placeholder="sk-ant-… 이 브라우저에만 저장돼요"></label>
-      <label class="field" for="cfgAiModel">API 모델 이름<input id="cfgAiModel" autocomplete="off"></label>
+      <label class="field" for="cfgAiModel">API 모델 이름<input id="cfgAiModel" autocomplete="off" placeholder="비우면 claude-sonnet-5-5 · 이 브라우저에만 저장돼요"></label>
       <label class="field" for="cfgGKey">Google AI API 키 (선택 · 일러스트레이터 이미지 생성에 쓰고, Anthropic 키가 없으면 요약·분석도 이 키로 자동 실행 · 모델 이름은 안 적어도 돼요)
         <input id="cfgGKey" type="password" autocomplete="off" placeholder="이 브라우저에만 저장돼요"></label>
       <label class="field" for="cfgOKey">OpenAI API 키 (선택 · 일러스트레이터의 '이미지 생성 (OpenAI)'에 써요)
         <input id="cfgOKey" type="password" autocomplete="off" placeholder="이 브라우저에만 저장돼요"></label>
-      <label class="field" for="cfgOaKey">OpenAlex API 키 (선택 · 검색이 막히거나 느릴 때)<input id="cfgOaKey" autocomplete="off"></label>
-      <label class="field" for="cfgS2Key">Semantic Scholar API 키 (선택)<input id="cfgS2Key" autocomplete="off"></label>
+      <label class="field" for="cfgOaKey">OpenAlex API 키 (선택 · 검색이 막히거나 느릴 때)<input id="cfgOaKey" type="password" autocomplete="off" placeholder="이 브라우저에만 저장돼요"></label>
+      <label class="field" for="cfgS2Key">Semantic Scholar API 키 (선택)<input id="cfgS2Key" type="password" autocomplete="off" placeholder="이 브라우저에만 저장돼요"></label>
       <label class="field" for="cfgUpMail">Unpaywall 이메일 (선택 · DB 조회의 '원문 오픈액세스 찾기'에 써요. 비우면 OpenAlex 정보로 찾아요)<input id="cfgUpMail" type="email" autocomplete="off" placeholder="이 브라우저에만 저장돼요"></label>
       <label class="field" for="cfgGtpKey">GtoPdb API 키 (선택 · DB 조회의 '표적–리간드 약리'에 써요. Guide to PHARMACOLOGY에서 받아요)<input id="cfgGtpKey" type="password" autocomplete="off" placeholder="이 브라우저에만 저장돼요"></label>
       <label class="field" for="cfgCuKey">Curieus API 키 (선택 · DB 조회의 'Curieus 연결'에 써요. Curieus 마이페이지에서 받아요)<input id="cfgCuKey" type="password" autocomplete="off" placeholder="이 브라우저에만 저장돼요"></label>
@@ -1379,6 +1379,11 @@ button.attpill{cursor:pointer;font:inherit;font-size:12px}
       <div class="field"><span>스냅샷 <span class="muted" style="font-weight:400">(실수로 지운 기록을 되돌리기 — 최근 5개를 이 브라우저에 보관)</span></span>
         <div class="row"><button class="btn" type="button" id="snapNow">지금 스냅샷 만들기</button></div>
         <div id="snapBox"></div></div>
+      <div class="field"><span>계산 검증 <span class="muted" style="font-weight:400">(허브가 쓰는 통계·곡선·생존 계산을 공인 공식과 SciPy 정답값에 맞춰 다시 확인)</span></span>
+        <div class="row"><button class="btn" type="button" id="hvfRun">지금 검증 실행</button></div>
+        <div id="hvfOut"></div>
+        <details style="margin-top:8px"><summary>공식과 출처</summary><div id="hvfForm"></div></details>
+        <details style="margin-top:6px"><summary>수식·알고리즘 변경 이력</summary><div id="hvfHist"></div></details></div>
       <div class="row" id="cfgMigRow" hidden><button class="btn" type="button" id="cfgMig">이전 저장소의 자료 다시 가져오기</button><span style="font-size:12.5px">예전에 쌓은 논문·보고서가 안 보일 때만 누르세요.</span></div>
     </div>
     <footer><button class="btn primary" id="setSave" type="button">저장</button></footer>
@@ -1450,7 +1455,7 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ls={get(k,d){try{const v=localStorage.getItem("hub:"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("hub:"+k,JSON.stringify(v));}catch(e){}}};
-const BUILD_ID="2026-12-02.93e5a151";
+const BUILD_ID="2026-12-02.0ea14538";
 const H={u:{$,$$,esc,uid,ls}};
 H.build=BUILD_ID;
 H.embedded=!!(window.claude&&window.claude.use);
@@ -5311,7 +5316,7 @@ ${a.in.focus?"중점 관점: "+a.in.focus:""}`)},
   prompt:P("논문들을 3방향으로 비교합니다.",()=>`먼저 표 하나를 만드세요. 열: 번호 | WHY (문제·동기) | HOW (재료·모델·방법) | WHAT (핵심 결과, 수치 포함) | 한계.
 표 아래에 '## 방법의 차이가 결과 차이로 이어진 지점'과 '## 내 연구에 가져올 방법' 두 절을 쓰세요.`)},
  {g:"문헌 종합",from:"paper-curation · searchinfohwpx",id:"timeline",name:"연구 동향 (타임라인 · 보고서)",desc:"고른 논문의 흐름을 연도순 이야기로 엮거나, 기관 보고서 양식의 개조식(음슴체)으로 씁니다. Word로 저장하면 한글에서도 열려요.",corpus:1,
-  inputs:[{id:"fmt",label:"어떤 형식으로",opts:["연도순 타임라인 (이야기체)","개조식 동향 보고서 (기관 양식)"]},{id:"title",label:"보고서 제목 (개조식일 때만)",ph:"예: 표적 전달 나노입자 주간 동향"}],
+  inputs:[{id:"fmt",label:"어떤 형식으로",opts:["연도순 타임라인 (이야기체)","개조식 동향 보고서 (기관 양식)"]},{id:"title",label:"보고서 제목 (개조식일 때만)",ph:"예: 세포 이동 연구 동향"}],
   prompt:P("연구 동향을 정리합니다.",a=>/개조식/.test(a.in.fmt||"")
     ?`문체: 개조식, 명사형 종결(~함, ~임, ~예정). 한 항목은 2줄 이내.
 형식:
@@ -5337,7 +5342,8 @@ ${a.in.focus?"중점 관점: "+a.in.focus:""}`)},
 - 가설이 틀렸다면 나올 결과
 - 위험 요소와 대안
 연구자가 가진 것: ${a.in.note||"(적지 않음)"}
-마지막에 '## 먼저 해 볼 실험'을 하나 고르고 이유를 쓰세요.`)},
+마지막에 '## 먼저 해 볼 실험'을 하나 고르고 이유를 쓰세요.`),
+  next:{tool:"trace",label:"이 가설들의 근거를 되짚기",take:md=>(String(md).match(/^###\s*가설\s*\d+\s*[:.)]?\s*(.+)$/gm)||[]).map(x=>x.replace(/^###\s*가설\s*\d+\s*[:.)]?\s*/,"").trim()).join("\n"),field:"claims"}},
  {g:"아이디어와 설계",from:"scientific-agent-skills",id:"expdesign",name:"실험 설계 점검",desc:"실험 계획을 넣으면 군 구성, 대조군, n수 근거, 통계 계획을 점검해요.",inputs:[{id:"plan",label:"실험 계획",rows:7,req:1}],
   prompt:a=>`당신은 전임상 실험 설계와 생물통계를 돕는 조언자입니다. 연구자의 연구 주제: "${a.ctx}". 한국어로, 전문 용어는 영어 병기, 마크다운.
 아래 실험 계획을 점검해 쓰세요: ## 설계 요약 / ## 빠진 대조군과 교란 요인 / ## 무작위 배정·눈가림 / ## 표본 수 (효과 크기 가정을 밝히고, 가정이 없으면 어떤 예비 데이터가 필요한지) / ## 통계 분석 계획 / ## 고친 설계안. 계획에 없는 수치를 지어내지 말고 필요한 가정은 '가정'이라고 표시하세요.
@@ -5374,7 +5380,10 @@ ${a.in.text}`,
 표 아래에 '## 표에서 보이는 것'으로 조건과 결과의 경향, 서로 어긋나는 결과, 빈칸이 많은 항목을 3~6줄로 정리하세요.`)},
 {from:"academic-research-skills · integrity gate",id:"claimcheck",name:"주장 ↔ 논문 대조 (원문 구절 · 팩트체크)",desc:"내 문장이 고른 논문으로 뒷받침되는지 확인해요. 라이브러리에 파일이 있으면 본문 전체에서 근거 구절을 찾아 주고(엄격), 없으면 초록만으로 빠르게 판정해요.",corpus:1,
   inputs:[{id:"mode",label:"어느 정도로 볼까요",opts:["본문에서 근거 구절 찾기 (파일 있는 논문, 엄격)","초록만으로 빠르게 판정 (파일 없어도 됨)"]},
-    {id:"text",label:"확인할 문장 (인용이 달린 문단이나 주장 목록)",rows:8,req:1,ph:"예: 6 nm 이하 초소형 입자는 신장으로 배출된다 (Choi et al., 2007). ..."}],run:runClaimCheck},
+    {id:"text",label:"확인할 문장 (인용이 달린 문단이나 주장 목록)",rows:8,req:1,ph:"예: 저산소 조건에서 이 세포의 이동 속도가 느려진다 (Lee et al., 2019). ..."}],run:runClaimCheck},
+{g:"검증",from:"evidence traceability",id:"trace",name:"근거 추적 (DOI · 반대 근거 · 근거 수준)",desc:"AI가 만든 가설이나 주장을 한 줄씩 근거까지 되짚어요 — 근거 논문의 DOI·위치(페이지·Figure)·원문 구절, 반대 근거, 근거 수준(직접 증거·간접 증거·가설·근거 부족), 그리고 반증 조건이 들어간 검증 실험. DOI는 Crossref에서, 구절은 본문에서 진짜 있는지 기계가 다시 확인해요.",corpus:1,
+  inputs:[{id:"claims",label:"되짚어 볼 가설·주장 (한 줄에 하나 · 가설 생성 결과를 그대로 붙여넣어도 돼요)",rows:8,req:1,ph:"예: 저산소 조건에서는 이 세포의 이동 속도가 느려진다\n예: A 단백질을 억제하면 B 신호 경로가 꺼진다"},
+    {id:"depth",label:"어떻게 할까요",opts:["본문까지 읽고 구절·Figure 찾기 (파일 있는 논문, 엄격)","요약·초록만으로 보기 (파일 없어도 돼요)"]}],run:runTrace},
 {from:"academic-research-skills · academic-paper",id:"journalrec",name:"투고 저널 추천",desc:"초록을 넣으면 JCR 2026 표의 저널 중에서 주제와 수준이 맞는 곳을 도전·적정·안전으로 나눠 추천해요. 내 라이브러리에 많이 나오는 저널도 참고해요.",
   inputs:[{id:"abs",label:"내 논문의 초록이나 핵심 내용",rows:7,req:1},{id:"want",label:"원하는 조건 (선택)",ph:"예: IF 10 이상, 심사가 빠른 곳, OA 비용 없는 곳, communication 형식"}],run:runJournalRec},
 ];
@@ -5407,7 +5416,7 @@ const keepDb=()=>HUB.keep.later("lookup",()=>{const o={};Object.keys(DBO).forEac
 
 /* ---------- corpus: search picks, search top, library, or files attached here ---------- */
 const GROUPS=[["read","읽고 종합","여러 논문을 묶어 흐름과 차이를 정리해요"],["check","선별·검증","기준대로 고르고, 주장과 인용이 맞는지 확인해요 — 인용 점검은 네 가지: <b>인용 검증</b>은 DOI·서지가 실제로 있는지(Crossref), <b>인용 근거 대조</b>는 원문 구절이 그 주장을 뒷받침하는지, <b>주장 ↔ 근거 매핑</b>은 원고 전체에서 근거 없는 주장을 찾아내고, <b>참고문헌 교차 점검</b>은 목록 자체의 오류·중복을 봅니다"],["idea","아이디어·설계","가설을 세우고 실험 계획을 다듬어요"],["write","쓰기·심사","초안을 쓰고, 심사받고, 고쳐요"],["nature","Nature 스킬","nature-skills 방식으로 쓰고, 그리고, 통계와 심사까지 투고 기준으로 점검해요"]];
-const GOF={litreview:"read",threeway:"read",timeline:"read",critical:"read",prisma:"check",citecheck:"check",claimcheck:"check",evidence:"read",journalrec:"write",hypothesis:"idea",expdesign:"idea",socratic:"idea",draft:"write",korean:"write",loop:"write"};
+const GOF={litreview:"read",threeway:"read",timeline:"read",critical:"read",prisma:"check",citecheck:"check",claimcheck:"check",trace:"check",evidence:"read",journalrec:"write",hypothesis:"idea",expdesign:"idea",socratic:"idea",draft:"write",korean:"write",loop:"write"};
 const NAT_IDS=['nxray','ncard','nreview','nresp','nstat','ndata','npolish','nwrite','nfig','nfigcode','ncite','nsearch','nlog','nppt','npatent','nprop'];
 
 /* ---------- nature-skills (github.com/Yuan1z0825/nature-skills): Nature 투고 기준의 쓰기·그림·통계·심사 도구 ---------- */
@@ -5766,7 +5775,8 @@ async function run(){
         text=acc+"\n\n"+fin;
       }else text=await HUB.ai.text(t.prompt(a),{modelTier:"default",onText:x=>showOut({md:x},true)});
       const md=text+(t.after?t.after(a):"")+refList(corpus);const title=`${t.name}${topic()&&t.corpus?" · "+topic():""}`;
-      lastOut={tool:t.id,md,title};showOut(lastOut);await saveReport(title,t.id,md);
+      lastOut={tool:t.id,md,title,extra:t.next?`<button class="btn" type="button" data-tr="next">${esc(t.next.label)}</button>`:""};
+      showOut(lastOut);await saveReport(title,t.id,md);
     }
   }catch(e){if(e&&e.code==="cancelled")showOut(null);else $("#rOut").innerHTML=`<div class="pad"><div class="note-bar warn">${esc(HUB.aiErr(e))}</div></div>`;}
   setBusy(false);
@@ -5804,6 +5814,140 @@ ${parts.join("\n\n")}`,{modelTier:"default",onText:x=>showOut({md:x},true)});
   const md=text+`\n\n※ 대조한 논문 ${list.length}편 중 본문 전체를 읽은 논문 ${full}편, 요약·초록만 본 논문 ${list.length-full}편.${a.list.length>12?" 대상이 많아 앞의 12편만 대조했어요.":""}`+refList(list);
   lastOut={tool:t.id,md,title:t.name};showOut(lastOut);await saveReport(t.name,t.id,md);
 }
+
+/* ---------- evidence traceability: claim -> DOI/figure/quote -> counter-evidence -> level -> falsifiable test ---------- */
+const LV=["직접 증거","간접 증거","가설","근거 부족"];
+function normQ(x){return String(x||"").toLowerCase().replace(/[^a-z0-9가-힣]+/g," ").replace(/\s+/g," ").trim()}
+function quoteIn(q,txt){ /* 인용 구절이 본문에 실제로 있는지 — 토큰 겹침으로 확인 */
+  const a=normQ(q),b=normQ(txt);if(!a||!b)return 0;
+  if(a.length>=12&&b.indexOf(a)>=0)return 1;
+  const ws=a.split(" ").filter(w=>w.length>2);if(ws.length<3)return 0;
+  let hit=0;ws.forEach(w=>{if(b.indexOf(w)>=0)hit++});return hit/ws.length;
+}
+function parseTrace(md){
+  const out=[],blocks=String(md).split(/\n(?=###\s)/);
+  blocks.forEach(bk=>{
+    const h=bk.match(/^###\s*(?:주장|가설)?\s*\d*\s*[:.)]?\s*(.+)$/m);if(!h)return;
+    const get=re=>{const m=bk.match(re);return m?m[1].trim():""};
+    const lvRaw=get(/^[-*]?\s*근거\s*수준\s*[:：]\s*(.+)$/m);
+    const lv=LV.find(x=>lvRaw.indexOf(x)>=0)||(lvRaw?lvRaw.split(/[ ·(]/)[0]:"");
+    out.push({claim:h[1].replace(/\s*\(.*?반증.*?\)\s*$/,"").trim(),
+      ref:get(/^[-*]?\s*근거\s*(?:논문)?\s*[:：]\s*(.+)$/m),
+      doi:(bk.match(/\b(10\.\d{4,9}\/[^\s|)"'\]]+)/)||[])[1]||"",
+      where:get(/^[-*]?\s*위치\s*[:：]\s*(.+)$/m),
+      quote:(bk.match(/^[-*]?\s*인용\s*[:：]\s*[“"']?(.+?)[”"']?\s*$/m)||[])[1]||"",
+      against:get(/^[-*]?\s*반대\s*근거\s*[:：]\s*(.+)$/m),
+      limit:get(/^[-*]?\s*제한점\s*[:：]\s*(.+)$/m),
+      lv:lv,test:get(/^[-*]?\s*검증\s*실험\s*[:：]\s*(.+)$/m),
+      model:get(/^[-*]?\s*모델\s*[:：]\s*(.+)$/m),groups:get(/^[-*]?\s*(?:군\s*구성|군)\s*[:：]\s*(.+)$/m),
+      ctrl:get(/^[-*]?\s*대조군\s*[:：]\s*(.+)$/m),read:get(/^[-*]?\s*readout\s*[:：]\s*(.+)$/im),
+      falsi:get(/^[-*]?\s*반증\s*조건\s*[:：]\s*(.+)$/m),raw:bk});
+  });
+  return out;
+}
+async function runTrace(a,t){
+  const strict=/본문까지/.test(a.in.depth||"");
+  const list=a.list.slice(0,12),parts=[],texts=[];let full=0;
+  for(const [i,p] of list.entries()){if(stop)return;
+    let tx="";
+    if(strict){$("#rOut").innerHTML=`<div class="pad"><p class="muted" style="margin:0"><span class="spin" style="display:inline-block;vertical-align:-2px;margin-right:6px"></span>논문 본문을 읽는 중 ${i+1}/${list.length}</p></div>`;
+      try{if(p.id&&HUB.lib.text)tx=(await HUB.lib.text(p.id))||"";}catch(e){}}
+    texts.push(tx);
+    const per=Math.max(4000,Math.min(26000,Math.floor(100000/Math.max(1,list.length))));
+    if(tx.length>1500){full++;parts.push(`[#${i+1}] ${p.title} (${p.journal} ${p.year})${p.doi?" DOI: "+p.doi:""}\n본문:\n${tx.replace(/\s+/g," ").slice(0,per)}`);}
+    else parts.push(`[#${i+1}] ${p.title} (${p.journal} ${p.year})${p.doi?" DOI: "+p.doi:""}\n(본문 없음 — 요약·초록만)\n${p.body}`);}
+  showOut({md:""},true);
+  const md0=await HUB.ai.text(`당신은 연구 주장의 근거를 끝까지 되짚는 검증자입니다. 연구자의 주제: "${a.ctx}". 한국어, 마크다운.
+아래 '주장 목록'의 주장을 하나씩, '논문 목록'만 근거로 삼아 아래 형식 그대로 쓰세요. 형식과 항목 이름을 바꾸지 마세요 (기계가 다시 확인합니다).
+
+### 주장 1: <주장을 한 문장으로>
+- 근거: [#번호] 어떤 관찰·결과인지 한 줄
+- DOI: <논문 목록에 적힌 DOI를 그대로. 목록에 없으면 '-'>
+- 위치: <Fig. 2b, Table 1, p. 4, Results 2단락처럼. 본문이 없으면 '초록'>
+- 인용: "<논문에 그대로 있는 구절, 15단어 이내>"
+- 반대 근거: [#번호] 어긋나는 결과·조건. 목록에 없으면 '목록에 없음'
+- 제한점: 이 근거의 한계 (모델 종, 농도 범위, in vitro만 등)
+- 근거 수준: 직접 증거 | 간접 증거 | 가설 | 근거 부족  ← 넷 중 하나만
+- 검증 실험: 한 줄 요약
+- 모델: <세포주·동물·질환 모델>
+- 군 구성: <n수까지>
+- 대조군: <음성·양성·vehicle·sham 중 필요한 것>
+- Readout: <무엇을 어떤 방법으로 재는지>
+- 반증 조건: <이 결과가 나오면 주장이 틀린 것으로 본다>
+
+규칙:
+1. 인용은 반드시 논문에 실제로 있는 구절만. 찾지 못하면 '-'로 두고 근거 수준을 '근거 부족'으로 하세요. 지어내면 안 됩니다.
+2. DOI는 논문 목록에 적힌 것만 쓰세요. 기억으로 쓰지 마세요.
+3. 근거 수준은: 그 주장을 직접 실험한 결과가 있으면 '직접 증거', 다른 조건·다른 모델에서 유추한 것이면 '간접 증거', 근거 없이 그럴듯한 추론이면 '가설', 목록에서 아무 근거도 못 찾으면 '근거 부족'.
+4. 반증 조건은 "~가 아니면"처럼 실제로 측정해 판단할 수 있게 쓰세요.
+
+주장 목록:
+${a.in.claims.slice(0,12000)}
+
+논문 목록 (${list.length}편):
+${parts.join("\n\n")}`,{modelTier:"default",onText:x=>showOut({md:x},true)});
+  /* ---- 기계 검증: 논문 번호 · DOI 실재 · 구절 실재 ---- */
+  const rows=parseTrace(md0);
+  const doiCache=new Map();
+  async function doiCheck(d){
+    if(!d||d==="-")return null;
+    if(doiCache.has(d))return doiCache.get(d);
+    let r={ok:false,title:""};
+    const inLib=list.findIndex(p=>String(p.doi||"").toLowerCase()===d.toLowerCase());
+    if(inLib>=0)r={ok:true,title:list[inLib].title,lib:true,no:inLib+1};
+    else if(!HUB.embedded){try{const m=(await HUB.getJson("https://api.crossref.org/works/"+encodeURIComponent(d))).message;
+      r={ok:true,title:((m.title||[])[0]||"")+(m.issued&&m.issued["date-parts"]?" ("+m.issued["date-parts"][0][0]+")":"")};}catch(e){r={ok:false,title:""}}}
+    else r={ok:null,title:""};
+    doiCache.set(d,r);return r;
+  }
+  for(const r of rows){
+    const n=parseInt((r.ref.match(/#(\d+)/)||[])[1],10);
+    r.pno=isFinite(n)?n:0;r.paper=r.pno>=1&&r.pno<=list.length?list[r.pno-1]:null;
+    r.flags=[];
+    const noRef=/목록에 (근거가? )?없|근거 없음|^-$/.test(r.ref.trim())||r.lv==="근거 부족";
+    if(r.ref&&!r.paper&&!noRef)r.flags.push("논문 번호 "+(r.pno||"?")+"번은 목록에 없어요");
+    const dc=await doiCheck(r.doi);
+    if(r.doi&&dc&&dc.ok===false)r.flags.push("DOI를 Crossref에서 찾지 못했어요");
+    if(r.doi&&dc&&dc.ok&&r.pno){
+      if(dc.lib&&dc.no!==r.pno)r.flags.push("DOI는 "+dc.no+"번 논문인데 근거는 "+r.pno+"번으로 적혔어요 — 주장을 다른 논문에 붙인 것일 수 있어요");
+      else if(!dc.lib&&r.paper&&quoteIn(r.paper.title.slice(0,80),dc.title)<0.4)r.flags.push("DOI가 가리키는 논문이 "+r.pno+"번과 달라요");
+    }
+    r.doiTitle=dc?dc.title:"";
+    if(r.quote&&r.quote!=="-"&&r.paper){
+      const tx=texts[r.pno-1]||"";
+      if(tx.length>1500){const sc=quoteIn(r.quote,tx);r.qscore=sc;
+        if(sc<0.6)r.flags.push("인용 구절을 본문에서 찾지 못했어요 (겹침 "+Math.round(sc*100)+"%)");}
+      else r.qscore=null;
+    }
+    if(r.lv==="직접 증거"&&(r.qscore!=null&&r.qscore<0.6))r.flags.push("직접 증거로 적혔지만 구절이 확인되지 않아요 — 수준을 낮춰야 합니다");
+    if(!r.falsi||r.falsi==="-")r.flags.push("반증 조건이 비었어요");
+  }
+  const cnt=k=>rows.filter(r=>r.lv===k).length;
+  const bad=rows.filter(r=>r.flags.length);
+  const COLOR={"직접 증거":"#15803d","간접 증거":"var(--ink)","가설":"#b45309","근거 부족":"var(--bad-ink)"};
+  const tbl=rows.length?`<table class="tbl"><thead><tr><th>주장</th><th>근거 수준</th><th>근거</th><th>위치</th><th>기계 확인</th><th></th></tr></thead><tbody>${rows.map((r,i)=>{
+    const q=encodeURIComponent(r.claim.slice(0,120));
+    return `<tr><td>${esc(r.claim)}</td>
+      <td style="white-space:nowrap;color:${COLOR[r.lv]||"var(--ink)"}"><b>${esc(r.lv||"?")}</b></td>
+      <td>${r.paper?`${esc(r.ref)}<br><span class="muted">${esc(r.paper.title.slice(0,70))}</span>`:esc(r.ref||"-")}${r.doi?`<br><a href="https://doi.org/${encodeURIComponent(r.doi)}" target="_blank" rel="noopener">${esc(r.doi)}</a>`:""}</td>
+      <td style="white-space:nowrap">${esc(r.where||"-")}</td>
+      <td>${r.flags.length?`<span style="color:var(--bad-ink)">${r.flags.map(esc).join("<br>")}</span>`:`<span style="color:#15803d">확인됨${r.qscore!=null?" (구절 겹침 "+Math.round(r.qscore*100)+"%)":""}</span>`}</td>
+      <td style="white-space:nowrap">${(r.lv==="근거 부족"||r.lv==="가설"||r.flags.length)?`<button class="btn ghost sm" type="button" data-tr="search" data-q="${q}">문헌 검색</button>`:""}
+        ${r.falsi&&r.falsi!=="-"?`<button class="btn ghost sm" type="button" data-tr="exp" data-i="${i}">실험 설계로</button>`:""}</td></tr>`}).join("")}</tbody></table>`:"";
+  const head=`<div class="note-bar${bad.length?" warn":""}">주장 ${rows.length}개 · 직접 증거 ${cnt("직접 증거")} · 간접 증거 ${cnt("간접 증거")} · 가설 ${cnt("가설")} · 근거 부족 ${cnt("근거 부족")}${bad.length?` · <b>기계 확인에서 걸린 주장 ${bad.length}개</b>`:" · 기계 확인 모두 통과"}</div>`;
+  const summary=`\n\n## 기계가 다시 확인한 것\n`+
+    `- 논문 번호: 목록에 있는 번호인지 (${rows.filter(r=>r.paper).length}/${rows.length} 확인)\n`+
+    `- DOI: ${HUB.embedded?"claude.ai 안에서는 Crossref에 연결할 수 없어 건너뛰었어요 (내려받은 HTML에서 실행하면 확인해요)":"논문 목록 또는 Crossref에 실제로 있는지, 그리고 그 DOI가 같은 논문을 가리키는지"}\n`+
+    `- 인용 구절: ${strict?`본문을 읽은 논문 ${full}편에서 구절이 실제로 있는지 (토큰 겹침 60% 미만이면 경고)`:"요약·초록만 본 모드라 구절 확인은 건너뛰었어요"}\n`+
+    `- 반증 조건: 비어 있지 않은지\n`+
+    (bad.length?`\n걸린 주장:\n`+bad.map(r=>`- ${r.claim} → ${r.flags.join(" / ")}`).join("\n")+"\n":"")+
+    `\n> AI가 쓴 근거 수준은 제안일 뿐이에요. 기계 확인에서 걸린 주장은 수준을 한 단계 낮추고, 원문을 직접 열어 확인하세요.`;
+  const md=md0+summary+`\n\n※ 되짚은 논문 ${list.length}편 중 본문 전체를 읽은 논문 ${full}편.${a.list.length>12?" 대상이 많아 앞의 12편만 봤어요.":""}`+refList(list);
+  lastTrace=rows;
+  lastOut={tool:t.id,md,title:t.name,html:head+tbl};showOut(lastOut);await saveReport(t.name,t.id,md);
+}
+let lastTrace=[];
+
 /* ---------- journal recommendation from the JCR table + journals that keep appearing in the library ---------- */
 async function runJournalRec(a,t){
   const J=(HUB.search.journals?HUB.search.journals():[]).filter(j=>j.IF).sort((x,y)=>y.IF-x.IF).slice(0,260);
@@ -6945,6 +7089,16 @@ function init(){
   HUB.col("papers").subscribe(()=>{if(HUB.view==="research"&&!busy)renderCorpus();});
   $("#v-research").addEventListener("click",e=>{
     if(e.target.id==="rRun")return run();if(e.target.id==="rStop"){stop=true;e.target.disabled=true;return;}
+    const tb=e.target.closest("[data-tr]");
+    if(tb){const kk=tb.dataset.tr;
+      if(kk==="search"){const q=decodeURIComponent(tb.dataset.q||"");HUB.go("search");HUB.toast("근거가 약한 주장으로 문헌을 찾아볼게요",4000);
+        try{HUB.search.run(q)}catch(err){const el=document.getElementById("sq");if(el){el.value=q;el.focus()}}return;}
+      if(kk==="next"){const nx=(TOOLS.find(x=>x.id===cur.id)||{}).next;if(!nx||!lastOut)return;
+        const v=nx.take(lastOut.md||"");if(!v.trim()){HUB.toast("넘길 내용을 찾지 못했어요");return}
+        const o={};o[nx.field]=v;HUB.research.send(nx.tool,o);return;}
+      if(kk==="exp"){const r=lastTrace[+tb.dataset.i];if(!r)return;
+        HUB.research.send("expdesign",{plan:[r.claim,r.falsi?"반증 조건: "+r.falsi:"",r.model?"모델: "+r.model:"",r.ctrl?"대조군: "+r.ctrl:"",r.read?"Readout: "+r.read:""].filter(Boolean).join("\n")});return;}
+      return;}
     const b=e.target.closest("[data-rx]");if(!b)return;const k=b.dataset.rx;
     if(k==="chatnew"){chat=[];renderChat();keepR();}
     else if(k==="clear"){if(busy)return;delete OUTS[cur.id];if(lastOut&&lastOut.tool===cur.id)lastOut=null;keepR();showOut(null);}
@@ -7994,19 +8148,43 @@ function pairedT(a,b){const d=a.map((x,i)=>x-b[i]),n=d.length,m=mean(d),s=sd(d),
     t=m/se,df=n-1,tc=tq(0.025,df),dz=m/s;
   if(!(s>0))return {t:NaN,df,p:NaN,diff:m,se:0,lo:m,hi:m,d:NaN,n,flat:true};
   return {t,df,p:tTwo(t,df),diff:m,se,lo:m-tc*se,hi:m+tc*se,d:dz,n};}
+/* 정확 분포: U = u가 되는 배열 가짓수 (동순위 없을 때) — w(m,n,u)=w(m-1,n,u-n)+w(m,n-1,u) */
+function mwDist(n1,n2){const mx=n1*n2,W=mx+1;let prev=[];
+  for(let n=0;n<=n2;n++){const a=new Float64Array(W);a[0]=1;prev.push(a);}
+  for(let m=1;m<=n1;m++){const cur=[];const z0=new Float64Array(W);z0[0]=1;cur.push(z0);
+    for(let n=1;n<=n2;n++){const a=new Float64Array(W),x=prev[n],y=cur[n-1];
+      for(let u=0;u<W;u++){let v=y[u];if(u-n>=0)v+=x[u-n];a[u]=v;}cur.push(a);}
+    prev=cur;}
+  return prev[n2];}
+/* 정확 분포: 부호순위합 W의 가짓수 (동순위·0 없을 때) */
+function srDist(n){const mx=n*(n+1)/2,f=new Float64Array(mx+1);f[0]=1;
+  for(let i=1;i<=n;i++)for(let s=mx;s>=i;s--)f[s]+=f[s-i];
+  return f;}
 function mannWhitney(a,b){const all=a.concat(b),{r,ties}=ranks(all),n1=a.length,n2=b.length;
   const R1=r.slice(0,n1).reduce((s,x)=>s+x,0),U1=R1-n1*(n1+1)/2,U2=n1*n2-U1,U=Math.min(U1,U2);
   const N=n1+n2,mu=n1*n2/2,tc=ties.reduce((s,t)=>s+(t*t*t-t),0),
     sgm=Math.sqrt(n1*n2/12*((N+1)-tc/(N*(N-1))));
-  const z=sgm?(U-mu+0.5*Math.sign(mu-U))/sgm:NaN,p=sgm?2*(1-ncdf(Math.abs(z))):NaN;
-  return {U:U1,z,p,rb:1-2*U/(n1*n2),exact:N<20};}
+  const z=sgm?(U-mu+0.5*Math.sign(mu-U))/sgm:NaN;
+  let p=sgm?2*(1-ncdf(Math.abs(z))):NaN,ex=false;
+  /* 동순위가 없고 표본이 작으면 정확 p값 (작은 n에서는 정규근사가 많이 보수적) */
+  if(!ties.length&&n1>=1&&n2>=1&&n1<=20&&n2<=20&&Number.isInteger(U)){
+    const d=mwDist(n1,n2);let tot=0,le=0;
+    for(let u=0;u<d.length;u++){tot+=d[u];if(u<=U)le+=d[u];}
+    if(tot>0){p=Math.min(1,2*le/tot);ex=true;}}
+  return {U:U1,z,p,rb:1-2*U/(n1*n2),exact:ex};}
 function wilcoxon(a,b){const d=a.map((x,i)=>x-b[i]).filter(x=>x!==0),n=d.length;
   if(!n)return {p:NaN,n:0};
   const {r,ties}=ranks(d.map(Math.abs));
   let Wp=0,Wm=0;d.forEach((x,i)=>{if(x>0)Wp+=r[i];else Wm+=r[i];});
   const W=Math.min(Wp,Wm),mu=n*(n+1)/4,tc=ties.reduce((s,t)=>s+(t*t*t-t),0),
     sgm=Math.sqrt(n*(n+1)*(2*n+1)/24-tc/48),z=sgm?(W-mu+0.5*Math.sign(mu-W))/sgm:NaN;
-  return {W,z,p:sgm?2*(1-ncdf(Math.abs(z))):NaN,n,rb:(Wp-Wm)/(n*(n+1)/2)};}
+  let p=sgm?2*(1-ncdf(Math.abs(z))):NaN,ex=false;
+  const dropped=a.length-n;
+  if(!ties.length&&n>=1&&n<=20&&Number.isInteger(W)){
+    const f=srDist(n);let tot=Math.pow(2,n),le=0;
+    for(let k=0;k<=W&&k<f.length;k++)le+=f[k];
+    if(tot>0){p=Math.min(1,2*le/tot);ex=true;}}
+  return {W,z,p,n,rb:(Wp-Wm)/(n*(n+1)/2),exact:ex,dropped};}
 function kruskal(groups){const all=groups.flatMap(g=>g.v),{r,ties}=ranks(all),N=all.length,k=groups.length;
   let i=0,H=0;const Rg=[];
   groups.forEach(g=>{const rr=r.slice(i,i+g.v.length);i+=g.v.length;const s=rr.reduce((x,y)=>x+y,0);Rg.push({n:g.v.length,R:s,mean:s/g.v.length});});
@@ -11730,6 +11908,276 @@ function findFromHash(){const q=HUB.hashArg&&HUB.hashArg("find");if(!q)return;
 document.addEventListener("hub:hash",findFromHash);
 HUB.ready.then(()=>setTimeout(findFromHash,350));
 document.addEventListener("DOMContentLoaded",init);
+})();
+/* 계산 검증 — 허브가 쓰는 통계·곡선·생존 계산을 공인 공식과 외부 도구(SciPy) 정답값에 맞춰 다시 확인한다.
+   정답값은 SciPy 1.18 / scikit-image 0.26 / PubChem으로 미리 구해 적어 둔 값이고, 실행하면 지금 코드로 다시 계산해 비교한다. */
+(function () {
+  'use strict';
+  var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
+  if (!H) return;
+  var esc = H.esc || function (x) {
+    return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  };
+
+  /* 기준 자료 (reference dataset) */
+  var A = [5.1, 4.8, 5.6, 5.2, 4.9, 5.4, 5.0, 5.3],
+    B = [6.2, 6.8, 6.1, 7.0, 6.5, 6.3, 6.9, 6.4],
+    C = [5.9, 6.1, 5.7, 6.3, 6.0, 5.8, 6.2, 6.05],
+    P1 = [3.2, 3.5, 3.1, 3.8, 3.4, 3.6],
+    P2 = [4.1, 4.4, 3.9, 4.7, 4.2, 4.5],
+    X = [1, 2, 3, 4, 5, 6, 7, 8],
+    Y = [2.1, 3.9, 6.2, 7.8, 10.1, 12.2, 13.8, 16.1],
+    DOSE = [0.01, 0.1, 1, 10, 100, 1000],
+    VIA = [99.968, 99.493, 92.534, 44.479, 6.513, 2.298],
+    SA = { t: [{ t: 5, e: 1 }, { t: 8, e: 1 }, { t: 12, e: 0 }, { t: 15, e: 1 }, { t: 20, e: 1 }, { t: 22, e: 0 }] },
+    SB = { t: [{ t: 3, e: 1 }, { t: 4, e: 1 }, { t: 7, e: 1 }, { t: 9, e: 1 }, { t: 11, e: 1 }, { t: 14, e: 0 }] };
+  function mkTmm(G, m, fn) {
+    var seed = 7, rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    var C = [];
+    for (var gi = 0; gi < G; gi++) {
+      var base = 20 + Math.floor(rnd() * 200), row = [];
+      for (var j = 0; j < m; j++) row.push(Math.max(0, Math.round(fn(gi, j, base) * (0.9 + 0.2 * rnd()))));
+      C.push(row);
+    }
+    return H.rna.tmm(C, G, m, 0);
+  }
+  var g = function (v) { return [{ v: v }]; },
+    gg = function () { return [].slice.call(arguments).map(function (v) { return { v: v }; }); };
+
+  /* 등록부: 공식 · 출처 · 기준 자료 · 정답값 · 변경 이력 */
+  var REG = [
+    {
+      name: 'Welch t 검정 (분산이 다를 때)', formula: 't = (x̄₁ − x̄₂) / √(s₁²/n₁ + s₂²/n₂), 자유도는 Welch–Satterthwaite',
+      ref: 'Welch BL. Biometrika 1947;34:28–35',
+      cases: [{ why: 'A vs B', run: function () { var r = H.stats.welch(A, B); return [r.t, r.p, r.df]; },
+        want: [-8.96407, 5.28256e-7, 13.302492], tol: [1e-4, 1e-11, 1e-4], src: 'SciPy ttest_ind(equal_var=False)' }]
+    },
+    {
+      name: 'Mann–Whitney U (순위 검정)', formula: 'U = R₁ − n₁(n₁+1)/2 · 동순위 없고 n ≤ 20이면 정확 분포, 그 밖에는 동순위 보정 정규근사',
+      ref: 'Mann HB, Whitney DR. Ann Math Stat 1947;18:50–60',
+      cases: [
+        { why: 'A vs B (겹침 없음, 정확 p)', run: function () { var r = H.stats.mannWhitney(A, B); return [r.U, r.p, r.exact ? 1 : 0]; },
+          want: [0, 1.554002e-4, 1], tol: [1e-9, 1e-9, 0], src: 'SciPy mannwhitneyu(method="exact")' },
+        { why: '동순위 있는 자료 → 정규근사로 넘어가는지', run: function () { var r = H.stats.mannWhitney([1, 2, 2, 3, 4], [2, 3, 3, 4, 5]); return [r.p, r.exact ? 1 : 0]; },
+          want: [0.237369, 0], tol: [2e-3, 0], src: 'SciPy mannwhitneyu(method="asymptotic", 연속성 보정)' }
+      ]
+    },
+    {
+      name: 'Kruskal–Wallis (셋 이상, 순위)', formula: 'H = 12/(N(N+1)) Σ nᵢ(R̄ᵢ − (N+1)/2)², 동순위 보정',
+      ref: 'Kruskal WH, Wallis WA. JASA 1952;47:583–621',
+      cases: [{ why: 'A vs B vs C', run: function () { var r = H.stats.kruskal(gg(A, B, C)); return [r.H, r.p]; },
+        want: [19.166249, 6.888138e-5], tol: [1e-5, 1e-9], src: 'SciPy kruskal' }]
+    },
+    {
+      name: '일원분산분석 (one-way ANOVA)', formula: 'F = (SS군간/df군간) / (SS군내/df군내)',
+      ref: 'Fisher RA. Statistical Methods for Research Workers, 1925',
+      cases: [{ why: 'A vs B vs C', run: function () { var r = H.stats.oneway(gg(A, B, C)); return [r.F, r.p]; },
+        want: [50.413048, 9.616769e-9], tol: [1e-5, 1e-13], src: 'SciPy f_oneway' }]
+    },
+    {
+      name: 'Shapiro–Wilk (정규성)', formula: 'W = (Σaᵢx₍ᵢ₎)² / Σ(xᵢ − x̄)², Royston 근사',
+      ref: 'Royston P. Appl Stat 1995;44:547–551',
+      cases: [{ why: 'A (정규에 가까움)', run: function () { var r = H.stats.shapiro(A); return [r.W, r.p]; },
+        want: [0.983527, 0.978213], tol: [1e-5, 1e-4], src: 'SciPy shapiro' }]
+    },
+    {
+      name: 'Levene 검정 (등분산 · 중앙값 기준)', formula: 'Brown–Forsythe: 중앙값에서의 절대편차에 ANOVA',
+      ref: 'Brown MB, Forsythe AB. JASA 1974;69:364–367',
+      cases: [{ why: 'A vs B vs C', run: function () { var r = H.stats.levene(gg(A, B, C)); return [r.F, r.p]; },
+        want: [1.279164, 0.299079], tol: [1e-5, 1e-6], src: 'SciPy levene(center="median")' }]
+    },
+    {
+      name: '대응 t 검정 (같은 개체 전후)', formula: 't = d̄ / (s_d/√n), d = 짝지은 차이',
+      ref: 'Student. Biometrika 1908;6:1–25',
+      cases: [{ why: '처리 전 vs 후', run: function () { var r = H.stats.pairedT(P1, P2); return [r.t, r.p]; },
+        want: [-41.10961, 1.606341e-7], tol: [1e-4, 1e-12], src: 'SciPy ttest_rel' }]
+    },
+    {
+      name: 'Wilcoxon 부호순위 (대응 · 순위)', formula: 'W = min(W₊, W₋) · 동순위 없고 n ≤ 20이면 정확 분포, 그 밖에는 연속성 보정 정규근사',
+      ref: 'Wilcoxon F. Biometrics Bull 1945;1:80–83',
+      cases: [
+        { why: '처리 전 vs 후 (|차이|에 동순위 → 근사로 넘어가야 함)', run: function () { var r = H.stats.wilcoxon(P1, P2); return [r.W, r.p, r.exact ? 1 : 0]; },
+          want: [0, 0.0355223366, 0], tol: [1e-9, 1e-9, 0], src: 'SciPy wilcoxon(method="approx", correction=True)' },
+        { why: '8쌍 자료 (정확 p)', run: function () { var r = H.stats.wilcoxon([0.4, -0.2, 0.8, 1.1, -0.1, 0.5, 0.9, 0.3], [0, 0, 0, 0, 0, 0, 0, 0]); return [r.W, r.p]; },
+          want: [3, 0.039062], tol: [1e-9, 1e-5], src: 'SciPy wilcoxon(method="exact")' }
+      ]
+    },
+    {
+      name: '카이제곱 분포 꼬리 확률', formula: 'p = P(χ² > 관측값), 불완전 감마 함수',
+      ref: 'Abramowitz & Stegun. Handbook of Mathematical Functions, 6.5',
+      cases: [{ why: 'χ² = 11.8637, df = 1 (2×2 표 Yates 보정값)', run: function () { return [H.stats.chi2Up(11.8637, 1)]; },
+        want: [5.723871e-4, ], tol: [1e-9], src: 'SciPy chi2.sf' }]
+    },
+    {
+      name: '선형 회귀 (최소제곱)', formula: 'b = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)², R² = 1 − SSE/SST',
+      ref: 'Draper NR, Smith H. Applied Regression Analysis, 3rd ed.',
+      cases: [{ why: '기울기 2.0 모의자료', run: function () { var f = H.illust._stat.fitCurve('lin', X, Y); return [f.p[0], f.p[1], f.r2]; },
+        want: [1.997619, 0.035714, 0.998839], tol: [1e-5, 1e-5, 1e-6], src: 'SciPy linregress' }]
+    },
+    {
+      name: '4PL 용량–반응 곡선 (IC50)', formula: 'y = 아래 + (위 − 아래)/(1 + (IC50/x)^Hill)',
+      ref: 'Sebaugh JL. Pharm Stat 2011;10:128–134',
+      cases: [{
+        why: 'IC50 8, Hill 1.2, 아래 2, 위 100 모의자료 되찾기',
+        run: function () { var f = H.illust._stat.fitCurve('fourpl', DOSE, VIA); return [f.p[2], Math.abs(f.p[3]), f.p[0], f.p[1]]; },
+        want: [8.0, 1.2, 2.0, 100.0], tol: [0.01, 0.01, 0.02, 0.02], src: 'SciPy curve_fit로 만든 자료를 다시 적합'
+      }]
+    },
+    {
+      name: 'Log-rank 검정 (생존 비교)', formula: 'χ² = (O₁ − E₁)²/V, 시점마다 초기하분포 기대값',
+      ref: 'Mantel N. Cancer Chemother Rep 1966;50:163–170',
+      cases: [{ why: '두 군 (중도절단 포함)', run: function () { var r = H.illust._stat.logrank([SA, SB]); return [r.chi, r.p]; },
+        want: [2.526492, 0.111949], tol: [1e-5, 1e-6], src: '공식대로 NumPy 손계산' }]
+    },
+    {
+      name: 'Kaplan–Meier 생존곡선', formula: 'S(t) = Π (1 − dᵢ/nᵢ), 중위생존 = S(t) ≤ 0.5인 첫 시점',
+      ref: 'Kaplan EL, Meier P. JASA 1958;53:457–481',
+      cases: [{ why: 'B군 중위생존과 S(4)', run: function () { var r = H.illust._stat.kaplan(SB); var s4 = (r.steps.filter(function (x) { return x.t === 4; })[0] || {}).S; return [r.median, s4]; },
+        want: [7, 0.666667], tol: [1e-9, 1e-5], src: '공식대로 손계산 (4/6 생존)' }]
+    },
+    {
+      name: 'Tukey HSD 사후검정', formula: 'q = (x̄ᵢ − x̄ⱼ)/√(MSE/n), studentized range 분포',
+      ref: 'Tukey JW. Biometrics 1949;5:99–114',
+      cases: [{ why: 'k=3, df=21에서 q=3.565의 p (표에서 0.05)', run: function () { return [1 - H.illust._stat.ptukey(3.565, 3, 21)]; },
+        want: [0.05], tol: [0.0005], src: 'studentized range 임계값 표 (Harter 1960)' }]
+    },
+    {
+      name: 'Dunnett 검정 (대조군과만 비교)', formula: '다변량 t 분포, 대조군과의 상관 ρ = 0.5 (군 크기 같을 때)',
+      ref: 'Dunnett CW. JASA 1955;50:1096–1121',
+      cases: [{ why: '대조군+2군, df=21에서 d=2.40의 p (표에서 0.05)', run: function () { return [1 - H.illust._stat.pdunnett(2.40, [0.5, 0.5], 21)]; },
+        want: [0.05], tol: [0.002], src: 'Dunnett 양쪽 임계값 표' }]
+    },
+    {
+      name: '다중검정 보정 (Benjamini–Hochberg FDR)', formula: 'p 작은 쪽부터 q = p·m/i, 뒤에서부터 단조화',
+      ref: 'Benjamini Y, Hochberg Y. J R Stat Soc B 1995;57:289–300',
+      cases: [{
+        why: 'p = 0.001, 0.008, 0.039, 0.041, 0.042, 0.06 (m=6)',
+        run: function () { var q = H.rna.bh([0.001, 0.008, 0.039, 0.041, 0.042, 0.06]); return [q[0], q[1], q[2], q[5]]; },
+        want: [0.006, 0.024, 0.0504, 0.06], tol: [1e-9, 1e-9, 1e-9, 1e-9], src: 'statsmodels multipletests(method="fdr_bh")와 같은 정의'
+      }]
+    },
+    {
+      name: '차등발현 — limma-voom', formula: 'log2 CPM + 정밀도 가중, 경험적 베이즈로 분산 축소 (eBayes)',
+      ref: 'Law CW et al. Genome Biol 2014;15:R29 · Smyth GK. SAGMB 2004;3:3',
+      cases: [{
+        why: '사전분포(d0, s0²)를 모의자료에서 되찾는지',
+        run: function () {
+          var fits = [], df = 8, s02 = 0.25, d0 = 6;
+          var seed = 42, rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+          for (var i = 0; i < 3000; i++) {
+            var u = 0; for (var k = 0; k < d0; k++) { var a1 = rnd() || 1e-9, a2 = rnd(); u += Math.pow(Math.sqrt(-2 * Math.log(a1)) * Math.cos(2 * Math.PI * a2), 2); }
+            var sg = d0 * s02 / u, ss = 0;
+            for (var m2 = 0; m2 < df; m2++) { var b1 = rnd() || 1e-9, b2 = rnd(); ss += Math.pow(Math.sqrt(-2 * Math.log(b1)) * Math.cos(2 * Math.PI * b2) * Math.sqrt(sg), 2); }
+            fits.push({ ss: ss, beta: [0.5], V: [1 / df] });
+          }
+          var eb = H.rna.eBayes(fits, df, 1, [1]);
+          return [eb.s02, eb.dfPrior, eb.rows[0] && isFinite(eb.rows[0].t) ? 1 : 0];
+        },
+        want: [0.25, 6, 1], tol: [0.06, 2.5, 0], src: '역카이제곱 모의자료 (참값 s0²=0.25, d0=6)'
+      }]
+    },
+    {
+      name: '차등발현 — edgeR 음이항 (TMM 정규화)', formula: 'TMM: 기준 시료와의 log 비(M)를 30%/5% 절단해 정밀도 가중평균 → 유효 라이브러리 크기 = 깊이 × 계수',
+      ref: 'Robinson MD, Oshlack A. Genome Biol 2010;11:R25 · Robinson MD et al. Bioinformatics 2010;26:139–140',
+      cases: [
+        {
+          why: '깊이만 2배인 시료 — 계수는 1에 머물고(깊이는 라이브러리 크기가 담당) 유효 크기만 2배가 되는지',
+          run: function () {
+            var r = mkTmm(500, 4, function (g, j, b) { return b * (j === 1 ? 2 : 1); });
+            return [r.factors[1], r.eff[1] / r.eff[0], r.lib[1] / r.lib[0]];
+          },
+          want: [1.0, 2.0076, 1.9949], tol: [0.01, 0.01, 0.01], src: '깊이만 바꾼 모의자료 — 조성은 그대로이므로 계수 ≈ 1'
+        },
+        {
+          why: '조성 편향 — 500개 중 50개가 한 시료에서만 20배로 뜰 때 그 시료 계수가 내려가는지',
+          run: function () {
+            var r = mkTmm(500, 4, function (g, j, b) { return (j === 1 && g < 50) ? b * 20 : b; });
+            return [r.factors[1] / r.factors[0], r.factors[1], r.lib[1] / r.lib[0]];
+          },
+          /* 치우치지 않은 450개 유전자의 비율대로라면 상대 계수는 60765/181661 = 0.3345 가 되어야 한다 */
+          want: [0.3345, 0.4437, 2.9896], tol: [0.02, 0.01, 0.01], src: '편향 없는 유전자 비율로 손계산한 0.3345'
+        }
+      ]
+    }
+  ];
+
+  var HIST = [
+    ['2026-11-30', 'limma-voom · edgeR 음이항 · Perseus 방식 단백체 차등발현을 새로 넣음 (모의자료로 FDR이 지켜지는지 확인)'],
+    ['2026-11-30', '단백체 결측값: 결측 양상(MNAR/MCAR)을 진단해 대체 방법을 고르게 바꿈. 군평균 대체는 FDR 0.15로 측정돼 경고를 붙임'],
+    ['2026-12-01', 'eBayes가 단백질마다 다른 자유도(결측으로 n이 달라질 때)를 받도록 고침'],
+    ['2026-12-01', 'MDS 그림이 좌표 없이 이름만 있을 때 빈 그림으로 나오던 문제 수정'],
+    ['2026-12-02', 'Wilcoxon 부호순위에 연속성 보정을 넣어 SciPy와 맞춤'],
+    ['2026-12-02', '근거 추적 도구 추가 — DOI·논문 번호·인용 구절을 기계가 다시 확인'],
+    ['2026-12-02', 'Mann–Whitney U: 동순위가 없고 n ≤ 20이면 정확 분포로 p값을 냄 (전에는 정규근사만 써서 n=8에서 0.00094, 정확값은 0.000155)'],
+    ['2026-12-02', 'Wilcoxon 부호순위: 같은 조건에서 정확 분포로 p값을 냄 (전에는 0.0355, 정확값은 0.03125). exact 표시도 실제 계산 방식과 맞춤']
+  ];
+
+  function fmt(v) {
+    if (v == null || !isFinite(v)) return String(v);
+    var a = Math.abs(v);
+    return a !== 0 && (a < 1e-4 || a >= 1e6) ? v.toExponential(4) : (Math.round(v * 1e6) / 1e6);
+  }
+
+  function runAll() {
+    var rows = [], pass = 0, total = 0;
+    REG.forEach(function (gr) {
+      gr.cases.forEach(function (c) {
+        var got, err = '';
+        try { got = c.run(); } catch (e) { got = null; err = String(e && e.message || e); }
+        (c.want || []).forEach(function (w, i) {
+          total++;
+          var v = got && got[i] != null ? got[i] : NaN,
+            tol = (c.tol && c.tol[i] != null) ? c.tol[i] : 1e-6,
+            ok = isFinite(v) && Math.abs(v - w) <= tol + 1e-12;
+          if (ok) pass++;
+          rows.push({ name: gr.name, why: c.why + (c.want.length > 1 ? ' (' + (i + 1) + '번 값)' : ''), want: w, got: err ? err : v, ok: ok, tol: tol, src: c.src || '' });
+        });
+      });
+    });
+    return { rows: rows, pass: pass, total: total, at: new Date().toLocaleString('ko-KR') };
+  }
+
+  function render(res) {
+    var box = document.getElementById('hvfOut');
+    if (!box) return;
+    var head = res ? '<div class="note-bar' + (res.pass === res.total ? '' : ' warn') + '">검증 ' + res.pass + ' / ' + res.total +
+      ' 통과' + (res.pass === res.total ? '' : ' · 실패 ' + (res.total - res.pass) + '개') + ' · ' + res.at + '</div>' : '';
+    var tbl = '<table class="tbl"><thead><tr><th>계산</th><th>기준 자료</th><th>정답값</th><th>이번 계산</th><th>정답값 출처</th><th></th></tr></thead><tbody>' +
+      (res ? res.rows : []).map(function (r) {
+        return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.why) + '</td><td class="n">' + fmt(r.want) +
+          '</td><td class="n">' + (typeof r.got === 'number' ? fmt(r.got) : esc(String(r.got))) + '</td><td class="muted">' + esc(r.src) +
+          '</td><td style="white-space:nowrap;color:' + (r.ok ? '#15803d' : 'var(--bad-ink)') + '">' + (r.ok ? '일치' : '다름') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    box.innerHTML = head + tbl;
+  }
+
+  function renderStatic() {
+    var f = document.getElementById('hvfForm');
+    if (f) f.innerHTML = '<table class="tbl"><thead><tr><th>계산</th><th>공식</th><th>출처</th></tr></thead><tbody>' +
+      REG.map(function (g2) {
+        return '<tr><td>' + esc(g2.name) + '</td><td>' + esc(g2.formula) + '</td><td class="muted">' + esc(g2.ref) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    var h = document.getElementById('hvfHist');
+    if (h) h.innerHTML = '<table class="tbl"><thead><tr><th>날짜</th><th>바뀐 것</th></tr></thead><tbody>' +
+      HIST.slice().reverse().map(function (x) { return '<tr><td style="white-space:nowrap">' + x[0] + '</td><td>' + esc(x[1]) + '</td></tr>'; }).join('') +
+      '</tbody></table>';
+  }
+
+  H.verify = { reg: REG, run: runAll, hist: HIST };
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('#hvfRun') : null;
+    if (!b) return;
+    b.disabled = true;
+    var res = runAll();
+    render(res);
+    b.disabled = false;
+    H.toast(res.pass === res.total ? '계산 ' + res.total + '개 모두 정답값과 맞았어요' : (res.total - res.pass) + '개가 정답값과 달라요', 5000);
+  });
+  document.addEventListener('DOMContentLoaded', renderStatic);
+  if (document.readyState !== 'loading') renderStatic();
 })();
 
 </script>
