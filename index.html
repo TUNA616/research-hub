@@ -244,6 +244,11 @@ table.t td:first-child{font-family:var(--f-mono);font-size:13px;white-space:nowr
 .mob-only{display:none}
 @media (max-width:420px){.figgrid{grid-template-columns:1fr}.what{grid-template-columns:1fr}}
 @media (hover:none){.desk-only{display:none}.mob-only{display:inline}}
+.labdata{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--sunk)}
+.labdata>summary{cursor:pointer;font-size:13.5px;font-weight:600}
+.ldi{border-top:1px solid var(--line);padding:8px 0;margin-top:6px}
+.ldi:first-of-type{border-top:0;margin-top:2px}
+
 .omgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .omsamp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .omsa{display:flex;align-items:center;gap:8px;font-size:13px}
@@ -2089,7 +2094,8 @@ H.skillTable=()=>`      <p class="muted" style="margin:0 0 10px;font-size:13.5px
       <tr><td><b>홈</b></td><td>즐겨찾기 모음, 새 논문 알림, 지금 되는 기능 확인</td><td>모두</td><td>직접 만듦</td></tr>
       <tr><td><b>설정</b></td><td>사이트 이름, 연구 주제와 검색 키워드, 바로가기, 다크·라이트 테마, API 키, 백업과 설정 옮기기</td><td>모두</td><td>직접 만듦</td></tr>
       </tbody></table></div>
-      <p class="muted" style="margin:0;font-size:13px">AI를 쓰는 기능은 claude.ai 화면에서는 Claude가, 파일에서는 설정에 넣은 API 키가 실행해요. 키가 없으면 복사·붙여넣기 방식으로 쓸 수 있어요.</p>`;
+      <p class="muted" style="margin:0;font-size:13px">AI를 쓰는 기능은 claude.ai 화면에서는 Claude가, 파일에서는 설정에 넣은 API 키가 실행해요. 키가 없으면 복사·붙여넣기 방식으로 쓸 수 있어요.</p>
+      <p class="muted" style="margin:6px 0 0;font-size:13px"><b>어디까지 밖으로 나가나</b> — 계산(통계·검정·발현 행렬·물성·NCA)과 자료 저장은 모두 이 브라우저 안에서만 일어나요. AI 단추를 누를 때만 그 화면의 글이 Anthropic API로 전송되고, 문헌 검색은 PubMed·Crossref 같은 공개 DB로 검색어가 갑니다. <b>미공개 결과나 원고, 환자 유래 정보, 특허 출원 전 데이터를 넣기 전에는 소속 기관의 자료 취급 규정을 확인하세요.</b> 이 사이트는 기관의 공식 전자연구노트(ELN)나 GLP·GMP 기록 시스템을 대신하지 못해요.</p>`;
 
 /* ---------- global events ---------- */
 /* the feature table is long: show it in a popup instead of on the home screen */
@@ -7694,7 +7700,10 @@ function impModal(){
     ${IMP.shape==="long"?`<div class="opt3">
       <label class="field" for="daG">그룹 열${colOpt("daG",IMP.g)}</label>
       <label class="field" for="daV">값 열${colOpt("daV",IMP.v)}</label>
-      <label class="field" for="daS">개체 열 <span class="muted">(대응·반복측정용, 선택)</span>${colOpt("daS",IMP.s,true)}</label></div>`
+      <label class="field" for="daS">개체 열 <span class="muted">(개체·동물·시료 번호, 선택)</span>${colOpt("daS",IMP.s,true)}</label>
+      ${IMP.s!==""&&IMP.s!=null?`<label class="field" for="daRep">반복의 종류<select id="daRep">
+        <option value="bio" ${IMP.rep!=="tech"?"selected":""}>생물학적 반복 — 한 줄이 독립된 개체·배양</option>
+        <option value="tech" ${IMP.rep==="tech"?"selected":""}>기술적 반복 — 같은 개체를 여러 번 측정 (개체별 평균으로 묶기)</option></select></label>`:""}</div>`
      :`<p class="muted" style="font-size:13px;margin:0 0 8px">값이 들어 있는 열만 고르세요.</p>
       <div class="chips">${head.slice(0,cols).map((h,i)=>`<button class="chip" type="button" data-dacol="${i}" aria-pressed="${IMP.cols.includes(i)}">${esc(String(h||"열 "+(i+1)).slice(0,24))}</button>`).join("")}</div>`}
     <div class="mdt" style="margin:12px 0"><table><thead><tr>${head.slice(0,cols).map(h=>`<th>${esc(String(h||"").slice(0,24))}</th>`).join("")}</tr></thead>
@@ -7719,6 +7728,13 @@ function impRows(){
       map.get(key).v.push(v);
       if(si!=null)map.get(key).sub.push(String(r[si]==null?"":r[si]).trim());});
     map.forEach(g=>G.push(g));
+    if(si!=null&&IMP.rep==="tech"){
+      issues.tech=0;
+      G.forEach(g=>{const by=new Map();
+        g.v.forEach((v,i)=>{const k=g.sub[i]||("#"+i);if(!by.has(k))by.set(k,[]);by.get(k).push(v);});
+        let folded=0;const vs=[],subs=[];
+        by.forEach((arr,k)=>{if(arr.length>1)folded+=arr.length-1;vs.push(mean(arr));subs.push(k);});
+        issues.tech+=folded;g.v=vs;g.sub=subs;g.folded=folded;});}
   }else{
     const head=IMP.head?rows[0]:rows[0].map((_,i)=>"열 "+(i+1));
     IMP.cols.forEach(ci=>{const g={name:String(head[ci]||"열 "+(ci+1)).trim(),v:[],sub:[]};
@@ -7738,7 +7754,11 @@ function drawPrev(){
   const out2=G.map(g=>{const q1=quart(g.v,0.25),q3=quart(g.v,0.75),iqr=q3-q1,
       far=g.v.filter(x=>x<q1-1.5*iqr||x>q3+1.5*iqr);
     return {...g,q1,q3,far};});
-  el.innerHTML=`<div class="mdt"><table><thead><tr><th>그룹</th><th>n</th><th>평균</th><th>SD</th><th>중앙값</th><th>최소–최대</th><th>튀는 값 (1.5×IQR)</th></tr></thead><tbody>
+  const dupWarn=(IMP.shape==="long"&&IMP.s!==""&&IMP.s!=null&&IMP.rep!=="tech")
+    ? G.filter(g=>new Set(g.sub).size<g.sub.length).map(g=>`${g.name}(개체 ${new Set(g.sub).size}개에 값 ${g.v.length}개)`) : [];
+  el.innerHTML=`${issues.tech?`<div class="note-bar">기술적 반복 ${issues.tech}개를 개체별 평균으로 묶었습니다. 통계의 n은 개체 수입니다.</div>`:""}
+    ${dupWarn.length?`<div class="note-bar warn">같은 개체가 여러 줄 있습니다 — ${esc(dupWarn.join(", "))}. 기술적 반복이라면 위에서 '기술적 반복'으로 바꾸세요. 그대로 두면 n이 실제보다 커져(pseudo-replication) p값이 과장됩니다.</div>`:""}
+    <div class="mdt"><table><thead><tr><th>그룹</th><th>n</th><th>평균</th><th>SD</th><th>중앙값</th><th>최소–최대</th><th>튀는 값 (1.5×IQR)</th></tr></thead><tbody>
     ${out2.map(g=>`<tr><td><b>${esc(g.name)}</b></td><td>${g.v.length}</td><td>${sig(mean(g.v))}</td><td>${sig(sd(g.v))}</td><td>${sig(median(g.v))}</td>
       <td>${sig(Math.min(...g.v))} – ${sig(Math.max(...g.v))}</td><td>${g.far.length?`<b>${g.far.length}개</b> (${g.far.slice(0,4).map(sig).join(", ")}${g.far.length>4?"…":""})`:"없음"}</td></tr>`).join("")}
     </tbody></table></div>
@@ -7750,7 +7770,12 @@ function useImport(){
   const S=IMP.sheets[IMP.si];
   SRC={file:IMP.name,size:IMP.size,sheet:S.name,shape:IMP.shape,at:Date.now(),
     groups:G.map(g=>({name:g.name,n:g.v.length})),miss:issues.miss,nonnum:issues.nonnum,
-    paired:IMP.shape==="long"&&IMP.s!==""&&IMP.s!=null};
+    /* a design is paired only when the same subjects appear in every group */
+    paired:(()=>{if(IMP.shape!=="long"||IMP.s===""||IMP.s==null||G.length<2)return false;
+      const sets=G.map(g=>[...new Set(g.sub||[])].sort().join("|"));
+      return sets.every(x=>x===sets[0])&&sets[0].length>0;})(),
+    rep:IMP.s!==""&&IMP.s!=null?IMP.rep:"",folded:issues.tech||0,
+    subjects:G.map(g=>({name:g.name,n:new Set(g.sub||[]).size}))};
   ls.set("dataan",SRC);
   const ylab=IMP.shape==="long"&&IMP.head?String((IMP.sheets[IMP.si].rows[0]||[])[+IMP.v]||""):"";
   HUB.illust.setData(text,ylab||undefined);
@@ -7823,7 +7848,11 @@ function diagHtml(G){
        :fr&&rec.startsWith("Friedman")?`Friedman χ²(${fr.df}) = ${sig(fr.chi)}, p = ${fmtP(fr.p)}.`
        :`일원배치 분산분석 F(${ow.df1}, ${ow.df2}) = ${sig(ow.F)}, p = ${fmtP(ow.p)}, η² = ${sig(ow.eta)}.`);}
   const prov=provText(G,method);
+  const repNote=SRC&&SRC.rep==="tech"?`기술적 반복을 개체별 평균으로 묶은 자료입니다 (n = 생물학적 반복 수).`
+    :SRC&&SRC.rep==="bio"&&(SRC.subjects||[]).some(x=>{const g=G.find(y=>y.name===x.name);return g&&x.n&&x.n<g.v.length;})
+    ?`<b>주의</b> — 같은 개체에서 나온 값이 여러 개 섞여 있습니다. 기술적 반복이면 개체별로 묶어야 n이 맞습니다.`:"";
   return `<div class="note-bar"><b>추천: ${esc(rec)}</b> — ${esc(why)}</div>
+    ${repNote?`<p class="muted" style="font-size:13px;margin:6px 0 0">${repNote}</p>`:""}
     <div class="mdt" style="margin:10px 0"><table><thead><tr><th>그룹</th><th>n</th><th>평균 ± SD</th><th>중앙값 [IQR]</th><th>Shapiro-Wilk W</th><th>정규성 p</th></tr></thead><tbody>
       ${G.map((g,i)=>`<tr><td><b>${esc(g.name)}</b></td><td>${g.v.length}</td><td>${sig(mean(g.v))} ± ${sig(sd(g.v))}</td>
         <td>${sig(median(g.v))} [${sig(quart(g.v,0.25))}–${sig(quart(g.v,0.75))}]</td>
@@ -7850,6 +7879,7 @@ function provText(G,method){
     L.push(`불러온 때: ${new Date(SRC.at).toLocaleString("ko-KR")} · 제외한 칸: 빈 칸 ${SRC.miss}, 숫자 아님 ${SRC.nonnum}`);}
   else L.push(`원자료: 직접 입력한 값 (파일 불러오기를 쓰면 파일 이름까지 기록됩니다)`);
   L.push(`그룹과 n: ${G.map(g=>`${g.name} n=${g.v.length}`).join(", ")}`);
+  if(SRC&&SRC.rep)L.push(`반복의 종류: ${SRC.rep==="tech"?`기술적 반복을 개체별 평균으로 묶음 (묶은 값 ${SRC.folded}개) — n은 생물학적 반복 수`:"생물학적 반복 (한 줄이 독립된 개체)"}`);
   L.push(`요약: ${G.map(g=>`${g.name} ${sig(mean(g.v))}±${sig(sd(g.v))}`).join(", ")}`);
   L.push(`검정: ${method}`);
   L.push(`정규성: Shapiro-Wilk (Royston AS R94) · 등분산: Brown-Forsythe Levene · 다중비교 보정: Holm`);
@@ -7862,7 +7892,7 @@ document.addEventListener("click",async e=>{
     const inp=document.createElement("input");inp.type="file";inp.accept=".csv,.tsv,.txt,.xlsx,.xls";
     inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;
       try{const t=await readTable(f);
-        IMP={...t,si:0,head:true,shape:"long",g:0,v:1,s:"",cols:[]};
+        IMP={...t,si:0,head:true,shape:"long",g:0,v:1,s:"",rep:"bio",cols:[]};
         const S=t.sheets[0],cols=Math.max(...S.rows.map(r=>r.length));
         /* guess: the first text column is the group, the first numeric column is the value */
         const body=S.rows.slice(1);
@@ -7901,7 +7931,8 @@ document.addEventListener("change",e=>{
   else if(t.id==="daHead"){IMP.head=t.checked;impModal();}
   else if(t.id==="daG"){IMP.g=t.value;drawPrev();}
   else if(t.id==="daV"){IMP.v=t.value;drawPrev();}
-  else if(t.id==="daS"){IMP.s=t.value;drawPrev();}
+  else if(t.id==="daS"){IMP.s=t.value;impModal();}
+  else if(t.id==="daRep"){IMP.rep=t.value;drawPrev();}
 });
 HUB.stats={shapiro,levene,welch,mannWhitney,kruskal,oneway,parseGroups};
 })();
@@ -7930,6 +7961,7 @@ function betacf(a,b,x){const EPS=3e-12,FPMIN=1e-300;let qab=a+b,qap=a+1,qam=a-1,
 function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;
   const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
   return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+const fUp=(F,d1,d2)=>!isFinite(F)||F<=0?1:ibeta(d2/2,d1/2,d2/(d2+d1*F));
 const tTwo=(t,df)=>!isFinite(t)||df<=0?NaN:ibeta(df/2,0.5,df/(df+t*t));
 function jacobi(A){ /* symmetric eigen decomposition, small matrices */
   const n=A.length,a=A.map(r=>r.slice());let V=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?1:0));
@@ -7981,44 +8013,59 @@ async function loadFile(f){
   const looksCount=mat.slice(0,500).every(r=>r.every(x=>!isFinite(x)||(x>=0&&Number.isInteger(x))));
   const big=Math.max(...mat.slice(0,500).flat().filter(isFinite));
   M={name:f.name,size:f.size,genes,mat,samples,groups:guessGroups(samples),
-     log:big<32&&!looksCount,counts:looksCount,minCount:looksCount?10:0,norm:looksCount?"cpm":"none"};
+     log:big<32&&!looksCount,counts:looksCount,minCount:looksCount?10:0,norm:looksCount?"cpm":"none",minValid:2};
   RES=null;render();}
 
 /* ---------- analysis ---------- */
 function analyse(){
   const gs=M.groups,uniq=[...new Set(gs)].filter(Boolean);
   if(uniq.length<2)throw new Error("군을 두 개 이상 지정해 주세요");
-  if(uniq.length>2)throw new Error("지금은 두 군 비교만 됩니다. 비교하지 않을 샘플의 군 이름을 비워 두세요.");
-  const [A,B]=uniq,ia=gs.map((g,i)=>g===A?i:-1).filter(i=>i>=0),ib=gs.map((g,i)=>g===B?i:-1).filter(i=>i>=0);
-  if(ia.length<2||ib.length<2)throw new Error("각 군에 샘플이 2개 이상 필요해요 (반복 없이는 통계를 낼 수 없습니다)");
-  const used=ia.concat(ib);
+  const idx=uniq.map(u=>gs.map((g,i)=>g===u?i:-1).filter(i=>i>=0));
+  if(idx.some(a=>a.length<2))throw new Error("각 군에 샘플이 2개 이상 필요해요 (반복 없이는 통계를 낼 수 없습니다)");
+  const two=uniq.length===2,[A,B]=two?uniq:[uniq[0],uniq[1]];
+  const ia=idx[0],ib=idx[1],used=idx.flat();
   /* filter + normalise */
   const keep=[],libs=used.map(j=>M.mat.reduce((s,r)=>s+(isFinite(r[j])?r[j]:0),0));
-  const minC=Number(M.minCount)||0;
+  const minC=Number(M.minCount)||0,minPer=Math.max(2,Number(M.minValid)||2);
+  let dropMiss=0,dropLow=0;
   M.mat.forEach((r,gi)=>{
-    const v=used.map(j=>r[j]);
-    if(v.some(x=>!isFinite(x)))return;
-    if(M.counts&&v.reduce((s,x)=>s+x,0)<minC)return;
+    const ok=idx.every(a=>a.filter(j=>isFinite(r[j])).length>=minPer);
+    if(!ok){dropMiss++;return;}
+    const v=used.map(j=>r[j]).filter(isFinite);
+    if(M.counts&&v.reduce((s,x)=>s+x,0)<minC){dropLow++;return;}
     if(!M.counts&&M.norm==="none"&&v.every(x=>x===v[0]))return;
     keep.push(gi);});
-  if(keep.length<10)throw new Error("걸러진 뒤 남은 유전자가 너무 적어요 (최소 카운트를 낮춰 보세요)");
+  if(keep.length<10)throw new Error("걸러진 뒤 남은 항목이 너무 적어요 (최소 카운트나 '군마다 필요한 측정 수'를 낮춰 보세요)");
   const vals=keep.map(gi=>used.map((j,k)=>{
     let x=M.mat[gi][j];
+    if(!isFinite(x))return NaN;
     if(M.norm==="cpm"&&libs[k]>0)x=x/libs[k]*1e6;
     if(!M.log)x=Math.log2(x+1);
     return x;}));
   /* per gene test */
-  const na=ia.length,nb=ib.length;
+  const na=ia.length,nb=ib.length,off=[];let acc=0;
+  idx.forEach(a=>{off.push([acc,acc+a.length]);acc+=a.length;});
   const rows=keep.map((gi,k)=>{
-    const v=vals[k],a=v.slice(0,na),b=v.slice(na);
-    const ma=mean(a),mb=mean(b),va=sd(a)**2,vb=sd(b)**2,
-      se=Math.sqrt(va/na+vb/nb),t=se?(mb-ma)/se:0,
-      df=se?Math.pow(va/na+vb/nb,2)/((va*va)/(na*na*(na-1))+(vb*vb)/(nb*nb*(nb-1))):NaN,
-      p=se?tTwo(t,df):1;
-    return {gene:M.genes[gi],lfc:mb-ma,base:(ma*na+mb*nb)/(na+nb),t,p:isFinite(p)?p:1,ma,mb};});
+    const v=vals[k],per=off.map(([s0,s1])=>v.slice(s0,s1).filter(isFinite));
+    if(two){
+      const a=per[0],b=per[1],na2=a.length,nb2=b.length,
+        ma=mean(a),mb=mean(b),va=sd(a)**2,vb=sd(b)**2,
+        se=Math.sqrt(va/na2+vb/nb2),t=se?(mb-ma)/se:0,
+        df=se?Math.pow(va/na2+vb/nb2,2)/((va*va)/(na2*na2*(na2-1))+(vb*vb)/(nb2*nb2*(nb2-1))):NaN,
+        p=se?tTwo(t,df):1;
+      return {gene:M.genes[gi],lfc:mb-ma,base:(ma*na2+mb*nb2)/(na2+nb2),t,p:isFinite(p)?p:1,ma,mb,means:[ma,mb],n:[na2,nb2]};}
+    /* three or more groups: one-way ANOVA per feature */
+    const all=per.flat(),N=all.length,gm=mean(all);
+    let ssb=0,ssw=0;
+    per.forEach(a=>{const m=mean(a);ssb+=a.length*(m-gm)*(m-gm);a.forEach(x=>ssw+=(x-m)*(x-m));});
+    const df1=per.length-1,df2=N-per.length,F=df2>0&&ssw>0?(ssb/df1)/(ssw/df2):0,
+      p=df2>0?fUp(F,df1,df2):1,ms=per.map(mean);
+    return {gene:M.genes[gi],lfc:Math.max(...ms)-Math.min(...ms),base:gm,t:F,F,df1,df2,
+      p:isFinite(p)?p:1,ma:ms[0],mb:ms[1],means:ms,n:per.map(a=>a.length),eta:ssb/(ssb+ssw)};});
   const q=bh(rows.map(r=>r.p));rows.forEach((r,i)=>r.fdr=q[i]);
   /* PCA on the most variable genes */
-  const varr=vals.map((v,i)=>({i,s:sd(v)})).sort((x,y)=>y.s-x.s).slice(0,Math.min(2000,vals.length));
+  const full=vals.map((v,i)=>({i,v})).filter(o=>o.v.every(isFinite));
+  const varr=full.map(o=>({i:o.i,s:sd(o.v)})).sort((x,y)=>y.s-x.s).slice(0,Math.min(2000,full.length));
   const n=used.length,cov=Array.from({length:n},()=>new Array(n).fill(0));
   varr.forEach(({i})=>{const v=vals[i],m=mean(v);
     for(let a=0;a<n;a++)for(let b=0;b<n;b++)cov[a][b]+=(v[a]-m)*(v[b]-m);});
@@ -8027,9 +8074,13 @@ function analyse(){
   const pcs=used.map((_,i)=>({x:ev[0]?ev[0].vec[i]*Math.sqrt(Math.max(0,ev[0].val)):0,
                               y:ev[1]?ev[1].vec[i]*Math.sqrt(Math.max(0,ev[1].val)):0,
                               name:M.samples[used[i]],group:gs[used[i]]}));
-  RES={A,B,na,nb,rows:rows.sort((x,y)=>x.p-y.p),kept:keep.length,total:M.mat.length,
+  RES={A,B,na,nb,two,groups:uniq,ns:idx.map(a=>a.length),rows:rows.sort((x,y)=>x.p-y.p),
+    kept:keep.length,total:M.mat.length,dropMiss,dropLow,minPer,
     pcs,var1:tot?Math.max(0,ev[0].val)/tot*100:NaN,var2:tot?Math.max(0,ev[1].val)/tot*100:NaN,
-    at:Date.now(),up:rows.filter(r=>r.fdr<0.05&&r.lfc>1).length,dn:rows.filter(r=>r.fdr<0.05&&r.lfc<-1).length};}
+    at:Date.now(),
+    up:rows.filter(r=>r.fdr<0.05&&r.lfc>1).length,
+    dn:rows.filter(r=>r.fdr<0.05&&r.lfc<-1).length,
+    hits:(two?rows.filter(r=>r.fdr<0.05&&Math.abs(r.lfc)>1):rows.filter(r=>r.fdr<0.05)).length};}
 
 /* ---------- charts ---------- */
 function volcano(rows){
@@ -8069,13 +8120,13 @@ function pcaSvg(pcs){
 
 /* ---------- render ---------- */
 function card(){
-  if(!M)return `<div class="card pad" id="omCard"><h3 class="cap" style="margin-top:0">발현 행렬 분석 <span class="muted" style="font-weight:400">(RNA-seq 카운트 · 단백체 · 대사체)</span></h3>
-    <p class="muted" style="margin:0 0 10px;font-size:13.5px">첫 열에 유전자·단백질 이름, 나머지 열에 샘플이 있는 CSV·TSV를 넣으면 걸러내기와 정규화, 주성분 분석, 두 군 비교(Welch t + BH 보정), 볼케이노 그림까지 이 브라우저 안에서 계산합니다. 유의한 유전자 목록은 바로 농축 분석으로 보낼 수 있어요.</p>
+  if(!M)return `<div class="card pad" id="omCard"><h3 class="cap" style="margin-top:0">발현 행렬 분석 <span class="muted" style="font-weight:400">(RNA-seq 카운트 · 단백체 · 대사체 · 군 2개 이상)</span></h3>
+    <p class="muted" style="margin:0 0 10px;font-size:13.5px">첫 열에 유전자·단백질 이름, 나머지 열에 샘플이 있는 CSV·TSV를 넣으면 걸러내기와 정규화, 주성분 분석, 두 군 비교(Welch t + BH 보정), 볼케이노 그림까지 이 브라우저 안에서 계산합니다. 군이 셋 이상이면 항목마다 일원배치 분산분석으로 비교합니다. 결측이 있는 단백체·대사체 자료는 군마다 필요한 측정 수를 정해 걸러냅니다. 유의한 항목 목록은 바로 농축 분석으로 보낼 수 있어요.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="omPick">CSV·TSV 고르기</button>
       <span class="muted" style="font-size:12.5px">원시 FASTQ·BAM은 이 자리에서 다루지 못해요. 정렬·카운트까지 끝난 행렬을 넣어 주세요.</span></div></div>`;
   const gs=[...new Set(M.groups)].filter(Boolean);
   return `<div class="card pad" id="omCard"><h3 class="cap" style="margin-top:0">발현 행렬 분석</h3>
-    <p class="muted" style="margin:0 0 10px;font-size:13.5px">${esc(M.name)} · ${(M.size/1024).toFixed(0)} KB · 유전자 ${M.genes.length.toLocaleString()}개 × 샘플 ${M.samples.length}개 · ${M.counts?"정수형 카운트로 보입니다":"연속값(정규화·로그 변환된 값)으로 보입니다"}</p>
+    <p class="muted" style="margin:0 0 10px;font-size:13.5px">${esc(M.name)} · ${(M.size/1024).toFixed(0)} KB · 항목 ${M.genes.length.toLocaleString()}개 × 샘플 ${M.samples.length}개 · ${M.counts?"정수형 카운트로 보입니다":"연속값(정규화·로그 변환된 값)으로 보입니다"}</p>
     <div class="omgrid">
       <label class="field" for="omNorm">정규화<select id="omNorm">
         <option value="cpm" ${M.norm==="cpm"?"selected":""}>CPM (샘플별 총합으로 맞추기)</option>
@@ -8084,6 +8135,7 @@ function card(){
         <option value="0" ${!M.log?"selected":""}>log₂(x+1)로 바꾸기</option>
         <option value="1" ${M.log?"selected":""}>이미 로그 값</option></select></label>
       <label class="field" for="omMin">최소 합계 카운트<input id="omMin" value="${esc(String(M.minCount))}" inputmode="numeric"></label>
+      <label class="field" for="omValid">군마다 필요한 측정 수 <span class="muted">(결측 허용)</span><input id="omValid" value="${esc(String(M.minValid==null?2:M.minValid))}" inputmode="numeric"></label>
     </div>
     <p class="muted" style="margin:10px 0 6px;font-size:13px">샘플마다 군 이름을 적으세요. 비워 두면 그 샘플은 빼고 분석합니다. (${gs.length}개 군: ${esc(gs.join(", "))||"없음"})</p>
     <div class="omsamp">${M.samples.map((s,i)=>`<label class="omsa"><span>${esc(s)}</span><input data-omg="${i}" value="${esc(M.groups[i]||"")}"></label>`).join("")}</div>
@@ -8092,20 +8144,29 @@ function card(){
     ${RES?result():""}</div>`;}
 function result(){
   const top=RES.rows.slice(0,40);
-  const hits=RES.rows.filter(r=>r.fdr<0.05&&Math.abs(r.lfc)>1);
+  const hits=RES.two?RES.rows.filter(r=>r.fdr<0.05&&Math.abs(r.lfc)>1):RES.rows.filter(r=>r.fdr<0.05);
+  const head=RES.two
+    ? `<b>${esc(RES.B)} vs ${esc(RES.A)}</b> — 걸러낸 뒤 ${RES.kept.toLocaleString()}개(전체 ${RES.total.toLocaleString()}개) · FDR 0.05, |log₂FC| 1 기준 <b>증가 ${RES.up}개 · 감소 ${RES.dn}개</b>`
+    : `<b>${RES.groups.map((g,i)=>esc(g)+" (n="+RES.ns[i]+")").join(" · ")}</b> — 군 ${RES.groups.length}개를 유전자마다 일원배치 분산분석으로 비교했습니다 · 걸러낸 뒤 ${RES.kept.toLocaleString()}개(전체 ${RES.total.toLocaleString()}개) · <b>FDR &lt; 0.05: ${hits.length}개</b>`;
   return `<hr class="sep">
-    <div class="note-bar"><b>${esc(RES.B)} vs ${esc(RES.A)}</b> — 걸러낸 뒤 ${RES.kept.toLocaleString()}개 유전자(전체 ${RES.total.toLocaleString()}개) · FDR 0.05, |log₂FC| 1 기준 <b>증가 ${RES.up}개 · 감소 ${RES.dn}개</b></div>
-    <div class="omcharts"><div>${pcaSvg(RES.pcs)}</div><div>${volcano(RES.rows)}</div></div>
+    <div class="note-bar">${head}</div>
+    <p class="muted" style="font-size:12.5px;margin:0 0 8px">제외: 군마다 측정이 ${RES.minPer}개 미만인 항목 ${RES.dropMiss.toLocaleString()}개${RES.dropLow?`, 카운트가 낮은 항목 ${RES.dropLow.toLocaleString()}개`:""}</p>
+    <div class="omcharts"><div>${pcaSvg(RES.pcs)}</div><div>${RES.two?volcano(RES.rows):""}</div></div>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0">
-      <button class="btn" type="button" id="omEnrich" ${hits.length<2?"disabled":""}>유의 유전자 ${hits.length}개로 농축 분석</button>
+      <button class="btn" type="button" id="omEnrich" ${hits.length<2?"disabled":""}>유의 항목 ${hits.length}개로 농축 분석</button>
       <button class="btn" type="button" id="omCopy">목록 복사</button>
       <button class="btn" type="button" id="omCsv">전체 결과 CSV</button>
       <button class="btn" type="button" id="omSave">보고서로 저장</button></div>
-    <div class="mdt"><table><thead><tr><th>유전자</th><th>log₂FC</th><th>평균 (${esc(RES.A)})</th><th>평균 (${esc(RES.B)})</th><th>p</th><th>FDR</th></tr></thead><tbody>
-      ${top.map(r=>`<tr><td><b>${esc(r.gene)}</b></td><td>${r.lfc>0?"+":""}${r.lfc.toFixed(2)}</td><td>${r.ma.toFixed(2)}</td><td>${r.mb.toFixed(2)}</td>
+    <div class="mdt"><table><thead><tr><th>유전자</th>${RES.two?`<th>log₂FC</th><th>평균 (${esc(RES.A)})</th><th>평균 (${esc(RES.B)})</th>`:`<th>최대 차이 (log₂)</th>${RES.groups.map(g=>`<th>평균 (${esc(g)})</th>`).join("")}<th>F</th>`}<th>p</th><th>FDR</th></tr></thead><tbody>
+      ${top.map(r=>`<tr><td><b>${esc(r.gene)}</b></td>${RES.two
+        ?`<td>${r.lfc>0?"+":""}${r.lfc.toFixed(2)}</td><td>${r.ma.toFixed(2)}</td><td>${r.mb.toFixed(2)}</td>`
+        :`<td>${r.lfc.toFixed(2)}</td>${(r.means||[]).map(m=>`<td>${m.toFixed(2)}</td>`).join("")}<td>${isFinite(r.F)?r.F.toFixed(2):"–"}</td>`}
         <td>${fmtP(r.p)}</td><td>${fmtP(r.fdr)}${r.fdr<0.05?" <b>*</b>":""}</td></tr>`).join("")}</tbody></table></div>
     <p class="muted" style="font-size:12.5px;margin:8px 0 0">이 계산은 <b>선별용</b>입니다. 유전자마다 Welch t 검정을 하고 Benjamini-Hochberg로 보정했을 뿐, DESeq2·edgeR·limma처럼 카운트 분포를 모형화하거나 분산을 공유해 보정하지는 않습니다. 반복이 3개 미만이거나 카운트가 낮은 유전자에서는 특히 차이가 큽니다. 논문에 넣을 결과는 R·Python에서 다시 확인하세요.</p>`;}
 function methodText(){
+  if(!RES.two)return `발현 행렬 ${M.name}에서 ${RES.total.toLocaleString()}개 중 ${RES.kept.toLocaleString()}개를 분석에 썼다 `+
+    `(군마다 측정이 ${RES.minPer}개 미만인 항목 ${RES.dropMiss}개 제외${M.counts?`, 샘플별 합계 ${M.minCount} 미만 제외, CPM 정규화 후 log2(x+1) 변환`:""}). `+
+    `${RES.groups.map((g,i)=>g+"(n="+RES.ns[i]+")").join(", ")} 군을 항목마다 일원배치 분산분석으로 비교하고 Benjamini-Hochberg로 보정했다. FDR < 0.05인 항목은 ${RES.hits}개였다.`;
   return `발현 행렬 ${M.name}에서 ${RES.total.toLocaleString()}개 중 ${RES.kept.toLocaleString()}개를 분석에 썼다 `+
     `(${M.counts?`샘플별 합계 ${M.minCount} 미만 제외, CPM 정규화 후 log2(x+1) 변환`:"입력값 그대로"}). `+
     `${RES.B}군(n=${RES.nb})과 ${RES.A}군(n=${RES.na})을 유전자마다 Welch t 검정으로 비교하고 Benjamini-Hochberg로 다중비교를 보정했다. `+
@@ -8122,7 +8183,7 @@ document.addEventListener("click",async e=>{
   if(e.target.closest("#omPick")){
     const inp=document.createElement("input");inp.type="file";inp.accept=".csv,.tsv,.txt";
     inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;
-      try{HUB.toast("파일을 읽는 중…");await loadFile(f);HUB.toast(`유전자 ${M.genes.length.toLocaleString()}개를 읽었어요`,5000);}
+      try{HUB.toast("파일을 읽는 중…");await loadFile(f);HUB.toast(`항목 ${M.genes.length.toLocaleString()}개를 읽었어요`,5000);}
       catch(err){HUB.toast((err&&err.message)||"읽지 못했어요",6000);}};
     inp.click();return;}
   if(e.target.closest("#omClear")){M=null;RES=null;render();return;}
@@ -8131,14 +8192,16 @@ document.addEventListener("click",async e=>{
     setTimeout(()=>{try{analyse();}catch(err){HUB.toast((err&&err.message)||"계산하지 못했어요",6000);}
       BUSY=false;render();},30);return;}
   if(e.target.closest("#omEnrich")){
-    const hits=RES.rows.filter(r=>r.fdr<0.05&&Math.abs(r.lfc)>1).slice(0,500).map(r=>r.gene);
+    const hits=(RES.two?RES.rows.filter(r=>r.fdr<0.05&&Math.abs(r.lfc)>1):RES.rows.filter(r=>r.fdr<0.05)).slice(0,500).map(r=>r.gene);
     if(hits.length<2){HUB.toast("보낼 유전자가 적어요");return;}
     HUB.lookup.open("enrich",hits.join(", "),true);return;}
   if(e.target.closest("#omCopy")){
-    const hits=RES.rows.filter(r=>r.fdr<0.05&&Math.abs(r.lfc)>1).map(r=>r.gene);
+    const hits=(RES.two?RES.rows.filter(r=>r.fdr<0.05&&Math.abs(r.lfc)>1):RES.rows.filter(r=>r.fdr<0.05)).map(r=>r.gene);
     navigator.clipboard.writeText(hits.join("\n")).then(()=>HUB.toast(`${hits.length}개를 복사했어요`),()=>HUB.toast("복사하지 못했어요"));return;}
   if(e.target.closest("#omCsv")){
-    const csv="gene,log2FC,mean_"+RES.A+",mean_"+RES.B+",p,FDR\n"+RES.rows.map(r=>[r.gene,r.lfc.toFixed(4),r.ma.toFixed(4),r.mb.toFixed(4),r.p.toExponential(4),r.fdr.toExponential(4)].join(",")).join("\n");
+    const csv=(RES.two?"gene,log2FC,mean_"+RES.A+",mean_"+RES.B+",p,FDR":"gene,max_diff_log2,"+RES.groups.map(g=>"mean_"+g).join(",")+",F,p,FDR")+"\n"+
+      RES.rows.map(r=>(RES.two?[r.gene,r.lfc.toFixed(4),r.ma.toFixed(4),r.mb.toFixed(4)]:[r.gene,r.lfc.toFixed(4)].concat((r.means||[]).map(m=>m.toFixed(4))).concat([isFinite(r.F)?r.F.toFixed(4):""]))
+        .concat([r.p.toExponential(4),r.fdr.toExponential(4)]).join(",")).join("\n");
     HUB.save("발현분석_"+RES.B+"_vs_"+RES.A+".csv",new Blob(["﻿"+csv],{type:"text/csv"}));return;}
   if(e.target.closest("#omSave")){
     const top=RES.rows.slice(0,50);
@@ -8150,7 +8213,8 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("input",e=>{
   const g=e.target.closest("[data-omg]");if(g&&M){M.groups[+g.dataset.omg]=g.value.trim();return;}
-  if(e.target.id==="omMin"&&M)M.minCount=e.target.value;});
+  if(e.target.id==="omMin"&&M)M.minCount=e.target.value;
+  if(e.target.id==="omValid"&&M)M.minValid=e.target.value;});
 document.addEventListener("change",e=>{
   if(!M)return;
   if(e.target.id==="omNorm"){M.norm=e.target.value;RES=null;render();}
@@ -9006,7 +9070,7 @@ const REC={
   match:(r,v)=>v[0]==="k"?(r.kind||"분석·기타")===v.slice(2):r.project===v.slice(2),
   sort:(a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(b.addedAt||0)-(a.addedAt||0),
   sum:l=>`전체 ${l.length}건 · `+["합성","세포","동물","분석·기타"].map(v=>[v,l.filter(r=>(r.kind||"분석·기타")===v).length]).filter(x=>x[1]).map(x=>x[0]+" "+x[1]).join(" · "),
-  extra:r=>`${usePanel(r)}${attHtml("notes",r)}${paperLinks(r)}
+  extra:r=>`${usePanel(r)}${attHtml("notes",r)}${labDataHtml(r)}${paperLinks(r)}
     <div class="row" style="gap:6px;flex-wrap:wrap">${col().list.length?`<select class="btn sm" data-nmat="${r.id}" aria-label="물품 목록에서 넣기" style="max-width:240px"><option value="">물품 목록에서 넣기…</option>${col().list.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(x=>`<option value="${x.id}">${esc(x.name)}${x.catalog?" · "+esc(x.catalog):""}</option>`).join("")}</select>`:""}${r.date?`<button class="btn sm" type="button" data-r="nday" data-id="${r.id}">일정에서 이 날 보기</button>`:""}<button class="btn sm" type="button" data-mnat="nlog" data-id="${r.id}" title="nature-skills · nature-experiment-log">Nature 실험 로그로 정리</button><button class="btn sm" type="button" data-mnat="nstat" data-id="${r.id}" title="nature-skills · nature-statistics">통계 보고 점검</button><button class="btn sm" type="button" data-mnat="ndata" data-id="${r.id}" title="nature-skills · nature-data">데이터 공개 계획</button><button class="btn sm" type="button" data-r="ntpl" data-id="${r.id}" title="제목, 결과, 사진을 뺀 나머지를 서식으로 저장해요">서식으로 저장</button><button class="btn sm" type="button" data-r="ndocx" data-id="${r.id}" title="한글에서도 바로 열려요 (한글: 파일 → 불러오기)">Word·한글 (.docx)</button><button class="btn sm" type="button" data-r="nhwpx" data-id="${r.id}" title="시험판: 한글에서 열리는지 확인 중이에요">한글 (.hwpx 시험)</button><button class="btn sm" type="button" data-r="npdf" data-id="${r.id}">PDF</button><button class="btn sm" type="button" data-r="nmd" data-id="${r.id}">Markdown</button><button class="btn sm" type="button" data-r="ncopy" data-id="${r.id}">복사</button><button class="btn sm" type="button" data-r="nmeth" data-id="${r.id}" style="border-color:var(--accent);color:var(--accent)" ${RS.busy===r.id?"disabled":""}>${RS.busy===r.id?"쓰는 중…":"Methods 문장으로 다듬어 원고에 넣기"}</button></div>`,
   defaults:()=>({kind:RS.chip.startsWith("k:")?RS.chip.slice(2):"합성",date:today(),project:""})}
 };
@@ -10116,6 +10180,43 @@ const sharePhotosDel=keys=>{if(!keys||!keys.length)return;try{const r=indexedDB.
     const t=db.transaction("photos","readwrite"),st=t.objectStore("photos");keys.forEach(k=>st.delete(k));t.oncomplete=()=>db.close();t.onerror=()=>db.close();};}catch(e){}};
 const ibSet=q=>{try{localStorage.setItem(IBK,JSON.stringify(q));}catch(e){}};
 let ibOpen={};
+/* ---------- structured results sent from the lab toolkit ---------- */
+function labDataHtml(r){
+  const D=Array.isArray(r.labdata)?r.labdata:[];
+  if(!D.length)return "";
+  return `<details class="labdata"><summary>분석 기록 ${D.length}건 <span class="muted">— 보낸 그대로의 입력값·표·설정값 (재현용)</span></summary>
+    ${D.map((d,di)=>{
+      const tabs=(d.panels||[]).flatMap((p,pi)=>(p.tables||[]).map((t,ti)=>({p:pi,t:ti,sec:p.section,rows:(t.rows||[]).length,head:(t.head||[]).slice(0,4).join(" · ")})));
+      const nIn=(d.panels||[]).reduce((n,p)=>n+Object.keys(p.inputs||{}).length,0);
+      return `<div class="ldi"><div><b>${esc((d.tool&&d.tool.name)||"결과")}</b>
+        <span class="muted" style="font-size:12px">${esc(new Date(d.at||r.addedAt||Date.now()).toLocaleString("ko-KR"))} · ${esc(d.siteVersion||"")}</span></div>
+        <div class="muted" style="font-size:12.5px">${[d.project&&d.project.name?"프로젝트 "+esc(d.project.name):"",d.experimentId?"실험 "+esc(d.experimentId):"",d.sampleId?"시료 "+esc(d.sampleId):"",`입력 ${nIn}개`,`표 ${tabs.length}개`].filter(Boolean).join(" · ")}</div>
+        ${tabs.length?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${tabs.map(t=>`<button class="btn ghost sm" type="button" data-ldcsv="${r.id}" data-i="${di}" data-p="${t.p}" data-t="${t.t}">${esc(t.sec||"표")} ${t.rows}줄 CSV</button>`).join("")}</div>`:""}
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn ghost sm" type="button" data-ldjson="${r.id}" data-i="${di}">JSON 내려받기</button>
+          <button class="btn ghost sm" type="button" data-ldmethod="${r.id}" data-i="${di}">설정값 문장으로 복사</button></div></div>`}).join("")}
+    <p class="muted" style="font-size:12px;margin:8px 0 0">실험도구모음에서 보낸 입력값과 표가 줄임 없이 그대로 들어 있습니다. 논문 보충자료나 재분석에 쓰세요.</p></details>`;}
+function ldFind(id,i){const n=HUB.col("notes").list.find(x=>x.id===id);return n&&Array.isArray(n.labdata)?n.labdata[+i]:null;}
+document.addEventListener("click",e=>{
+  const c=e.target.closest&&e.target.closest("[data-ldcsv]");
+  if(c){const d=ldFind(c.dataset.ldcsv,c.dataset.i);if(!d)return;
+    const p=(d.panels||[])[+c.dataset.p],t=p&&(p.tables||[])[+c.dataset.t];if(!t)return;
+    const rows=[].concat(t.head?[t.head]:[],t.rows||[]);
+    const csv="﻿"+rows.map(r=>r.map(x=>`"${String(x==null?"":x).replace(/"/g,'""')}"`).join(",")).join("\n");
+    HUB.save(`${(d.tool&&d.tool.name)||"결과"}_${(p.section||"표").replace(/[^\w가-힣]+/g,"_")}.csv`,new Blob([csv],{type:"text/csv"}));return;}
+  const j=e.target.closest&&e.target.closest("[data-ldjson]");
+  if(j){const d=ldFind(j.dataset.ldjson,j.dataset.i);if(!d)return;
+    HUB.save(`${(d.tool&&d.tool.name)||"결과"}_기록.json`,new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));return;}
+  const m=e.target.closest&&e.target.closest("[data-ldmethod]");
+  if(m){const d=ldFind(m.dataset.ldmethod,m.dataset.i);if(!d)return;
+    const L=[`${(d.tool&&d.tool.name)||"결과"} — ${new Date(d.at||Date.now()).toLocaleString("ko-KR")} · ${d.siteVersion||""}`];
+    if(d.project&&d.project.name)L.push(`프로젝트: ${d.project.name}`);
+    if(d.experimentId)L.push(`실험 ID: ${d.experimentId}`);
+    if(d.sampleId)L.push(`시료: ${d.sampleId}`);
+    (d.panels||[]).forEach(p=>{const ks=Object.keys(p.params||{});
+      if(ks.length)L.push(`${p.section||""}: ${ks.map(k=>`${k} ${p.params[k].value}${p.params[k].unit?" "+p.params[k].unit:""}`).join(", ")}`);
+      (p.warnings||[]).forEach(w=>L.push(`주의: ${w}`));});
+    navigator.clipboard.writeText(L.join("\n")).then(()=>HUB.toast("설정값을 복사했어요"),()=>HUB.toast("복사하지 못했어요"));return;}
+});
 function ibDraw(){let box=document.getElementById("labInbox");const q=ibGet();
   if(!q.length){if(box)box.remove();return;}
   if(!box){box=document.createElement("aside");box.id="labInbox";box.className="labinbox";box.setAttribute("aria-label","실험도구모음에서 보낸 결과");document.body.appendChild(box);}
@@ -10125,6 +10226,7 @@ function ibDraw(){let box=document.getElementById("labInbox");const q=ibGet();
     <div class="lbbody">${q.map(it=>`<div class="lbitem"><div class="lbt">${esc(it.title||"결과")}</div><div class="muted" style="font-size:12px">${esc(it.from||"")} · ${new Date(it.at||Date.now()).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</div>
       ${ibOpen[it.id]?`<pre class="lbpre">${esc(String(it.body||"").slice(0,4000))}</pre>`:""}
       ${(it.photoKeys||[]).length?`<div class="muted" style="font-size:12px">사진 ${it.photoKeys.length}장도 함께 들어가요</div>`:""}
+      ${it.data?`<div class="muted" style="font-size:12px">분석 기록 포함 — 표 ${(it.data.panels||[]).reduce((n,p)=>n+(p.tables||[]).length,0)}개 · ${(it.data.panels||[]).reduce((n,p)=>n+(p.tables||[]).reduce((m,t)=>m+(t.rows||[]).length,0),0)}줄${it.project&&it.project.name?` · 프로젝트 ${esc(it.project.name)}`:""}${it.sampleId?` · 시료 ${esc(it.sampleId)}`:""}</div>`:""}
       <label class="field">넣을 곳<select data-ibsel="${esc(it.id)}">${opts}</select></label>
       <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary sm" type="button" data-ib="put" data-id="${esc(it.id)}">넣기</button><button class="btn sm" type="button" data-ib="view" data-id="${esc(it.id)}">${ibOpen[it.id]?"내용 접기":"내용 보기"}</button><button class="btn ghost sm" type="button" data-ib="drop" data-id="${esc(it.id)}">버리기</button></div></div>`).join("")}</div>`;}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-ib]");if(!b||!b.closest("#labInbox"))return;const k=b.dataset.ib,box=document.getElementById("labInbox");
@@ -10134,13 +10236,20 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   if(k==="drop"){if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="한 번 더 누르면 버려요";return;}ibSet(q.filter(x=>x.id!==it.id));ibDraw();return;}
   if(k==="put"){const nc=HUB.col("notes");if(!nc){HUB.toast("실험노트를 불러오지 못했어요");return;}const sel=(document.querySelector(`[data-ibsel="${CSS.escape(it.id)}"]`)||{}).value||"";
     const d=new Date(),p2=x=>String(x).padStart(2,"0"),day=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;let nid=sel;
-    try{if(sel){const n=nc.list.find(x=>x.id===sel);if(!n){HUB.toast("그 실험노트를 찾지 못했어요");return;}await nc.update(sel,{result:((n.result||"").trim()?n.result.trim()+"\n\n":"")+it.body});}
+    try{if(sel){const n=nc.list.find(x=>x.id===sel);if(!n){HUB.toast("그 실험노트를 찾지 못했어요");return;}
+        const ld=Array.isArray(n.labdata)?n.labdata.slice(0,20):[];if(it.data)ld.push(it.data);
+        await nc.update(sel,{result:((n.result||"").trim()?n.result.trim()+"\n\n":"")+it.body,labdata:ld,
+          project:n.project||((it.project&&it.project.id)||""),
+          aim:n.aim||""});}
       let pics=[];
       if((it.photoKeys||[]).length){const blobs=await sharePhotos(it.photoKeys);
         for(const b of blobs){if(!b)continue;try{pics.push((await HUB.assets.upload(b)).id);}catch(err){}}
         if(pics.length)sharePhotosDel(it.photoKeys);}
       if(sel){if(pics.length){const n2=nc.list.find(x=>x.id===sel);await nc.update(sel,{photos:[...((n2&&n2.photos)||[]),...pics]});}}
-      else{nid=uid();await nc.set(nid,{kind:it.kind||"분석·기타",title:it.title||"실험도구모음 결과",date:day,project:M.proj||"",method:it.from?"실험도구모음 · "+it.from:"실험도구모음",aim:"",proc:"",result:it.body||"",next:"",photos:pics,addedAt:Date.now()});}
+      else{nid=uid();await nc.set(nid,{kind:it.kind||"분석·기타",title:it.title||"실험도구모음 결과",date:day,
+        project:(it.project&&it.project.id)||M.proj||"",method:it.from?"실험도구모음 · "+it.from:"실험도구모음",
+        aim:[it.experimentId?"실험 ID "+it.experimentId:"",it.sampleId?"시료 "+it.sampleId:""].filter(Boolean).join(" · "),
+        proc:"",result:it.body||"",next:"",photos:pics,labdata:it.data?[it.data]:[],addedAt:Date.now()});}
       ibSet(ibGet().filter(x=>x.id!==it.id));ibDraw();HUB.toast(sel?"실험노트 '결과·관찰' 칸에 붙였어요":"새 실험노트를 만들었어요",4000);
       if(HUB.view==="mat")draw();if(HUB.mat&&HUB.mat.openNote&&!ibGet().length)HUB.mat.openNote(nid);}
     catch(err){HUB.toast("넣지 못했어요: "+(err&&err.message||err));}}});
