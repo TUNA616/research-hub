@@ -532,7 +532,11 @@ nav.tools .toolrow a[hidden]{display:none}
     <div class="grid">
       <label class="field" for="sn-title">노트 제목<span class="ctl"><input type="text" id="sn-title" style="text-align:left"></span></label>
       <label class="field" for="sn-kind">분류<span class="ctl"><select id="sn-kind"><option>분석·기타</option><option>세포</option><option>동물</option><option>합성</option></select></span></label>
+      <label class="field" for="sn-proj">프로젝트<span class="ctl"><select id="sn-proj"><option value="">(고르지 않음)</option></select></span></label>
+      <label class="field" for="sn-exp">실험 ID<span class="ctl"><input type="text" id="sn-exp" style="text-align:left" placeholder="예: EXP-2026-014"></span></label>
+      <label class="field" for="sn-samp">시료 코드<span class="ctl"><input type="text" id="sn-samp" style="text-align:left" placeholder="예: NP-A3, Lot-221"></span></label>
     </div>
+    <p class="hint" id="sn-dmsg"></p>
     <label class="field" for="sn-body">보낼 내용 (고쳐도 됩니다)</label>
     <textarea id="sn-body" class="mono" rows="12" spellcheck="false"></textarea>
     <div class="spacer" style="margin-left:0"><button type="button" class="primary" id="sn-send">연구 허브로 보내기</button><button type="button" id="sn-copy">복사만 하기</button><a class="chip" id="sn-open" href="../#mat" target="_blank" rel="noopener">연구 허브 열기 ↗</a></div>
@@ -7569,14 +7573,57 @@ var L=window.LT,$=L.$,IK='researchhub-inbox-v1';
 function cur(){var v=(location.hash||'').slice(1);return document.getElementById(v)||document.querySelector('section.view:not([hidden])')}
 function txt(el){return (el.innerText||'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
 function table(t){var rows=Array.prototype.map.call(t.querySelectorAll('tr'),function(r){return Array.prototype.map.call(r.children,function(c){var inp=c.querySelector('input,select');return (inp?inp.value:txt(c)).replace(/\|/g,'/').replace(/\n/g,' ')})}).filter(function(r){return r.some(function(x){return x})});
-  if(!rows.length)return '';var w=Math.max.apply(null,rows.map(function(r){return r.length}));rows=rows.map(function(r){while(r.length<w)r.push('');return r});var more=rows.length>41?'\n… ('+(rows.length-41)+'줄 더)':'';rows=rows.slice(0,41);
+  if(!rows.length)return '';var w=Math.max.apply(null,rows.map(function(r){return r.length}));rows=rows.map(function(r){while(r.length<w)r.push('');return r});var more=rows.length>301?'\n… ('+(rows.length-301)+'줄 더 · 원자료는 분석 기록에 모두 들어 있어요)':'';rows=rows.slice(0,301);
   return '| '+rows[0].join(' | ')+' |\n|'+rows[0].map(function(){return '---'}).join('|')+'|\n'+rows.slice(1).map(function(r){return '| '+r.join(' | ')+' |'}).join('\n')+more}
+/* ---- structured payload: the hub gets the data, not only the rendered text ---- */
+var SITEVER='lab-tools 2026-12';
+function hubProjects(){
+  return new Promise(function(res){
+    var pre=indexedDB.databases?indexedDB.databases().then(function(l){return (l||[]).some(function(d){return d.name==='research-hub-more'})},function(){return true}):Promise.resolve(true);
+    pre.then(function(has){
+      if(!has)return res([]);
+      var r;try{r=indexedDB.open('research-hub-more')}catch(e){return res([])}
+      r.onupgradeneeded=function(){try{r.transaction.abort()}catch(e){}};
+      r.onerror=function(){res([])};
+      r.onsuccess=function(){var db=r.result;
+        if(!db.objectStoreNames.contains('docs')){db.close();return res([])}
+        try{var tx=db.transaction('docs','readonly'),q=tx.objectStore('docs').getAll(IDBKeyRange.bound('projects__','projects__\uffff'));
+          tx.oncomplete=function(){db.close();res((q.result||[]).map(function(x){return x.d}).filter(Boolean))};
+          tx.onerror=function(){db.close();res([])}}
+        catch(e){db.close();res([])}}});});}
+function tableData(t){
+  var rows=Array.prototype.map.call(t.querySelectorAll('tr'),function(r){
+    return Array.prototype.map.call(r.children,function(c){var inp=c.querySelector('input,select');return (inp?inp.value:txt(c)).replace(/\n/g,' ').trim()})})
+    .filter(function(r){return r.some(function(x){return x!==''})});
+  if(!rows.length)return null;
+  var head=t.querySelector('thead')?rows[0]:null,body=head?rows.slice(1):rows;
+  return {head:head,rows:body}}
+function structured(sec){
+  var panels=[],h=sec.querySelector('h1');
+  Array.prototype.forEach.call(sec.querySelectorAll('.panel'),function(p){
+    if(p.offsetParent===null)return;
+    var h2=p.querySelector('h2'),params={},inputs={},tables=[],outputs=[],warns=[];
+    Array.prototype.forEach.call(p.querySelectorAll('label.field'),function(lb){
+      if(lb.offsetParent===null)return;
+      var inp=lb.querySelector('input:not([type=checkbox]),select');if(!inp||!String(inp.value).trim())return;
+      var name=(lb.childNodes[0]&&lb.childNodes[0].textContent||'').trim()||inp.id,u=lb.querySelector('.u');
+      params[name]={value:inp.tagName==='SELECT'?inp.options[inp.selectedIndex].text:inp.value,unit:u?u.textContent.trim():'',id:inp.id}});
+    Array.prototype.forEach.call(p.querySelectorAll('textarea'),function(ta){
+      if(ta.offsetParent===null||!ta.value.trim()||ta.id==='sn-body')return;
+      inputs[ta.id||('text'+Object.keys(inputs).length)]=ta.value});
+    Array.prototype.forEach.call(p.querySelectorAll('table'),function(t){
+      if(t.offsetParent===null)return;var d=tableData(t);if(d)tables.push({id:t.id||'',head:d.head,rows:d.rows})});
+    Array.prototype.forEach.call(p.querySelectorAll('.outbox'),function(o){if(o.offsetParent!==null&&txt(o))outputs.push(txt(o))});
+    Array.prototype.forEach.call(p.querySelectorAll('.warnbox'),function(o){if(!o.hidden&&txt(o))warns.push(txt(o))});
+    if(Object.keys(params).length||Object.keys(inputs).length||tables.length||outputs.length||warns.length)
+      panels.push({section:h2?txt(h2):'',params:params,inputs:inputs,tables:tables,outputs:outputs,warnings:warns})});
+  return {v:1,site:'lab-tools',siteVersion:SITEVER,tool:{id:sec.id,name:h?txt(h):sec.id},at:new Date().toISOString(),panels:panels}}
 function build(sec){var out=[],h=sec.querySelector('h1');
   Array.prototype.forEach.call(sec.querySelectorAll('.panel'),function(p){if(p.offsetParent===null)return;var part=[],h2=p.querySelector('h2');
     var fields=Array.prototype.map.call(p.querySelectorAll('label.field'),function(lb){if(lb.offsetParent===null)return '';var inp=lb.querySelector('input:not([type=checkbox]),select');if(!inp||!String(inp.value).trim())return '';var name=(lb.childNodes[0]&&lb.childNodes[0].textContent||'').trim()||txt(lb).split('\n')[0];var u=lb.querySelector('.u');
       return name+': '+(inp.tagName==='SELECT'?inp.options[inp.selectedIndex].text:inp.value)+(u?' '+u.textContent:'')}).filter(Boolean);
     if(fields.length)part.push(fields.join(' · '));
-    Array.prototype.forEach.call(p.querySelectorAll('textarea'),function(ta){if(ta.offsetParent===null||!ta.value.trim()||ta.id==='sn-body')return;var lines=ta.value.trim().split('\n');part.push('입력 데이터:\n```\n'+lines.slice(0,60).join('\n')+(lines.length>60?'\n…':'')+'\n```')});
+    Array.prototype.forEach.call(p.querySelectorAll('textarea'),function(ta){if(ta.offsetParent===null||!ta.value.trim()||ta.id==='sn-body')return;var lines=ta.value.trim().split('\n');part.push('입력 데이터:\n```\n'+lines.slice(0,400).join('\n')+(lines.length>400?'\n… ('+(lines.length-400)+'줄 더)':'')+'\n```')});
     Array.prototype.forEach.call(p.querySelectorAll('.outbox'),function(o){if(o.offsetParent!==null&&txt(o))part.push(txt(o).replace(/\n+/g,' · '))});
     Array.prototype.forEach.call(p.querySelectorAll('.steps'),function(o){if(o.offsetParent!==null&&o.tagName==='OL'&&txt(o))part.push(txt(o))});
     Array.prototype.forEach.call(p.querySelectorAll('table'),function(t){if(t.offsetParent===null)return;var md=table(t);if(md)part.push(md)});
@@ -7587,11 +7634,29 @@ function today(){var d=new Date(),p=function(x){return (x<10?'0':'')+x};return d
 $('sn-btn').addEventListener('click',function(){var p=$('sn-panel');if(!p.hidden){p.hidden=true;return}$('tm-panel').hidden=true;var sec=cur();if(!sec)return;
   var name=txt(sec.querySelector('h1')||sec),a=document.querySelector('nav.tools a[aria-current="page"]'),cat=a&&a.dataset.cat;
   $('sn-title').value=name+' · '+today();$('sn-kind').value=sec.id==='animal'||sec.id==='dosing'?'동물':cat==='cell'?'세포':cat==='form'?'합성':'분석·기타';
-  $('sn-body').value='[실험도구모음 · '+name+' · '+today()+']\n\n'+build(sec);$('sn-msg').textContent='같은 주소(GitHub)의 연구 허브로 보냅니다. 허브를 열면 새 실험노트로 만들지, 기존 노트에 붙일지 고를 수 있어요. 내려받은 파일로 열었거나 claude.ai 화면이면 \'복사만 하기\'로 붙여넣으세요.';p.hidden=false;window.scrollTo(0,0)});
+  $('sn-body').value='[실험도구모음 · '+name+' · '+today()+']\n\n'+build(sec);
+  CUR=structured(sec);
+  var nTab=CUR.panels.reduce(function(n,p2){return n+p2.tables.length},0),
+      nRow=CUR.panels.reduce(function(n,p2){return n+p2.tables.reduce(function(m,t){return m+t.rows.length},0)},0),
+      nIn=CUR.panels.reduce(function(n,p2){return n+Object.keys(p2.inputs).length},0);
+  $('sn-dmsg').textContent='분석 기록도 함께 보냅니다 — 입력 '+nIn+'개, 표 '+nTab+'개('+nRow+'줄), 설정값과 경고까지 그대로. 허브에서 CSV로 다시 꺼낼 수 있어요.';
+  if(!PROJ){PROJ=[];hubProjects().then(function(l){PROJ=l;fillProj()})}
+  fillProj();$('sn-msg').textContent='같은 주소(GitHub)의 연구 허브로 보냅니다. 허브를 열면 새 실험노트로 만들지, 기존 노트에 붙일지 고를 수 있어요. 내려받은 파일로 열었거나 claude.ai 화면이면 \'복사만 하기\'로 붙여넣으세요.';p.hidden=false;window.scrollTo(0,0)});
 $('sn-close').addEventListener('click',function(){$('sn-panel').hidden=true});
 $('sn-copy').addEventListener('click',function(){L.copy($('sn-body').value,'sn-msg','복사했습니다. 연구 허브 실험노트에 붙여넣으세요.')});
+var CUR=null,PROJ=null;
+function fillProj(){var sel=$('sn-proj');if(!sel)return;var keep=sel.value;
+  var list=(PROJ||[]).slice().sort(function(a,b){return String(a.title||'').localeCompare(String(b.title||''))});
+  sel.innerHTML='<option value="">(고르지 않음)</option>'+list.map(function(p){
+    return '<option value="'+(p.id||'')+'|'+String(p.title||'').replace(/[|"<>]/g,'')+'">'+String(p.title||'제목 없음').replace(/[<>&]/g,'')+'</option>'}).join('');
+  if(keep)sel.value=keep;}
 L.sendHub=function(it){try{var q=JSON.parse(localStorage.getItem(IK)||'[]');if(!Array.isArray(q))q=[];it.id=it.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);it.at=it.at||Date.now();q.push(it);localStorage.setItem(IK,JSON.stringify(q.slice(-30)));return q.length}catch(e){return 0}};
-$('sn-send').addEventListener('click',function(){var it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),title:$('sn-title').value.trim()||'실험도구모음 결과',kind:$('sn-kind').value,body:$('sn-body').value,from:(cur()&&txt(cur().querySelector('h1')))||''};
+$('sn-send').addEventListener('click',function(){
+  var pv=($('sn-proj')&&$('sn-proj').value||'').split('|'),
+      meta={project:{id:pv[0]||'',name:pv[1]||''},experimentId:($('sn-exp')&&$('sn-exp').value||'').trim(),sampleId:($('sn-samp')&&$('sn-samp').value||'').trim()};
+  var data=CUR?JSON.parse(JSON.stringify(CUR)):null;
+  if(data){data.project=meta.project;data.experimentId=meta.experimentId;data.sampleId=meta.sampleId}
+  var it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),title:$('sn-title').value.trim()||'실험도구모음 결과',kind:$('sn-kind').value,body:$('sn-body').value,from:(cur()&&txt(cur().querySelector('h1')))||'',data:data,project:meta.project,experimentId:meta.experimentId,sampleId:meta.sampleId};
   try{var q=JSON.parse(localStorage.getItem(IK)||'[]');if(!Array.isArray(q))q=[];q.push(it);localStorage.setItem(IK,JSON.stringify(q.slice(-30)));$('sn-msg').textContent='보냈어요. 연구 허브를 열면(이미 열려 있으면 그 창에서) 넣을 노트를 고를 수 있어요. 대기 중 '+Math.min(q.length,30)+'건.'}
   catch(e){$('sn-msg').textContent='보내지 못했습니다. \'복사만 하기\'로 붙여넣으세요.'}});
 })();
