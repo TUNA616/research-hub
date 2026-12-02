@@ -261,6 +261,13 @@ table.t td:first-child{font-family:var(--f-mono);font-size:13px;white-space:nowr
 .omnote{font-size:12.5px;color:var(--muted);margin:6px 0 0}
 .omcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0}
 
+.pcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px}
+.pcauto{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card-2,transparent)}
+.pcauto b{display:block;font-size:12px;color:var(--muted-ink,#777);font-weight:600}
+.pcauto span{display:block;font-size:13px;margin:2px 0}
+.pcauto em{display:block;font-size:11.5px;font-style:normal}
+.pcbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13px}
+
 .tbl.vfit{table-layout:auto;width:100%;font-size:12.5px}
 .tbl.vfit td,.tbl.vfit th{white-space:normal;word-break:break-word;vertical-align:top}
 .tbl.vfit td.n{white-space:nowrap}
@@ -1124,6 +1131,7 @@ button.attpill{cursor:pointer;font:inherit;font-size:12px}
     <button type="button" data-go="write">원고</button>
     <button type="button" data-go="illust">일러스트레이터</button>
     <button type="button" data-go="lookup">DB 조회</button>
+    <button type="button" data-go="agent">자료 분석</button>
     <button type="button" data-go="reports">보고서<span class="n" id="navRep"></span></button>
   </nav>
   <span id="quick" class="quick"></span>
@@ -1226,6 +1234,7 @@ button.attpill{cursor:pointer;font:inherit;font-size:12px}
 </div>
 
 <div id="v-research" hidden><div class="page mid">
+  <div id="rCard" class="pcbar" hidden></div>
   <section class="card"><div class="pad"><div class="steph"><span class="stepn">1</span><div><h2>대상 논문 고르기</h2><p>도구가 읽을 논문이에요. 글만 넣는 도구는 건너뛰어도 돼요.</p></div></div><div id="rCorpus" class="vstack"></div></div></section>
   <section class="card"><div class="pad"><div class="steph"><span class="stepn">2</span><div><h2>도구 고르기</h2><p>하려는 일에 맞는 묶음을 고른 뒤 도구를 누르세요. <b>AI는 제안하고, 검증은 연구자가 합니다</b> — 결과의 숫자·인용·DOI는 원문에서 확인하세요.</p></div></div><div id="rTools" class="vstack"></div></div></section>
   <section class="card" id="rCfg"></section>
@@ -1240,6 +1249,7 @@ button.attpill{cursor:pointer;font:inherit;font-size:12px}
 </div></div>
 
 <div id="v-graph" hidden></div>
+<div id="v-agent" hidden><div class="page mid"><div id="agBox"></div></div></div>
 <div id="v-lookup" hidden><div class="page">
   <div class="card pad dbask">
     <h3 class="cap" style="margin-top:0">질문으로 찾기</h3>
@@ -1345,18 +1355,6 @@ button.attpill{cursor:pointer;font:inherit;font-size:12px}
       <label class="field" for="cfgCuKey">Curieus API 키 (선택 · DB 조회의 'Curieus 연결'에 써요. Curieus 마이페이지에서 받아요)<input id="cfgCuKey" type="password" autocomplete="off" placeholder="이 브라우저에만 저장돼요"></label>
       <label class="field" for="cfgNcbiKey">NCBI API 키 (선택 · DB 조회의 NCBI 요청 한도를 초당 3번에서 10번으로 올려요. NCBI 계정 설정에서 무료로 받아요)<input id="cfgNcbiKey" type="password" autocomplete="off" placeholder="이 브라우저에만 저장돼요"></label>
       <div class="field" style="margin:0"><span>Claude 스킬로 내보내기 <span class="muted" style="font-weight:400">(이 허브의 작업 방식을 Claude 앱에서도 쓰게)</span></span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px"><button class="btn sm" type="button" data-skx="paper-summary-ko">논문 요약</button><button class="btn sm" type="button" data-skx="lab-note-writer">실험노트 정리</button><button class="btn sm" type="button" data-skx="manuscript-polish">원고 다듬기 규칙</button><button class="btn sm" type="button" data-skx="lab-roadmap-verify">로드맵 검증</button></div><p class="muted" style="margin:4px 0 0;font-size:12.5px">누르면 SKILL.md가 든 ZIP을 받아요. 설정의 연구 주제와 실험노트 칸이 들어가요. API 키나 기록 내용은 들어가지 않아요.</p></div>
-      <hr class="sep">
-      <div class="field"><span>AI 사용량 <span class="muted" style="font-weight:400">(글자 수로 어림잡은 값 · 이 브라우저에만 쌓여요)</span></span>
-        <p class="muted" id="aiUseBox" style="margin:4px 0 0;font-size:12.5px"></p>
-        <div class="row" style="gap:6px;margin-top:4px"><button class="btn sm ghost" type="button" id="aiUseClear">기록 지우기</button></div>
-        <label class="row" style="gap:6px;align-items:center;margin-top:6px;font-size:13px"><input type="checkbox" id="cfgCostOff"> AI를 여러 번 부르는 작업도 묻지 않고 바로 실행 (토큰이 많이 들 수 있어요)</label></div>
-      <div class="row"><button class="btn" type="button" id="bkZip">파일까지 백업 (ZIP)</button><button class="btn" type="button" id="bkExport">글만 백업 (JSON, 가벼움)</button><button class="btn" type="button" id="bkImport">백업 가져오기</button><input type="file" id="bkFile" accept=".json,.zip" hidden></div>
-      <p class="muted" style="margin:-4px 0 0;font-size:12.5px">ZIP에는 PDF 원문, 그림, 재료·실험노트 사진까지 들어가요. 다른 기기나 다른 브라우저로 옮길 때는 ZIP을 쓰세요. 설정과 API 키는 들어가지 않아요(아래 '설정 옮기기'로 따로 옮겨요).</p><p class="muted" id="bkProg" style="margin:0;font-size:12.5px" hidden></p>
-      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" type="button" id="bkDry">복원 리허설 (아무것도 바꾸지 않고 확인만)</button>
-        <input type="file" id="bkDryFile" accept=".json,.zip" hidden></div>
-      <div id="bkCheck" hidden style="margin-top:8px"></div>
-      <p class="muted" style="margin:6px 0 0;font-size:12.5px">백업에는 기록 지문(SHA-256)과 파일별 지문이 함께 들어갑니다. 내보낼 때 만든 파일을 바로 다시 읽어 확인하고, 가져올 때도 지문·개수·파일 연결을 먼저 확인합니다. 예전 형식 백업은 지금 형식으로 맞춰 읽고 무엇을 바꿨는지 알려 줍니다.</p>
-      <hr class="sep">
       <div class="field"><span>설정 옮기기 — 여기 입력한 값(API 키 포함)을 다른 곳의 연구 허브로 그대로 가져가요. claude.ai 페이지와 내려받은 HTML 파일은 저장 공간이 달라서 한 번은 옮겨 줘야 해요.</span>
         <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" type="button" id="cfgCodeCopyNK">설정만 코드로 복사 (API 키 제외 · 권장)</button>
           <button class="btn ghost" type="button" id="cfgCodeCopy">API 키까지 포함해 복사</button></div>
@@ -1364,6 +1362,19 @@ button.attpill{cursor:pointer;font:inherit;font-size:12px}
         <label class="sr" for="cfgCode">설정 코드</label><input id="cfgCode" autocomplete="off" placeholder="복사한 설정 코드(HUB1.…) 붙여넣기">
         <div class="row"><button class="btn" type="button" id="cfgCodeApply">붙여넣은 코드 적용</button><span style="font-size:12.5px">코드에 API 키가 들어 있으니 다른 사람에게 보내지 마세요.</span></div>
 </div>
+      <hr class="sep">
+      <div class="field" style="margin:0"><span>백업과 복원 <span class="muted" style="font-weight:400">(기록은 이 브라우저에 있어요. 중요한 자료는 주기적으로 내보내 두세요)</span></span></div>
+      <div class="row"><button class="btn" type="button" id="bkZip">파일까지 백업 (ZIP)</button><button class="btn" type="button" id="bkExport">글만 백업 (JSON, 가벼움)</button><button class="btn" type="button" id="bkImport">백업 가져오기</button><input type="file" id="bkFile" accept=".json,.zip" hidden></div>
+      <p class="muted" style="margin:-4px 0 0;font-size:12.5px">ZIP에는 PDF 원문, 그림, 재료·실험노트 사진까지 들어가요. 다른 기기나 다른 브라우저로 옮길 때는 ZIP을 쓰세요. 설정과 API 키는 들어가지 않아요(아래 '설정 옮기기'로 따로 옮겨요).</p><p class="muted" id="bkProg" style="margin:0;font-size:12.5px" hidden></p>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" type="button" id="bkDry">복원 리허설 (아무것도 바꾸지 않고 확인만)</button>
+        <input type="file" id="bkDryFile" accept=".json,.zip" hidden></div>
+      <div id="bkCheck" hidden style="margin-top:8px"></div>
+      <p class="muted" style="margin:6px 0 0;font-size:12.5px">백업에는 기록 지문(SHA-256)과 파일별 지문이 함께 들어갑니다. 내보낼 때 만든 파일을 바로 다시 읽어 확인하고, 가져올 때도 지문·개수·파일 연결을 먼저 확인합니다. 예전 형식 백업은 지금 형식으로 맞춰 읽고 무엇을 바꿨는지 알려 줍니다.</p>
+      <hr class="sep">
+      <div class="field"><span>AI 사용량 <span class="muted" style="font-weight:400">(글자 수로 어림잡은 값 · 이 브라우저에만 쌓여요)</span></span>
+        <p class="muted" id="aiUseBox" style="margin:4px 0 0;font-size:12.5px"></p>
+        <div class="row" style="gap:6px;margin-top:4px"><button class="btn sm ghost" type="button" id="aiUseClear">기록 지우기</button></div>
+        <label class="row" style="gap:6px;align-items:center;margin-top:6px;font-size:13px"><input type="checkbox" id="cfgCostOff"> AI를 여러 번 부르는 작업도 묻지 않고 바로 실행 (토큰이 많이 들 수 있어요)</label></div>
       <hr class="sep">
       <div class="field"><span>API 키 보안 <span class="muted" style="font-weight:400">(키는 이 브라우저에만 저장되고 Anthropic·Google·OpenAI 외에는 어디로도 보내지 않아요)</span></span>
         <div class="row" style="gap:6px;flex-wrap:wrap">
@@ -1465,7 +1476,7 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ls={get(k,d){try{const v=localStorage.getItem("hub:"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("hub:"+k,JSON.stringify(v));}catch(e){}}};
-const BUILD_ID="2026-12-02.5a01a58c";
+const BUILD_ID="2026-12-02.4cfc585f";
 const H={u:{$,$$,esc,uid,ls}};
 H.build=BUILD_ID;
 H.embedded=!!(window.claude&&window.claude.use);
@@ -2090,7 +2101,7 @@ H.exportDoc=async function(kind,md,title){
 };
 
 /* ---------- navigation ---------- */
-const VIEWS=["home","search","library","graph","research","mat","write","illust","lookup","reports"];
+const VIEWS=["home","search","library","graph","research","mat","write","illust","lookup","agent","reports"];
 H.view="home";
 H.go=function(v,silent){if(!VIEWS.includes(v))v="home";H.view=v;
   VIEWS.forEach(n=>{const el=$("#v-"+n);if(el)el.hidden=n!==v;});
@@ -2141,8 +2152,9 @@ H.renderHome=function(){
       <button class="step" type="button" data-go="search"><span class="mono">2 고르기</span><b>고IF 저널 필터</b><span>IF 기준과 저널 묶음으로 걸러 읽을 논문만 라이브러리에 담아요.</span><em class="mono">저널 ${H.search?H.search.jcount():0}개 선택됨</em></button>
       <button class="step" type="button" data-go="library"><span class="mono">3 정리하기</span><b>라이브러리</b><span>파일을 넣으면 요약·연구 노트·Figure를 정리하고, 원문을 열어 설명·번역·질문을 해요.</span><em class="mono">${np}편 보관 중</em></button>
       <button class="step" type="button" data-go="research"><span class="mono">4 연구하기</span><b>리서치 도구</b><span>새 논문을 첨부하거나 라이브러리에서 골라 리뷰, 선별, 가설, 심사를 돌려요.</span><em class="mono">보고서 ${nr}건</em></button>
-      <button class="step" type="button" data-go="write"><span class="mono">5 쓰기</span><b>원고</b><span>섹션별로 쓰고 라이브러리 논문을 바로 인용해요. 원고 하나로 근거 대조·통계 점검·저널 추천을 이어 돌려요.</span><em class="mono">${cols.drafts.list.length?"원고 "+cols.drafts.list.length+"개":"아직 원고 없음"}</em></button>
-      <button class="step" type="button" data-go="illust"><span class="mono">6 그리기</span><b>일러스트레이터</b><span>원고나 한 줄 설명으로 그래피컬 초록, 기전 모식도, 막대그래프를 그려요.</span><em class="mono">그림 ${cols.figs.list.length}개</em></button>
+      <button class="step" type="button" data-go="agent"><span class="mono">5 분석하기</span><b>자료 분석</b><span>실험 결과 파일을 넣으면 구조·결측을 확인하고, 전제조건을 검정한 뒤 맞는 통계를 이유와 함께 골라 돌리고, 한계까지 정리해 실험노트·원고로 보내요.</span></button>
+      <button class="step" type="button" data-go="write"><span class="mono">6 쓰기</span><b>원고</b><span>섹션별로 쓰고 라이브러리 논문을 바로 인용해요. 원고 하나로 근거 대조·통계 점검·저널 추천을 이어 돌려요.</span><em class="mono">${cols.drafts.list.length?"원고 "+cols.drafts.list.length+"개":"아직 원고 없음"}</em></button>
+      <button class="step" type="button" data-go="illust"><span class="mono">7 그리기</span><b>일러스트레이터</b><span>원고나 한 줄 설명으로 그래피컬 초록, 기전 모식도, 막대그래프를 그려요.</span><em class="mono">그림 ${cols.figs.list.length}개</em></button>
     </div>
     ${H.guideHtml()}
     <div id="homeTk"></div>
@@ -2201,12 +2213,14 @@ H.skillTable=()=>`      <p class="muted" style="margin:0 0 10px;font-size:13.5px
       <tr class="skst"><td colspan="4">⑥ 모아 두기와 설정</td></tr>
       <tr><td><b>보고서</b></td><td>리서치 결과 자동 저장, 폴더·종류·즐겨찾기 분류, AI 폴더 정리, Word·PPT·엑셀·Markdown 내보내기</td><td>모두</td><td>paper-curation · searchinfohwpx</td></tr>
       <tr><td><b>홈</b></td><td>즐겨찾기 모음, 새 논문 알림, 지금 되는 기능 확인</td><td>모두</td><td>직접 만듦</td></tr>
-      <tr><td><b>선별·검증 · 근거 추적</b></td><td>주장 한 줄을 <b>근거부터 실험까지 한 사슬</b>로 — 근거 논문 DOI·위치(Fig./p.)·원문 구절 → 반대 근거·제한점 → 근거 수준(직접·간접·가설·근거 부족) → 아직 밝혀지지 않은 부분 → 가설·모델·대조군·Readout → 예상 결과 → 반증 조건. 기계가 다시 확인: 논문 번호 실재, Crossref DOI 실재, <b>DOI가 그 번호의 논문과 같은지</b>, 인용 구절이 본문에 있는지(겹침 60% 미만 경고), 반증 조건·예상 결과 공백과 둘의 중복. 근거 부족은 문헌 검색으로, 반증 조건이 있는 주장은 실험 설계로 바로 넘어감</td><td>AI</td><td>직접 만듦</td></tr>
+      <tr><td><b>자료 분석 (에이전트)</b></td><td>실험 결과 파일(csv·tsv)을 넣으면 <b>① 구조·결측·이상치 확인 → ② 정규성(Shapiro)·등분산(Levene) 검정 → ③ 규칙으로 통계 방법 선택(고른 이유·전제·대안을 함께 기록) → ④ 실행과 효과크기·사후검정 → ⑤ 지금 자료에 해당되는 한계 정리 → ⑥ 그래프·실험노트·보고서·원고로 보내기</b>. 군 열·값 열·개체 id를 자동으로 알아보고, 대응 구조면 개체별로 짝을 맞춰 대응 검정을 씁니다. AI가 통계를 임의로 고르지 않습니다</td><td>—</td><td>Altman & Bland 1995 · Nakagawa & Cuthill 2007 · Lazic 2010</td></tr>
+      <tr><td><b>실험실 · 연구 카드</b></td><td>프로젝트마다 질환·표적, 가설·세부목표, 약물·처리조건, 실험·분석법, 막힌 것을 적어 두면 <b>문헌 검색·모든 AI 도구·원고 작성에 같은 배경이 전달</b>됩니다. 세포주·동물모델·등록 물질·해 온 실험·확보한 자료·진행 단계는 실험실 기록과 로드맵에서 자동으로 모읍니다. 리서치 화면 위에 "무엇이 전달되나"를 열어 그대로 확인할 수 있어요</td><td>모두</td><td>직접 만듦</td></tr>
+      <tr><td><b>선별·검증 · 근거 추적</b></td><td>주장 한 줄을 <b>근거부터 실험까지 한 사슬</b>로 — 근거 논문 DOI·위치(Fig./p.)·원문 구절 → 반대 근거·제한점 → 근거 수준(직접·간접·가설·근거 부족) → 아직 밝혀지지 않은 부분 → 가설·모델·대조군·Readout → 예상 결과 → 반증 조건. 기계가 다시 확인: 논문 번호 실재, Crossref DOI 실재, <b>DOI가 그 번호의 논문과 같은지</b>, 인용 구절이 본문에 있는지(겹침 60% 미만 경고), 반증 조건·예상 결과 공백과 둘의 중복. 근거 부족은 문헌 검색으로, 반증 조건이 있는 주장은 실험 설계로 바로 넘어감. 주장마다 <b>기존 실험과 비교</b>해 이미 한 것·비슷한 것·안 한 것을 실험노트·보고서에서 찾아 주고, 설계가 선 주장은 <b>실험 일정</b>으로 바로 넣습니다 (군·대조군·Readout·반증 조건이 메모에 그대로 들어감)</td><td>AI</td><td>직접 만듦</td></tr>
       <tr><td><b>차등발현 · 배치 효과</b></td><td>배치(실험 날짜·플레이트)를 적으면 <b>군과 교란됐는지</b> 먼저 판정하고(한 배치에 한 군만 있으면 떼어낼 수 없다고 알림), 시료 거리 지도 축을 군·배치가 각각 설명하는 비율(일원배치 R²)을 표로 보여 줌. 배치를 안 적었으면 그 사실을 경고</td><td>—</td><td>Leek 2010 방식</td></tr>
       <tr><td><b>차등발현 · 검정력</b></td><td>지금 자료의 잔차 SD 중앙값과 군당 n으로 <b>검정력 80%에서 잡아낼 수 있는 log₂FC</b>를 두 기준(단일 검정·다중검정)으로 계산. 그보다 작은 차이는 "없다"가 아니라 "이 실험으로는 알 수 없다"로 표시</td><td>—</td><td>직접 만듦</td></tr>
       <tr><td><b>차등발현 · 가정과 신뢰 조건</b></td><td>카운트 가정, 설계행렬, 분산 수축, BH FDR의 뜻, 결측 대체 가정(MNAR/MCAR), 시료 독립성을 적고 <b>지금 자료에 해당되는 조건만 빨갛게</b> 표시. "FDR 통과 목록은 다음 실험의 후보"와 "원본 엔진으로 재확인"은 항상 표시</td><td>—</td><td>직접 만듦</td></tr>
       <tr><td><b>차등발현 · 검증 스크립트</b></td><td>edgeR+DESeq2 / limma-voom+DESeq2 / limma(단백체) <b>R 스크립트</b>와 pydeseq2·scipy <b>Python 스크립트</b>, 자료·샘플시트·설정 README를 ZIP으로. 이 사이트가 쓴 설계·필터·정규화·대비가 그대로 적히고 fgsea·WGCNA 출발 코드 포함</td><td>—</td><td>직접 만듦</td></tr>
-      <tr><td><b>실험실 · 재현성 보고서</b></td><td>프로젝트의 실험노트·시약(Lot)·세포주·동물·분석 보고서를 한 장으로 모으고, <b>재현에 필요한데 기록에 없는 것</b>을 이유와 함께 목록으로 — Lot 없는 시약, passage·마이코플라스마 없는 세포주, 성별 없는 동물, IACUC 기록 없음, 원자료 없는 노트. 보고서 저장 또는 .md 내려받기</td><td>—</td><td>ARRIVE 2.0·MIQE·NIH 지침</td></tr>
+      <tr><td><b>실험실 · 재현성 보고서</b></td><td><b>프로젝트를 골라</b>(또는 프로젝트별로 한꺼번에) 실험노트·시약(Lot)·세포주·동물·분석 보고서를 한 장으로 모으고, <b>재현에 필요한데 기록에 없는 것</b>을 이유와 함께 목록으로 — Lot 없는 시약, passage·마이코플라스마 없는 세포주, 성별 없는 동물, IACUC 기록 없음, 원자료 없는 노트. 보고서 저장 또는 .md 내려받기</td><td>—</td><td>ARRIVE 2.0·MIQE·NIH 지침</td></tr>
       <tr><td><b>실험실 · 신약개발 로드맵</b></td><td>표적 찾기 → 표적 검증 → 선도물질 찾기 → 최적화 → 제형 → 비임상 6단계. 단계마다 <b>있어야 하는 자료(42항목 체크)</b>·<b>다음 단계로 넘어갈 기준</b>·<b>자주 걸리는 지점</b>과 그 단계에서 쓸 도구 안내. 프로젝트별로 저장, .md 내려받기</td><td>—</td><td>Hughes 2011·Cook 2014(5R)·FDA 2005·ICH</td></tr>
       <tr><td><b>설정 · 계산 검증</b></td><td>허브가 쓰는 통계·곡선·생존 계산 18종을 <b>기준 자료와 정답값</b>(SciPy·임계값 표)에 맞춰 단추 하나로 다시 검사(50항목). 공식·출처와 수식 변경 이력도 함께. 실험도구모음에도 같은 체계(17계산기·72항목)</td><td>—</td><td>SciPy 1.18 대조</td></tr>
       <tr><td><b>설정 · 백업 무결성</b></td><td>백업에 기록 지문(SHA-256)과 파일별 지문을 넣고, 내보낸 직후 <b>그 파일을 다시 읽어 확인</b>. <b>복원 리허설</b>은 아무것도 바꾸지 않고 "몇 건이 덮어써지는지·연결이 끊기는 파일이 있는지"만 보여 줌. 가져올 때도 먼저 검사하고, 예전 형식은 지금 형식으로 맞춰 읽으며 무엇을 바꿨는지 알림</td><td>—</td><td>직접 만듦</td></tr>
@@ -2217,6 +2231,12 @@ H.skillTable=()=>`      <p class="muted" style="margin:0 0 10px;font-size:13.5px
 
 /* ---------- global events ---------- */
 /* the feature table is long: show it in a popup instead of on the home screen */
+/* 아무 내용이나 띄우는 간단한 알림창 — 여러 모듈이 같이 쓴다 */
+H.dialog=(title,html)=>{let d=document.getElementById("hubDlg");
+  if(!d){d=document.createElement("div");d.className="modal";d.id="hubDlg";document.body.appendChild(d);
+    d.addEventListener("click",ev=>{if(ev.target.closest("[data-hdlg=close]")||ev.target===d)d.hidden=true;});}
+  d.hidden=false;
+  d.innerHTML=`<div class="dialog"><header><h2>${H.esc?H.esc(title):title}</h2><button class="btn ghost" type="button" data-hdlg="close">닫기</button></header><div class="body pad">${html}</div></div>`;};
 function skModal(){let d=document.getElementById("skModal");
   if(!d){d=document.createElement("div");d.className="modal";d.id="skModal";document.body.appendChild(d);}
   d.hidden=false;
@@ -5997,6 +6017,63 @@ function parseTrace(md){
   });
   return out;
 }
+/* ---------- 기존 실험과 비교 ----------
+   제안된 실험이 이미 한 것인지, 비슷한 것이 있는지, 아직 안 한 것인지 실험노트·보고서에서 찾는다.
+   판정 근거(어느 기록과 몇 % 겹쳤는지)를 함께 남긴다. */
+function priorWork(r){
+  const proj=(HUB.proj&&HUB.proj.current)||"";
+  const inP=x=>!proj||!x.project||x.project===proj;
+  const notes=(HUB.col("notes").list||[]).filter(inP),
+    reps=(HUB.col("reports").list||[]).filter(inP),
+    figs=(HUB.col("figs").list||[]).filter(inP);
+  /* 비교에 쓸 말: 실험 요약 + 모델 + readout */
+  const key=[r.test,r.model,r.read].filter(Boolean).join(" ");
+  if(!key.trim())return {state:"알 수 없음",why:"제안에 실험 내용이 없어 비교할 수 없어요",hits:[]};
+  const hits=[];
+  const add=(kind,title,text,id)=>{
+    const sc=quoteIn(key,[title,text].filter(Boolean).join(" "));
+    if(sc>=0.35)hits.push({kind,title:String(title||"").slice(0,60),score:sc,id});
+  };
+  notes.forEach(n=>add("실험노트",n.title,[n.body,n.memo,n.kind].filter(Boolean).join(" "),n.id));
+  reps.forEach(x=>add("보고서",x.title,String(x.md||"").slice(0,2000),x.id));
+  figs.forEach(f=>add("그림",f.title,f.kind||"",f.id));
+  hits.sort((x,y)=>y.score-x.score);
+  const top=hits[0];
+  let state="안 한 것 같아요",why="실험노트·보고서에서 비슷한 기록을 찾지 못했어요";
+  if(top&&top.score>=0.7){state="이미 한 것 같아요";why=`${top.kind} "${top.title}"와 ${Math.round(top.score*100)}% 겹칩니다 — 먼저 그 결과를 확인하세요`}
+  else if(top&&top.score>=0.35){state="비슷한 것이 있어요";why=`${top.kind} "${top.title}"와 ${Math.round(top.score*100)}% 겹칩니다 — 조건이 다른지 보고 겹치는 부분은 빼세요`}
+  return {state,why,hits:hits.slice(0,3)};
+}
+/* ---------- 실험 일정 만들기 ----------
+   설계가 선 주장을 실험실 일정(plans)에 넣는다. 같은 제목이 이미 있으면 다시 넣지 않는다. */
+async function traceToPlan(r,i){
+  const proj=(HUB.proj&&HUB.proj.current)||"";
+  const title=("[검증] "+(r.claim||"실험")).slice(0,60);
+  const have=(HUB.col("plans").list||[]).some(p=>p.title===title);
+  if(have){HUB.toast("이미 같은 제목의 일정이 있어요");return;}
+  const d=new Date();d.setDate(d.getDate()+7-d.getDay()+1);   /* 다음 주 월요일 */
+  const date=d.toISOString().slice(0,10);
+  const kind=/동물|마우스|랫|in vivo|생체/.test([r.model,r.test].join(" "))?"동물"
+    :/세포|cell|배양/.test([r.model,r.test].join(" "))?"세포"
+    :/합성|접합|제조/.test([r.model,r.test].join(" "))?"합성":"분석·기타";
+  const memo=[
+    "주장: "+(r.claim||""),
+    r.gap?"아직 밝혀지지 않은 부분: "+r.gap:"",
+    r.model?"모델: "+r.model:"",
+    r.groups?"군 구성: "+r.groups:"",
+    r.ctrl?"대조군: "+r.ctrl:"",
+    r.read?"Readout: "+r.read:"",
+    r.expect?"예상 결과: "+r.expect:"",
+    r.falsi?"반증 조건: "+r.falsi:"",
+    r.ref?"근거: "+r.ref+(r.doi?" ("+r.doi+")":""):"",
+    r.prior?"기존 실험과 비교: "+r.prior.state+" — "+r.prior.why:"",
+    "",
+    "(근거 추적에서 만든 일정입니다. 날짜·군 수는 직접 맞춰 주세요.)"
+  ].filter(Boolean).join("\n");
+  await HUB.col("plans").set(uid(),{title,kind,date,end:"",time:"",project:proj,memo,done:false,noteId:"",photos:[],files:[],addedAt:Date.now()});
+  HUB.toast(`${date}에 "${title}" 일정을 넣었어요. 실험실 → 일정에서 날짜를 옮길 수 있어요.`,6000);
+}
+
 async function runTrace(a,t){
   const strict=/본문까지/.test(a.in.depth||"");
   const list=a.list.slice(0,12),parts=[],texts=[];let full=0;
@@ -6081,6 +6158,7 @@ ${parts.join("\n\n")}`,{modelTier:"default",onText:x=>showOut({md:x},true)});
     if(!r.expect||r.expect==="-")r.flags.push("예상 결과가 비었어요");
     else if(r.falsi&&r.falsi!=="-"&&quoteIn(r.expect,r.falsi)>0.8)r.flags.push("예상 결과와 반증 조건이 거의 같은 말이에요 — 둘 다 참일 수 없게 다시 쓰세요");
     if(!r.ctrl||r.ctrl==="-")r.flags.push("대조군이 비었어요");
+    r.prior=priorWork(r);
   }
   const cnt=k=>rows.filter(r=>r.lv===k).length;
   const bad=rows.filter(r=>r.flags.length);
@@ -6108,10 +6186,17 @@ ${parts.join("\n\n")}`,{modelTier:"default",onText:x=>showOut({md:x},true)});
       <tr><td>Readout</td><td>${esc(r.read||"-")}</td></tr>
       <tr><td>예상 결과</td><td>${esc(r.expect||"-")}</td></tr>
       <tr><td>반증 조건</td><td>${r.falsi&&r.falsi!=="-"?esc(r.falsi):'<span style="color:var(--bad-ink)">비어 있음 — 반증할 수 없는 가설은 검증 설계가 아닙니다</span>'}</td></tr>
-      </tbody></table></div>`).join("")}
+      <tr><td>기존 실험과 비교</td><td>${r.prior?`<b style="color:${r.prior.state==="이미 한 것 같아요"?"#b45309":r.prior.state==="비슷한 것이 있어요"?"var(--ink)":"#15803d"}">${esc(r.prior.state)}</b> <span class="muted">${esc(r.prior.why)}</span>`:"—"}</td></tr>
+      </tbody></table>
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
+        ${(r.falsi&&r.falsi!=="-"&&r.ctrl&&r.ctrl!=="-")?`<button class="btn sm" type="button" data-tr="plan" data-i="${i}">실험 일정 만들기</button>`:`<span class="muted" style="font-size:12.5px">대조군과 반증 조건이 채워지면 일정으로 바로 넣을 수 있어요.</span>`}
+        <button class="btn sm ghost" type="button" data-tr="exp" data-i="${i}">실험 설계 점검으로</button>
+      </div></div>`).join("")}
     <p class="muted" style="font-size:12.5px;margin:6px 0 0">이 사슬은 AI가 만든 <b>제안</b>입니다. 근거는 문헌이, 분석은 통계 도구가, 최종 판단은 연구자가 합니다 — 실험을 돌리기 전에 모델·용량·시점이 내 손에서 가능한지 직접 확인하세요.</p>
     </details>`:"";
-  const head=`<div class="note-bar${bad.length?" warn":""}">주장 ${rows.length}개 · 직접 증거 ${cnt("직접 증거")} · 간접 증거 ${cnt("간접 증거")} · 가설 ${cnt("가설")} · 근거 부족 ${cnt("근거 부족")}${bad.length?` · <b>기계 확인에서 걸린 주장 ${bad.length}개</b>`:" · 기계 확인 모두 통과"}</div>`;
+  const done=rows.filter(r=>r.prior&&r.prior.state==="이미 한 것 같아요").length,
+    simil=rows.filter(r=>r.prior&&r.prior.state==="비슷한 것이 있어요").length;
+  const head=`<div class="note-bar${bad.length?" warn":""}">주장 ${rows.length}개${done||simil?` · 기존 실험과 겹침: 이미 한 것 ${done}개·비슷한 것 ${simil}개`:""} · 직접 증거 ${cnt("직접 증거")} · 간접 증거 ${cnt("간접 증거")} · 가설 ${cnt("가설")} · 근거 부족 ${cnt("근거 부족")}${bad.length?` · <b>기계 확인에서 걸린 주장 ${bad.length}개</b>`:" · 기계 확인 모두 통과"}</div>`;
   const summary=`\n\n## 기계가 다시 확인한 것\n`+
     `- 논문 번호: 목록에 있는 번호인지 (${rows.filter(r=>r.paper).length}/${rows.length} 확인)\n`+
     `- DOI: ${HUB.embedded?"claude.ai 안에서는 Crossref에 연결할 수 없어 건너뛰었어요 (내려받은 HTML에서 실행하면 확인해요)":"논문 목록 또는 Crossref에 실제로 있는지, 그리고 그 DOI가 같은 논문을 가리키는지"}\n`+
@@ -7273,6 +7358,7 @@ function init(){
       if(kk==="next"){const nx=(TOOLS.find(x=>x.id===cur.id)||{}).next;if(!nx||!lastOut)return;
         const v=nx.take(lastOut.md||"");if(!v.trim()){HUB.toast("넘길 내용을 찾지 못했어요");return}
         const o={};o[nx.field]=v;HUB.research.send(nx.tool,o);return;}
+      if(kk==="plan"){const r=lastTrace[+tb.dataset.i];if(!r)return;traceToPlan(r,+tb.dataset.i);return;}
       if(kk==="exp"){const r=lastTrace[+tb.dataset.i];if(!r)return;
         HUB.research.send("expdesign",{plan:[r.claim,r.falsi?"반증 조건: "+r.falsi:"",r.model?"모델: "+r.model:"",r.ctrl?"대조군: "+r.ctrl:"",r.read?"Readout: "+r.read:""].filter(Boolean).join("\n")});return;}
       return;}
@@ -7456,7 +7542,7 @@ const KINDS=[
 ];
 const SIZES={"16:9":[1280,720],"4:3":[1200,900],"1:1":[1000,1000],"3:4":[900,1200]};
 const PALS={teal:["차분한 청록",["#1c5a8a","#2a9d8f","#e9a23b","#c8553d","#6c5b7b"],"deep ocean blue, teal green, warm amber, brick red and muted plum"],npg:["저널 표준 대비",["#E64B35","#4DBBD5","#00A087","#3C5488","#F39B7F"],"vermilion red, sky blue, bluish green, navy blue and salmon"],mono:["흑백 인쇄용",["#222222","#555555","#888888","#aaaaaa","#cccccc"],"black, charcoal, mid grey and light grey only"],prism:["Prism 기본",["#7f7f7f","#e8413c","#3b6fb6","#3ea150","#8e55a8"],"mid grey, clear red, medium blue, green and purple"],warm:["따뜻한 대비",["#b5523b","#e0a458","#3d6b7d","#7a9e7e","#5b4b6b"],"terracotta, golden sand, slate teal, sage green and dusty purple"]};
-const ST=Object.assign({engine:"svg",rounds:1,kind:"ga",size:"16:9",pal:"teal",lang:"English",src:"",extra:"",data:"Control: 1.02, 0.95, 1.10, 0.98\nDisease: 3.41, 3.90, 3.12, 3.65\nDisease + Drug: 1.62, 1.88, 1.45, 1.70",ylabel:"Relative level",title:"",xlabel:"",ctype:"bar",err:"sd",sig:"ctrl",model:"fourpl",logx:"1"},ls.get("illust",{}));
+const ST=Object.assign({engine:"svg",rounds:1,kind:"ga",size:"16:9",pal:"teal",lang:"English",src:"",extra:"",data:"Control: 1.02, 0.95, 1.10, 0.98\nTreated: 3.41, 3.90, 3.12, 3.65\nTreated + inhibitor: 1.62, 1.88, 1.45, 1.70",ylabel:"Relative level",title:"",xlabel:"",ctype:"bar",err:"sd",sig:"ctrl",model:"fourpl",logx:"1"},ls.get("illust",{}));
 let cur=null,busy=false;
 /* ---------- taste: design critique of the current figure (Observation → Principle → Question), judged on intent, hierarchy, legibility, consistency, honesty ---------- */
 let TASTE={busy:false,md:"",for:""};
@@ -7718,8 +7804,8 @@ function fitSvg(pts,fit,o){
 
 /* ---------- one entry point: numbers in, figure + result tables out ---------- */
 const EXAMPLES={
-  bar:"Control: 1.02, 0.95, 1.10, 0.98\nDisease: 3.41, 3.90, 3.12, 3.65\nDisease + Drug: 1.62, 1.88, 1.45, 1.70",
-  grouped:"Control / Vehicle: 1.0, 1.1, 0.9\nControl / Drug: 1.0, 0.9, 1.1\nDisease / Vehicle: 3.5, 3.9, 3.2\nDisease / Drug: 1.7, 1.9, 1.5",
+  bar:"Control: 1.02, 0.95, 1.10, 0.98\nTreated: 3.41, 3.90, 3.12, 3.65\nTreated + inhibitor: 1.62, 1.88, 1.45, 1.70",
+  grouped:"Control / Vehicle: 1.0, 1.1, 0.9\nControl / Drug: 1.0, 0.9, 1.1\nTreated / Vehicle: 3.5, 3.9, 3.2\nTreated / Drug: 1.7, 1.9, 1.5",
   line:"0: 100, 98, 102\n1: 82, 85, 79\n3: 55, 60, 52\n7: 30, 35, 28\n14: 12, 15, 10",
   fit:"0.01: 98, 101, 97\n0.1: 95, 92, 97\n1: 71, 75, 68\n10: 32, 28, 35\n100: 9, 12, 8\n1000: 4, 5, 3",
   surv:"Vehicle: 3, 4, 4, 5, 6, 6, 7, 9\nNP: 5, 7, 9, 10, 12, 14+, 14+, 14+"
@@ -7730,7 +7816,7 @@ DATAHINT.scatter=DATAHINT.box=DATAHINT.bar;
 function buildChart(o){
   const type=o.ctype||"bar",tables=[],T=(title,head,rows)=>tables.push({title,head,rows});
   if(type==="grouped"){
-    const d=parseTwo(o.data);if(d.A.length<1||d.B.length<1)throw new Error("'그룹 / 계열: 값, 값' 형식으로 넣어 주세요. 예: Disease / Drug: 1.7, 1.9, 1.5");
+    const d=parseTwo(o.data);if(d.A.length<1||d.B.length<1)throw new Error("'그룹 / 계열: 값, 값' 형식으로 넣어 주세요. 예: Treated / Drug: 1.7, 1.9, 1.5");
     let comps=[];
     if(o.sig==="within"||o.sig==="ctrl"||o.sig==="all"){d.A.forEach((_,a)=>{const g0=d.cells[a][0].length?statOf(d.cells[a][0]):null;for(let j=1;j<d.B.length;j++){if(!g0||!d.cells[a][j].length)continue;const w=welch(g0,statOf(d.cells[a][j]));if(w)comps.push({a,j,...w});}});
       const ord=comps.slice().sort((x,y)=>x.p-y.p);let run=0;ord.forEach((c,q)=>{run=Math.max(run,Math.min(1,(ord.length-q)*c.p));c.padj=run;c.star=starOf(run);});}
@@ -12241,7 +12327,10 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t||!t.dataset)
   if(t.dataset.gtsec){const k=t.dataset.gtsec,i=+t.value;d.sections.forEach(s=>{if(s.tbl===k)delete s.tbl;});if(i>=0&&d.sections[i])d.sections[i].tbl=k;await gSaveSecs(d,true);draw();}});
 
 /* ---------- home: what is on today, and what needs attention ---------- */
-const goSub=(tab,day)=>{M.tab=tab;if(M.proj){M.proj="";setTimeout(pjNotify,0);}GP.open="";GP.out=null;if(day){PS.day=day;PS.ym=day.slice(0,7);}RS.q="";RS.chip="*";RS.open="";RS.adding=false;PS.adding=false;save();HUB.go("mat");draw();};
+/* 홈 바로가기로 들어올 때는 "그 탭 전체"를 보여 주려고 프로젝트 필터를 풀지만,
+   프로젝트 탭이거나 다른 화면에서 불러올 때는 고른 프로젝트를 그대로 둔다
+   (연구 카드가 프로젝트에 묶여 있어서, 여기서 풀면 엉뚱한 카드를 고치게 된다). */
+const goSub=(tab,day,keepProj)=>{M.tab=tab;if(M.proj&&!keepProj&&tab!=="proj"){M.proj="";setTimeout(pjNotify,0);}GP.open="";GP.out=null;if(day){PS.day=day;PS.ym=day.slice(0,7);}RS.q="";RS.chip="*";RS.open="";RS.adding=false;PS.adding=false;save();HUB.go("mat");draw();};
 function drawHomeLab(){const el=$("#homeLab");if(!el)return;const td=today(),pl=pcol().list,od=HUB.col("orders").list,ce=HUB.col("cells").list,gr=gcol().list;
   const tp=pl.filter(p=>onDay(p,td)&&!p.done).length,late=pl.filter(p=>!p.done&&p.date&&(p.end||p.date)<td).length,nn=HUB.col("notes").list.length,
     wait=od.filter(o=>o.status!=="입고"&&o.status!=="취소").length,low=ce.filter(c=>(+c.vials||0)<=2).length,nm=col().list.length,ev=gr.filter(g=>g.eval).length,mx=col().list.filter(m=>{const a=matAlert(m);return a.exp||a.soon;}).length,ml=col().list.filter(m=>m.low).length,wl=HUB.col("animals").list.filter(a=>wDrop(a)>=15).length;
@@ -12282,24 +12371,33 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t||!t.dataset|
   const cur=String(r.mats||"");if(cur.split("\n").includes(line)){HUB.toast("이미 넣은 물품이에요");return;}await HUB.col("notes").update(r.id,{mats:(cur.trim()?cur.trim()+"\n":"")+line});setTimeout(draw,80);});
 const TABS=[["proj","프로젝트"],["grant","과제 계획·평가"],["materials","재료 및 방법"],["cells","세포 관리 기록부"],["animals","동물 관리 기록부"],["notes","실험노트 (합성, 세포, 동물 등)"],["plan","실험 일정"]];
 /* ---------- 실험 재현성 보고서 ---------- */
+/* 재현성 보고서는 프로젝트를 골라서 만들 수 있다 (화면 위 프로젝트 필터와는 따로 움직인다) */
+let RPSEL=null;
 function reproHtml(){
   if(!HUB.repro)return "";
-  const c=HUB.repro.count(M.proj||"");
-  const nm=M.proj||"전체 기록";
+  const names=pjNames();
+  if(RPSEL===null)RPSEL=M.proj||"";
+  if(RPSEL&&!names.includes(RPSEL))RPSEL=M.proj||"";
+  const c=HUB.repro.count(RPSEL);
+  const nm=RPSEL||"전체 기록";
   return `<div class="card pad" style="margin-top:12px">
     <h3 style="margin:0 0 6px">실험 재현성 보고서</h3>
-    <p class="muted" style="margin:0 0 8px;font-size:13.5px">${esc(nm)}의 실험노트 ${c.notes}건 · 시약 ${c.mats}개 · 세포주 ${c.cells}개 · 동물 ${c.animals}건 · 분석 보고서 ${c.reports}건을 모아
-    한 장으로 만듭니다. 재현에 필요한데 기록에 없는 항목(${c.gaps}가지)도 함께 적습니다 — Lot 번호, passage, 마이코플라스마 검사, 성별, 원자료 연결 같은 것들입니다.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap">
+    <p class="muted" style="margin:0 0 8px;font-size:13.5px">프로젝트 하나의 실험노트·시약(Lot)·세포주·동물·분석 보고서를 한 장으로 모으고,
+    재현에 필요한데 기록에 없는 항목도 이유와 함께 적습니다 — Lot 번호, passage, 마이코플라스마 검사, 성별, 원자료 연결 같은 것들입니다.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <label class="field" style="margin:0"><span style="font-size:12.5px">어느 프로젝트로</span>
+        <select id="rpProj"><option value=""${RPSEL?"":" selected"}>전체 기록</option>${names.map(n=>`<option value="${esc(n)}"${n===RPSEL?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
       <button class="btn" type="button" id="mtRepro">보고서 만들어 저장</button>
-      <button class="btn ghost" type="button" id="mtReproMd">.md 파일로 내려받기</button></div>
-    ${c.gaps?`<p class="note-bar warn" style="margin:8px 0 0;font-size:13px">빠진 항목 ${c.gaps}가지가 있습니다 — 보고서를 만들면 무엇이 왜 필요한지 적어 드립니다.</p>`:""}
+      <button class="btn ghost" type="button" id="mtReproMd">.md 파일로 내려받기</button>
+      ${names.length>1?`<button class="btn ghost" type="button" id="mtReproAll">프로젝트별로 한꺼번에 만들기 (${names.length}개)</button>`:""}</div>
+    <p class="muted" style="margin:8px 0 0;font-size:13px"><b>${esc(nm)}</b> — 실험노트 ${c.notes}건 · 시약 ${c.mats}개 · 세포주 ${c.cells}개 · 동물 ${c.animals}건 · 분석 보고서 ${c.reports}건</p>
+    ${c.gaps?`<p class="note-bar warn" style="margin:8px 0 0;font-size:13px">빠진 항목 ${c.gaps}가지가 있습니다 — 보고서를 만들면 무엇이 왜 필요한지 적어 드립니다.</p>`:`<p class="muted" style="margin:6px 0 0;font-size:13px">확인한 항목에서는 빠진 것이 없습니다.</p>`}
   </div>`;}
 const tabBar=()=>`<div class="mtabrow"><div class="seg mtabs">${TABS.map(([k,n])=>`<button type="button" data-mtab="${k}" aria-pressed="${M.tab===k||(k==="materials"&&M.tab==="orders")}">${n} <span class="mono">${k==="materials"?((HUB.col("materials").list.filter(inProj).length+HUB.col("orders").list.filter(inProj).length)||""):k==="proj"?(prcol().list.length||""):k==="grant"?(gcol().list.filter(inProj).length||""):k==="plan"?(pcol().list.filter(p=>inProj(p)&&!p.done).length||""):(HUB.col(k).list.filter(inProj).length||"")}</span></button>`).join("")}</div><a class="toolgo" href="#" data-toolkit="1" title="실험도구모음 사이트를 새 탭에서 열어요"><span aria-hidden="true">🧪</span><span><b>실험도구모음 바로가기 ↗</b></span></a></div>${M.tab==="proj"?"":pjBar()}${M.tab==="materials"||M.tab==="orders"?subSeg():""}`;
 const subSeg=()=>`<div class="seg msub" role="group" aria-label="재료 및 방법 안의 목록"><button type="button" data-mtab="materials" aria-pressed="${M.tab==="materials"}">물품 목록 <span class="mono">${HUB.col("materials").list.filter(inProj).length||""}</span></button><button type="button" data-mtab="orders" aria-pressed="${M.tab==="orders"}">발주 기록 <span class="mono">${HUB.col("orders").list.filter(inProj).length||""}</span></button></div>`;
 function draw(){const V=$("#v-mat");if(!V||HUB.view!=="mat")return;
   if(M.tab==="grant"){const y=window.scrollY;V.innerHTML=`<div class="page">${tabBar()}${grantHtml()}</div>`;window.scrollTo({top:y});return;}
-  if(M.tab==="proj"){V.innerHTML=`<div class="page">${tabBar()}${projHtml()}${reproHtml()}${HUB.roadmap?HUB.roadmap.html(M.proj||""):""}</div>`;return;}
+  if(M.tab==="proj"){V.innerHTML=`<div class="page">${tabBar()}${projHtml()}${HUB.pctx?HUB.pctx.html(M.proj||""):""}${reproHtml()}${HUB.roadmap?HUB.roadmap.html(M.proj||""):""}</div>`;return;}
   if(M.tab==="plan"){V.innerHTML=`<div class="page">${tabBar()}${planHtml()}</div>`;return;}
   if(M.tab!=="materials"){const fo=document.activeElement&&document.activeElement.id==="rQ"?document.activeElement.selectionStart:null;V.innerHTML=`<div class="page">${tabBar()}${recHtml()}</div>`;if(fo!=null){const n=$("#rQ");if(n){n.focus();n.setSelectionRange(fo,fo);}}return;}
   const all=col().list,list=view(),cnt=c=>all.filter(m=>m.category===c).length;
@@ -12342,7 +12440,17 @@ function init(){const V=$("#v-mat");if(!V)return;
   document.addEventListener("pointercancel",()=>{pd=false;},true);
   const sub=()=>{if(HUB.view==="home"){try{drawHomeToday();}catch(e){}}if(!tm)tm=setTimeout(flush,60);};
   col().subscribe(sub);HUB.col("cells").subscribe(sub);HUB.col("animals").subscribe(sub);HUB.col("approvals").subscribe(sub);HUB.col("orders").subscribe(sub);HUB.col("orders").subscribe(syncSoon);HUB.col("materials").subscribe(syncSoon);HUB.col("notes").subscribe(sub);pcol().subscribe(sub);prcol().subscribe(sub);gcol().subscribe(sub);tcol().subscribe(sub);["drafts","papers","reports"].forEach(k=>HUB.col(k).subscribe(()=>{if(HUB.view==="mat"&&M.tab==="proj"&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.pjq))draw();}));
+  V.addEventListener("input",e=>{
+    const tx=e.target.closest("[data-pcx]");
+    if(tx&&HUB.pctx){HUB.pctx.set(M.proj||"",tx.dataset.pcx,tx.value);
+      const h=V.querySelector("h3");  /* 채움 수만 조용히 갱신 */
+      const fl=HUB.pctx.fill(M.proj||"");
+      const sp=[...V.querySelectorAll("h3 .muted")].find(x=>/채움/.test(x.textContent));
+      if(sp)sp.textContent=fl.have+"/"+fl.total+" 채움";}
+  });
   V.addEventListener("change",e=>{
+    const rp=e.target.closest("#rpProj");
+    if(rp){RPSEL=rp.value;draw();return;}
     const cb=e.target.closest("[data-rm]");
     if(cb&&HUB.roadmap){HUB.roadmap.set(M.proj||"",cb.dataset.rm,cb.dataset.rmi,cb.checked);
       const card=cb.closest(".card.pad");
@@ -12356,12 +12464,33 @@ function init(){const V=$("#v-mat");if(!V)return;
   V.addEventListener("click",async e=>{
     const tb=e.target.closest("[data-mtab]");if(tb){if(tb.dataset.mtab!=="notes")RS.nsel.clear();M.tab=tb.dataset.mtab;RS.q="";RS.chip="*";RS.open="";RS.adding=false;save();draw();return;}
     const pf=e.target.closest("[data-pjf]");if(pf){M.proj=pf.dataset.pjf;save();draw();pjNotify();return;}
+    if(e.target.closest("#pcxUse")){
+      const ks=HUB.pctx.keywords(M.proj||"");
+      if(!ks.length){HUB.toast("연구 카드에 질환·표적이나 가설을 먼저 적어 주세요");return;}
+      HUB.go("search");
+      try{await HUB.search.run(ks.slice(0,3).join(" "))}catch(err){const el=document.getElementById("q");if(el){el.value=ks.slice(0,3).join(" ");el.focus()}}
+      return;}
+    if(e.target.closest("#pcxCopy")){
+      await HUB.copy(HUB.pctx.brief(M.proj||""));HUB.toast("연구 카드를 복사했어요");return;}
+    if(e.target.closest("#pcxMd")){
+      const proj=M.proj||"";
+      await HUB.save((proj||"전체")+"_연구카드_"+new Date().toISOString().slice(0,10)+".md",new Blob([HUB.pctx.md(proj)],{type:"text/markdown"}));
+      HUB.toast("연구 카드를 .md 파일로 저장했어요");return;}
     if(e.target.closest("#rmMd")){
       const proj=M.proj||"";
       await HUB.save((proj||"전체")+"_로드맵_"+new Date().toISOString().slice(0,10)+".md",new Blob([HUB.roadmap.md(proj)],{type:"text/markdown"}));
       HUB.toast("로드맵 현황을 .md 파일로 저장했어요.",5000);return;}
+    if(e.target.closest("#mtReproAll")){
+      /* 프로젝트마다 하나씩 보고서를 만들어 저장한다 */
+      const names=pjNames();let n=0;
+      for(const nmx of names){
+        const id2=(HUB.uid?HUB.uid():("rp"+Date.now()+n));
+        await HUB.col("reports").set(id2,{title:nmx+" 재현성 보고서",tool:"repro",md:HUB.repro.make(nmx),at:Date.now()+n,project:nmx});
+        n++;
+      }
+      HUB.toast(`프로젝트 ${n}개의 재현성 보고서를 만들었어요. 홈 → 보고서에서 볼 수 있어요.`,6000);return;}
     if(e.target.closest("#mtRepro")||e.target.closest("#mtReproMd")){
-      const dl=!!e.target.closest("#mtReproMd"),proj=M.proj||"",md=HUB.repro.make(proj),
+      const dl=!!e.target.closest("#mtReproMd"),proj=(RPSEL!==null?RPSEL:(M.proj||"")),md=HUB.repro.make(proj),
         nm=(proj||"전체")+"_재현성보고서_"+new Date().toISOString().slice(0,10);
       if(dl){await HUB.save(nm+".md",new Blob([md],{type:"text/markdown"}));HUB.toast("재현성 보고서를 .md 파일로 저장했어요.",5000);}
       else{const id=(HUB.uid?HUB.uid():("rp"+Date.now()));
@@ -12424,7 +12553,7 @@ function init(){const V=$("#v-mat");if(!V)return;
   window.addEventListener("hashchange",()=>{if(location.hash==="#mat")draw();});
   HUB.ready.then(()=>{if(HUB.view==="mat")draw();});
 }
-HUB.mat={draw,openTab:(tab,day)=>{if(["proj","grant","materials","cells","animals","orders","notes","plan"].includes(tab))goSub(tab,day||(tab==="plan"?today():""));else HUB.go("mat");},noteFields:()=>REC.notes.fields.map(f=>[f[0],f[1],f[2]]),openNote:id=>{HUB.go("mat");setTimeout(()=>gotoNote(id),60);}};
+HUB.mat={draw,openTab:(tab,day)=>{if(["proj","grant","materials","cells","animals","orders","notes","plan"].includes(tab))goSub(tab,day||(tab==="plan"?today():""),true);else HUB.go("mat");},noteFields:()=>REC.notes.fields.map(f=>[f[0],f[1],f[2]]),openNote:id=>{HUB.go("mat");setTimeout(()=>gotoNote(id),60);}};
 HUB.proj={names:()=>pjNames(),color:n=>pjColor(n),dot:n=>pjDot(n),get current(){return M.proj||"";},
   set(n){n=n||"";if(M.proj===n)return;M.proj=n;save();if(HUB.view==="mat")draw();pjNotify();},
   open(){M.tab="proj";save();HUB.go("mat");draw();}};
@@ -13228,6 +13357,827 @@ document.addEventListener("DOMContentLoaded",init);
   }
 
   H.roadmap = { stages: STAGES, html: html, md: md, status: status, set: setItem };
+})();
+/* 프로젝트 연구 카드 (AI Research Project Agent의 바탕)
+   프로젝트마다 "이 연구가 무엇인지"를 한곳에 모아 두고, 그것을 문헌 검색·AI 도구·실험 도구·원고 작성이
+   같이 쓰게 한다. 핵심은 새 기능을 더하는 게 아니라, 이미 사이트에 있는 기록에서 자동으로 끌어오고
+   비어 있는 칸만 사람이 채우게 하는 것이다.
+
+   8칸: 질환·표적 / 세포주 / 동물모델 / 가설·세부목표 / 약물·처리조건 / 실험·분석법 / 확보한 데이터 /
+        진행 단계·미해결 문제
+   - 세포주·동물모델·약물은 실험실 기록(cells·animals·materials)에서 자동으로 모은다.
+   - 확보한 데이터는 실험노트·그림·보고서 수로 센다.
+   - 진행 단계는 신약개발 로드맵 체크 상태에서, 미해결 문제는 재현성 보고서의 '빠진 것'과
+     로드맵의 다음 단계 기준에서 끌어온다.
+   - 사람이 적어야 하는 것은 질환·표적, 가설·세부목표, 처리 조건 정도다. */
+(function () {
+  'use strict';
+  var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
+  if (!H) return;
+  var esc = H.esc || function (x) {
+    return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  };
+  var KEY = 'hub:pctx';
+  var FIELDS = [
+    ['disease', '연구 질환 · 핵심 표적', '예: 급성 신손상 · 표적 A 억제', 2],
+    ['hypo', '연구 가설 · 세부 목표', '예: 표적 A를 억제하면 세뇨관 세포의 사멸이 줄어든다 / 1) in vitro 확인 2) 동물에서 기능 지표 개선', 4],
+    ['drug', '사용 약물 · 처리 조건', '예: 화합물 X 1·10·30 µM, 24 h / 동물 10 mg/kg i.p. 1회', 3],
+    ['method', '주요 실험 · 분석 방법', '예: 생존율(CCK-8), qPCR, Western, 조직염색, RNA-seq', 3],
+    ['open', '미해결 문제 · 지금 막힌 것', '예: 고용량에서 용해도 한계 / 동물에서 노출 확인 못 함', 3]
+  ];
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch (e) { return {} } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)) } catch (e) { } }
+  function get(proj) { var all = load(); return all[proj || '_'] || {}; }
+  function set(proj, k, v) { var all = load(), key = proj || '_'; all[key] = all[key] || {}; all[key][k] = v; save(all); }
+
+  var L = function (k) { try { return H.col(k).list || [] } catch (e) { return [] } };
+  var inP = function (proj) { return function (r) { return !proj || (r && r.project === proj) } };
+  var uniq = function (a) { return [...new Set(a.filter(function (x) { return x && String(x).trim() }))] };
+
+  /* 사이트 기록에서 자동으로 끌어오는 부분 */
+  function derived(proj) {
+    var f = inP(proj);
+    var cells = L('cells').filter(f), animals = L('animals').filter(f), mats = L('materials').filter(f),
+      notes = L('notes').filter(f), figs = L('figs').filter(f), drafts = L('drafts').filter(f),
+      reports = L('reports').filter(function (r) { return !proj || !r.project || r.project === proj });
+    var lines = uniq(cells.map(function (c) { return c.line })),
+      strains = uniq(animals.map(function (a) { return (a.strain || '') + (a.species ? ' (' + a.species + ')' : '') })),
+      drugs = uniq(mats.map(function (m) { return m.name })).slice(0, 12),
+      kinds = {};
+    notes.forEach(function (n) { if (n.kind) kinds[n.kind] = (kinds[n.kind] || 0) + 1 });
+    var tools = {};
+    reports.forEach(function (r) { if (r.tool) tools[r.tool] = (tools[r.tool] || 0) + 1 });
+    var rm = H.roadmap ? H.roadmap.status(proj || '') : [];
+    var cur = rm.findIndex(function (x) { return !x.done });
+    if (cur < 0 && rm.length) cur = rm.length - 1;
+    var gaps = H.repro ? H.repro.gaps(H.repro.gather(proj || '')) : [];
+    return {
+      cells: lines, animals: strains, drugs: drugs,
+      noteKinds: kinds, tools: tools,
+      data: { notes: notes.length, figs: figs.length, reports: reports.length, drafts: drafts.length },
+      stage: rm.length ? rm[cur] : null, stageAll: rm,
+      stageNeed: (H.roadmap && rm.length) ? (H.roadmap.stages[cur] || {}).go || [] : [],
+      gaps: gaps.map(function (g) { return g.what })
+    };
+  }
+
+  /* AI 도구·검색·원고에 넘길 짧은 글. 길면 프롬프트를 잡아먹으니 핵심만. */
+  function brief(proj) {
+    proj = proj || (H.proj ? H.proj.current : '') || '';
+    var m = get(proj), d = derived(proj), out = [];
+    if (proj) out.push('프로젝트: ' + proj);
+    if (m.disease) out.push('질환·표적: ' + m.disease);
+    if (m.hypo) out.push('가설·목표: ' + String(m.hypo).replace(/\s*\n\s*/g, ' / '));
+    if (d.cells.length) out.push('세포주: ' + d.cells.join(', '));
+    if (d.animals.length) out.push('동물모델: ' + d.animals.join(', '));
+    if (m.drug) out.push('약물·처리: ' + String(m.drug).replace(/\s*\n\s*/g, ' / '));
+    else if (d.drugs.length) out.push('등록된 물질: ' + d.drugs.slice(0, 8).join(', '));
+    if (m.method) out.push('실험·분석법: ' + String(m.method).replace(/\s*\n\s*/g, ' / '));
+    else if (Object.keys(d.noteKinds).length) out.push('해 온 실험: ' + Object.keys(d.noteKinds).map(function (k) { return k + ' ' + d.noteKinds[k] + '건' }).join(', '));
+    var dat = [];
+    if (d.data.notes) dat.push('실험노트 ' + d.data.notes + '건');
+    if (d.data.figs) dat.push('그림 ' + d.data.figs + '개');
+    if (d.data.reports) dat.push('분석 보고서 ' + d.data.reports + '건');
+    if (dat.length) out.push('확보한 자료: ' + dat.join(', '));
+    if (d.stage) out.push('진행 단계: ' + d.stage.name + ' (' + d.stage.have + '/' + d.stage.total + ' 항목 확보)');
+    if (m.open) out.push('막힌 것: ' + String(m.open).replace(/\s*\n\s*/g, ' / '));
+    else if (d.gaps.length) out.push('기록에서 빠진 것: ' + d.gaps.slice(0, 3).join(' / '));
+    return out.join('\n');
+  }
+
+  /* 검색 키워드 후보 — 카드에 적힌 말에서 뽑는다 */
+  function keywords(proj) {
+    proj = proj || (H.proj ? H.proj.current : '') || '';
+    var m = get(proj), d = derived(proj), ks = [];
+    /* 검색에 쓸 말만 뽑는다 — 문장이 아니라 짧은 명사구. 번호·군더더기는 떼어낸다. */
+    var push = function (x) {
+      x = String(x || '').replace(/^\s*\d+[).]\s*/, '').replace(/[()]/g, ' ').trim();
+      x = x.replace(/\s+(억제|확인|개선|측정|분석|평가)$/, '').trim();
+      if (x.length > 1 && x.length <= 28 && !/[.?!]$/.test(x) && x.split(/\s+/).length <= 4) ks.push(x);
+    };
+    (m.disease || '').split(/[·,\n/]/).forEach(push);
+    (m.method || '').split(/[,·\n]/).forEach(push);
+    d.cells.slice(0, 3).forEach(push);
+    d.animals.slice(0, 2).forEach(function (x) { push(String(x).split(' ')[0]) });
+    return uniq(ks).slice(0, 10);
+  }
+
+  /* 카드가 얼마나 채워졌나 */
+  function fill(proj) {
+    var m = get(proj), d = derived(proj), have = 0, total = 8;
+    if (m.disease) have++;
+    if (m.hypo) have++;
+    if (d.cells.length) have++;
+    if (d.animals.length) have++;
+    if (m.drug || d.drugs.length) have++;
+    if (m.method || Object.keys(d.noteKinds).length) have++;
+    if (d.data.notes || d.data.figs || d.data.reports) have++;
+    if (m.open || d.gaps.length || d.stage) have++;
+    return { have: have, total: total };
+  }
+
+  function html(proj) {
+    proj = proj || '';
+    var m = get(proj), d = derived(proj), fl = fill(proj);
+    var auto = function (title, val, where) {
+      return '<div class="pcauto"><b>' + esc(title) + '</b>' +
+        (val ? '<span>' + esc(val) + '</span>' : '<span class="muted">아직 없음</span>') +
+        '<em class="muted">' + esc(where) + '</em></div>';
+    };
+    return '<div class="card pad" style="margin-top:12px">' +
+      '<h3 style="margin:0 0 4px">연구 카드 <span class="muted" style="font-weight:400;font-size:13px">' + fl.have + '/' + fl.total + ' 채움</span></h3>' +
+      '<p class="muted" style="margin:0 0 10px;font-size:13.5px">이 카드가 <b>문헌 검색·AI 도구·원고 작성</b>에 함께 전달됩니다. 아래 회색 칸은 실험실 기록에서 자동으로 모은 것이고, 흰 칸만 적으면 됩니다' + (proj ? '' : ' (프로젝트를 고르면 그 프로젝트의 카드가 됩니다)') + '.</p>' +
+      FIELDS.map(function (f) {
+        return '<label class="field" style="display:block;margin:8px 0"><span style="font-weight:600;font-size:13.5px">' + esc(f[1]) + '</span>' +
+          '<textarea data-pcx="' + f[0] + '" rows="' + f[3] + '" placeholder="' + esc(f[2]) + '" style="width:100%;margin-top:4px">' + esc(m[f[0]] || '') + '</textarea></label>';
+      }).join('') +
+      '<div class="pcgrid">' +
+      auto('세포주', d.cells.join(', '), '세포 기록부에서') +
+      auto('동물모델', d.animals.join(', '), '동물 기록부에서') +
+      auto('등록된 물질', d.drugs.slice(0, 8).join(', '), '물품 기록에서') +
+      auto('해 온 실험', Object.keys(d.noteKinds).map(function (k) { return k + ' ' + d.noteKinds[k] + '건' }).join(', '), '실험노트에서') +
+      auto('확보한 자료', [d.data.notes ? '실험노트 ' + d.data.notes : '', d.data.figs ? '그림 ' + d.data.figs : '', d.data.reports ? '보고서 ' + d.data.reports : '', d.data.drafts ? '원고 ' + d.data.drafts : ''].filter(Boolean).join(' · '), '각 기록 수') +
+      auto('진행 단계', d.stage ? d.stage.name + ' (' + d.stage.have + '/' + d.stage.total + ')' : '', '로드맵 체크에서') +
+      '</div>' +
+      (d.gaps.length ? '<p class="note-bar warn" style="margin:10px 0 0;font-size:13px"><b>기록에서 빠진 것 ' + d.gaps.length + '가지</b> — ' + esc(d.gaps.slice(0, 3).join(' · ')) + (d.gaps.length > 3 ? ' 외' : '') + '. 재현성 보고서에서 이유까지 볼 수 있어요.</p>' : '') +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      '<button class="btn" type="button" id="pcxUse">이 카드로 문헌 검색</button>' +
+      '<button class="btn ghost" type="button" id="pcxCopy">카드 내용 복사</button>' +
+      '<button class="btn ghost" type="button" id="pcxMd">.md로 내려받기</button></div>' +
+      '<details style="margin-top:10px"><summary class="muted" style="font-size:12.5px;cursor:pointer">AI 도구에 실제로 넘어가는 글 보기</summary>' +
+      '<pre style="white-space:pre-wrap;font-size:12.5px;margin:6px 0 0;padding:8px;border:1px solid var(--line);border-radius:8px">' + esc(brief(proj) || '(아직 채운 것이 없습니다)') + '</pre></details>' +
+      '</div>';
+  }
+
+  function md(proj) {
+    var m = get(proj), d = derived(proj), o = [];
+    o.push('# ' + (proj || '전체') + ' — 연구 카드');
+    o.push('');
+    FIELDS.forEach(function (f) { o.push('## ' + f[1]); o.push(''); o.push(m[f[0]] || '(비어 있음)'); o.push(''); });
+    o.push('## 실험실 기록에서 자동으로 모은 것');
+    o.push('');
+    o.push('- 세포주: ' + (d.cells.join(', ') || '없음'));
+    o.push('- 동물모델: ' + (d.animals.join(', ') || '없음'));
+    o.push('- 등록된 물질: ' + (d.drugs.join(', ') || '없음'));
+    o.push('- 확보한 자료: 실험노트 ' + d.data.notes + '건 · 그림 ' + d.data.figs + '개 · 보고서 ' + d.data.reports + '건 · 원고 ' + d.data.drafts + '건');
+    if (d.stage) o.push('- 진행 단계: ' + d.stage.name + ' (' + d.stage.have + '/' + d.stage.total + ')');
+    if (d.stageNeed.length) { o.push(''); o.push('### 다음 단계로 넘어갈 기준'); d.stageNeed.forEach(function (x) { o.push('- ' + x) }); }
+    if (d.gaps.length) { o.push(''); o.push('### 기록에서 빠진 것'); d.gaps.forEach(function (x) { o.push('- ' + x) }); }
+    return o.join('\n');
+  }
+
+  H.pctx = { get: get, set: set, brief: brief, keywords: keywords, derived: derived, fill: fill, html: html, md: md, fields: FIELDS };
+
+  /* ---------- 한 곳에서 모든 AI 호출에 카드를 붙인다 ----------
+     문헌 검색·리서치 도구·실험실 AI·원고·과제까지 HUB.ai.text 를 지나가므로,
+     여기서 한 번 감싸면 같은 배경이 공통으로 전달된다. 카드가 비어 있으면 아무것도 하지 않는다. */
+  var MARK = '[이 연구의 배경 — 연구자가 등록한 프로젝트 연구 카드]';
+  function wrap() {
+    if (!H.ai || typeof H.ai.text !== 'function' || H.ai.__pctxWrapped) return;
+    var orig = H.ai.text;
+    H.ai.text = function (prompt, opt) {
+      try {
+        var b = brief();
+        if (b && String(prompt).indexOf(MARK) < 0)
+          prompt = MARK + '\n' + b + '\n(배경은 참고만 하세요. 아래 지시와 자료가 우선이고, 배경에 없는 것을 사실처럼 쓰지 마세요.)\n\n' + prompt;
+      } catch (e) { }
+      return orig.call(H.ai, prompt, opt);
+    };
+    H.ai.__pctxWrapped = 1;
+    H.pctx.mark = MARK;
+  }
+  /* ---------- 리서치 화면 띠: 지금 어떤 연구 카드가 AI 에 전달되는지 ---------- */
+  function bar() {
+    var el = document.getElementById('rCard');
+    if (!el) return;
+    var proj = (H.proj ? H.proj.current : '') || '';
+    var b = brief(proj), fl = fill(proj);
+    if (!b) {
+      el.hidden = false;
+      el.innerHTML = '<span>연구 카드가 비어 있어요 — 질환·표적과 가설을 적어 두면 아래 도구들이 그 배경을 알고 답합니다.</span>' +
+        '<button class="btn sm" type="button" data-pcxgo="1">연구 카드 적기</button>';
+      return;
+    }
+    el.hidden = false;
+    el.innerHTML = '<span><b>' + esc(proj || '전체') + '</b> 연구 카드가 아래 도구들에 함께 전달됩니다 <span class="muted">(' + fl.have + '/' + fl.total + ' 채움)</span></span>' +
+      '<button class="btn sm ghost" type="button" data-pcxshow="1">무엇이 전달되나</button>' +
+      '<button class="btn sm ghost" type="button" data-pcxgo="1">카드 고치기</button>';
+  }
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest ? e.target.closest('[data-pcxgo]') : null;
+    if (g) { if (H.proj && H.proj.open) H.proj.open(); return; }
+    var sh = e.target.closest ? e.target.closest('[data-pcxshow]') : null;
+    if (sh) {
+      var proj = (H.proj ? H.proj.current : '') || '';
+      if (H.dialog) H.dialog('AI 도구에 전달되는 연구 카드', '<pre style="white-space:pre-wrap;font-size:13px;margin:0">' + esc(brief(proj)) + '</pre>' +
+        '<p class="muted" style="font-size:12.5px;margin:10px 0 0">배경은 참고용으로만 넘어갑니다. 도구가 읽는 논문과 지시가 우선이고, 카드에 없는 것을 사실처럼 쓰지 않도록 못 박아 두었습니다.</p>');
+      else H.toast(brief(proj).slice(0, 300), 8000);
+      return;
+    }
+  });
+  document.addEventListener('hub:view', bar);
+  document.addEventListener('hub:proj', bar);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else setTimeout(bar, 0);
+
+  wrap();
+  if (!H.ai || !H.ai.__pctxWrapped) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wrap);
+    else setTimeout(wrap, 0);
+  }
+})();
+/* 실험 자료 분석 에이전트
+   결과 파일을 넣으면 정해진 순서로 안내한다.
+     1) 자료 구조와 결측 확인   2) 전제조건 검정(정규성·등분산)
+     3) 통계 방법 제안 — 왜 그 방법인지, 어떤 전제 위에 서는지 함께 기록
+     4) 도구 자동 선택(그래프 종류까지)   5) 결과·한계·해석
+     6) 실험노트·보고서·원고·그림으로 보내기
+   핵심: AI가 통계를 임의로 고르지 않는다. 검정 결과에 따른 규칙으로 고르고, 고른 이유와 전제를 남긴다.
+   근거: Altman DG & Bland JM. BMJ 1995;310:170 (정규성과 검정 선택) ·
+        Nakagawa S & Cuthill IC. Biol Rev 2007;82:591 (효과크기 보고) ·
+        Lazic SE. BMC Neurosci 2010;11:5 (반복의 단위) ·
+        Cumming G. Psychol Sci 2014;25:7 (신뢰구간 중심 보고) */
+(function () {
+  'use strict';
+  var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
+  if (!H) return;
+  var esc = H.esc || function (x) {
+    return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  };
+  var S = { raw: '', tbl: null, dx: null, plan: null, res: null, name: '' };
+  var f = function (v, d) { return v == null || !isFinite(v) ? '–' : (+v).toFixed(d == null ? 3 : d) };
+  var pf = function (p) { return !isFinite(p) ? '–' : (p < 0.0001 ? '<0.0001' : p.toFixed(4)) };
+
+  /* ---------- 1) 자료 읽기와 구조 파악 ---------- */
+  function parse(text) {
+    var lines = String(text || '').replace(/\r/g, '').split('\n').filter(function (l) { return l.trim() !== '' });
+    if (lines.length < 2) return null;
+    var sep = (lines[0].match(/\t/g) || []).length >= (lines[0].match(/,/g) || []).length ? '\t' : ',';
+    var rows = lines.map(function (l) { return l.split(sep).map(function (c) { return c.trim().replace(/^"|"$/g, '') }) });
+    var w = Math.max.apply(null, rows.map(function (r) { return r.length }));
+    rows.forEach(function (r) { while (r.length < w) r.push('') });
+    /* 첫 줄이 머리글인지: 숫자가 아닌 칸이 과반이면 머리글로 본다 */
+    var head = rows[0], numish = head.filter(function (c) { return c !== '' && isFinite(Number(c)) }).length;
+    var hasHead = numish < Math.max(1, head.length / 2);
+    var cols = hasHead ? head.map(function (c, i) { return c || ('열' + (i + 1)) }) : head.map(function (_, i) { return '열' + (i + 1) });
+    var body = hasHead ? rows.slice(1) : rows;
+    return { cols: cols, body: body, sep: sep, hasHead: hasHead };
+  }
+
+  function diagnose(tbl) {
+    var cols = tbl.cols, body = tbl.body, n = body.length;
+    var info = cols.map(function (name, i) {
+      var vals = body.map(function (r) { return (r[i] || '').trim() });
+      var miss = vals.filter(function (v) { return v === '' || /^(na|nan|nd|n\/a|null|-)$/i.test(v) }).length;
+      var nums = vals.filter(function (v) { return v !== '' && isFinite(Number(v)) }).map(Number);
+      var uniq = [...new Set(vals.filter(function (v) { return v !== '' }))];
+      var numeric = nums.length >= (n - miss) * 0.9 && nums.length > 0;
+      var o = { i: i, name: name, miss: miss, uniq: uniq.length, levels: uniq.slice(0, 12), numeric: numeric, n: n - miss };
+      if (numeric) {
+        var m = nums.reduce(function (a, b) { return a + b }, 0) / nums.length;
+        var sd = nums.length > 1 ? Math.sqrt(nums.reduce(function (a, b) { return a + (b - m) * (b - m) }, 0) / (nums.length - 1)) : 0;
+        var srt = nums.slice().sort(function (a, b) { return a - b });
+        o.mean = m; o.sd = sd; o.min = srt[0]; o.max = srt[srt.length - 1];
+        o.med = srt.length % 2 ? srt[(srt.length - 1) / 2] : (srt[srt.length / 2 - 1] + srt[srt.length / 2]) / 2;
+        /* 1.5 IQR 밖 */
+        var q = function (p) { var k = (srt.length - 1) * p, lo = Math.floor(k), hi = Math.ceil(k); return srt[lo] + (srt[hi] - srt[lo]) * (k - lo) };
+        var q1 = q(0.25), q3 = q(0.75), iqr = q3 - q1;
+        o.out = nums.filter(function (v) { return v < q1 - 1.5 * iqr || v > q3 + 1.5 * iqr }).length;
+        o.vals = nums;
+      }
+      return o;
+    });
+    /* 군 열 후보: 글자이고 수준이 2~10개. 수준이 적은 쪽이 군일 가능성이 높다
+       (개체 id 는 수준이 많고 각 수준이 조건 수만큼 반복된다). */
+    var cats = info.filter(function (c) { return !c.numeric && c.uniq >= 2 });
+    var gcand = cats.filter(function (c) { return c.uniq <= 10 }).slice().sort(function (a, b) { return a.uniq - b.uniq });
+    /* 개체 id 후보: 수준이 군 수보다 많고, 모든 수준이 같은 횟수로 반복 */
+    var gl = gcand[0] ? gcand[0].uniq : 0;
+    var idcand = cats.filter(function (c) {
+      if (gcand[0] && c.i === gcand[0].i) return false;
+      var cnt = {}, vals = body.map(function (r) { return (r[c.i] || '').trim() });
+      vals.forEach(function (v) { if (v) cnt[v] = (cnt[v] || 0) + 1 });
+      var ks = Object.keys(cnt);
+      if (ks.length < 2 || ks.length <= gl) return false;
+      var first = cnt[ks[0]];
+      return first >= 2 && ks.every(function (k) { return cnt[k] === first });
+    });
+    var vcand = info.filter(function (c) { return c.numeric && c.n >= 3 });
+    /* 넓은 형식 판단: 군 열이 없고 숫자 열이 2개 이상이면 열마다 한 군일 수 있다 */
+    var wide = !gcand.length && vcand.length >= 2;
+    return {
+      cols: info, n: n, group: gcand[0] || null, groups: gcand, value: vcand[0] || null, values: vcand,
+      id: idcand[0] || null, wide: wide,
+      missTotal: info.reduce(function (a, c) { return a + c.miss }, 0)
+    };
+  }
+
+  /* 군별로 값을 모은다 */
+  function byGroup(tbl, dx, gi, vi) {
+    var g = {}, order = [];
+    tbl.body.forEach(function (r) {
+      var k = (r[gi] || '').trim(), v = Number((r[vi] || '').trim());
+      if (!k || !isFinite(v)) return;
+      if (!g[k]) { g[k] = []; order.push(k) }
+      g[k].push(v);
+    });
+    return order.map(function (k) { return { name: k, v: g[k] } });
+  }
+
+  /* ---------- 2) 전제조건 검정 ---------- */
+  function assumptions(gs) {
+    var st = H.stats, out = { shapiro: [], levene: null, minN: Infinity, normal: true, equalVar: true, note: [] };
+    gs.forEach(function (g) {
+      out.minN = Math.min(out.minN, g.v.length);
+      if (g.v.length >= 3) {
+        try {
+          var r = st.shapiro(g.v);
+          out.shapiro.push({ name: g.name, W: r.W, p: r.p, n: g.v.length });
+          if (isFinite(r.p) && r.p < 0.05) out.normal = false;
+        } catch (e) { }
+      } else out.shapiro.push({ name: g.name, W: NaN, p: NaN, n: g.v.length });
+    });
+    if (out.minN < 4) { out.note.push('군당 n이 ' + out.minN + '개라 정규성 검정 자체가 거의 힘을 못 냅니다 — "정규성 통과"를 근거로 쓰지 마세요.'); }
+    if (gs.length >= 2) {
+      try { var l = H.stats.levene(gs); out.levene = l; if (isFinite(l.p) && l.p < 0.05) out.equalVar = false; } catch (e) { }
+    }
+    return out;
+  }
+
+  /* ---------- 3) 방법 선택 (규칙 기반) ---------- */
+  /* 대응 검정용: mat[개체][조건] */
+  function mat(gs) {
+    var n = Math.min.apply(null, gs.map(function (g) { return g.v.length })), out = [];
+    for (var i = 0; i < n; i++) out.push(gs.map(function (g) { return g.v[i] }));
+    return out;
+  }
+  function choose(gs, as, paired) {
+    var k = gs.length, why = [], pre = [], alt = [];
+    var small = as.minN < 5, nonNormal = !as.normal;
+    var pick, run, chart = 'grouped';
+    if (k === 2 && paired) {
+      if (nonNormal || small) {
+        pick = 'Wilcoxon 부호순위 검정';
+        why.push('짝지은 두 조건이고, 차이값이 정규분포에서 벗어났거나(n' + (small ? '도 작아서' : ' Shapiro p<0.05') + ') 순위 기반이 안전합니다');
+        pre.push('짝이 올바르게 맞춰져 있을 것', '차이값의 분포가 대칭일 것');
+        run = function () { return H.stats.wilcoxon(gs[0].v, gs[1].v) };
+        alt.push('대응 t 검정 (차이값이 정규분포라고 볼 수 있을 때)');
+      } else {
+        pick = '대응 t 검정';
+        why.push('같은 개체의 전후·짝지은 두 조건이고, 차이값이 정규성 검정을 통과했습니다');
+        pre.push('짝이 올바르게 맞춰져 있을 것', '차이값이 정규분포를 따를 것');
+        run = function () { return H.stats.pairedT(gs[0].v, gs[1].v) };
+        alt.push('Wilcoxon 부호순위 (정규성이 의심될 때)');
+      }
+    } else if (k === 2) {
+      if (nonNormal || small) {
+        pick = 'Mann–Whitney U 검정';
+        why.push(small ? '군당 n이 ' + as.minN + '개로 작아 정규성을 가정하기 어렵습니다' : '한 군 이상에서 Shapiro–Wilk p<0.05 — 정규분포로 보기 어렵습니다');
+        pre.push('두 군이 서로 독립일 것', '같은 척도로 쟀을 것');
+        run = function () { return H.stats.mannWhitney(gs[0].v, gs[1].v) };
+        alt.push('Welch t 검정 (정규성을 가정할 수 있을 때)');
+      } else {
+        pick = 'Welch t 검정';
+        why.push('독립된 두 군이고 정규성 검정을 통과했습니다. ' + (as.equalVar ? '등분산도 통과했지만, Welch는 등분산이 맞아도 손해가 거의 없어 기본으로 씁니다' : 'Levene p<0.05로 분산이 달라 Welch가 맞습니다'));
+        pre.push('두 군이 서로 독립일 것', '각 군이 대략 정규분포일 것');
+        run = function () { return H.stats.welch(gs[0].v, gs[1].v) };
+        alt.push('Mann–Whitney U (정규성이 의심될 때)');
+      }
+    } else if (k >= 3 && paired) {
+      if (nonNormal || small) {
+        pick = 'Friedman 검정';
+        why.push('같은 개체를 세 번 이상 반복해 쟀고, 정규성을 가정하기 어렵습니다');
+        pre.push('모든 개체가 모든 조건을 다 거쳤을 것');
+        run = function () { return H.stats.friedman(mat(gs)) };
+        alt.push('반복측정 분산분석 (정규성·구형성을 가정할 수 있을 때)');
+      } else {
+        pick = '반복측정 분산분석';
+        why.push('같은 개체를 세 번 이상 반복해 쟀고 정규성 검정을 통과했습니다');
+        pre.push('모든 개체가 모든 조건을 거쳤을 것', '구형성(조건 간 차이의 분산이 비슷)');
+        run = function () { return H.stats.rmAnova(mat(gs)) };
+        alt.push('Friedman 검정 (정규성이 의심될 때)');
+      }
+    } else if (k >= 3) {
+      if (nonNormal || small) {
+        pick = 'Kruskal–Wallis 검정';
+        why.push(small ? '군당 n이 작아(' + as.minN + '개) 순위 기반이 안전합니다' : '한 군 이상에서 정규성 검정을 통과하지 못했습니다');
+        pre.push('군들이 서로 독립일 것');
+        run = function () { return H.stats.kruskal(gs) };
+        alt.push('일원분산분석 + Tukey (정규성을 가정할 수 있을 때)');
+      } else if (!as.equalVar) {
+        pick = 'Welch 분산분석';
+        why.push('세 군 이상이고 정규성은 통과했지만 Levene p<0.05로 분산이 다릅니다');
+        pre.push('군들이 서로 독립일 것', '각 군이 대략 정규분포일 것');
+        run = function () { return H.stats.welchAnova ? H.stats.welchAnova(gs) : H.stats.oneway(gs) };
+        alt.push('일원분산분석 (등분산이 맞을 때)');
+      } else {
+        pick = '일원분산분석 + Tukey 사후검정';
+        why.push('독립된 세 군 이상이고 정규성·등분산 검정을 모두 통과했습니다');
+        pre.push('군들이 서로 독립일 것', '각 군이 대략 정규분포일 것', '군 간 분산이 비슷할 것');
+        run = function () { return H.stats.oneway(gs) };
+        alt.push('Kruskal–Wallis (정규성이 의심될 때)');
+      }
+    }
+    if (as.minN < 3) why.push('군당 n이 3보다 작아 어떤 검정을 써도 p값을 믿기 어렵습니다 — 기술통계(값 그대로)만 보고하는 편이 정직합니다');
+    return { name: pick, why: why, pre: pre, alt: alt, run: run, chart: chart, paired: !!paired, k: k };
+  }
+
+  /* 사후검정 */
+  function posthoc(gs, plan) {
+    if (plan.k < 3) return null;
+    try {
+      if (/분산분석/.test(plan.name)) {
+        /* _stat.posthoc 는 {name,vals,n,mean,sd} 형태를 받고 {i,j,t,df,p} 로 돌려준다 */
+        var gg = gs.map(function (g) {
+          var m = g.v.reduce(function (x, y) { return x + y }, 0) / g.v.length;
+          var sd = g.v.length > 1 ? Math.sqrt(g.v.reduce(function (x, y) { return x + (y - m) * (y - m) }, 0) / (g.v.length - 1)) : 0;
+          return { name: g.name, vals: g.v, v: g.v, n: g.v.length, mean: m, sd: sd, sem: g.v.length > 1 ? sd / Math.sqrt(g.v.length) : 0 };
+        });
+        var r = H.illust._stat.posthoc ? H.illust._stat.posthoc(gg, 'tukey') : null;
+        var rows = (r && (r.comps || r.rows) || []).map(function (c) {
+          return { a: gs[c.i] ? gs[c.i].name : c.i, b: gs[c.j] ? gs[c.j].name : c.j, p: c.padj != null ? c.padj : c.p, t: c.t };
+        });
+        return rows.length ? { kind: 'Tukey HSD', rows: rows } : null;
+      }
+      /* 비모수 검정 뒤에는 쌍별 Mann–Whitney + Holm 보정 (전체 검정과 같은 가정 위에 서도록) */
+      var raw = [];
+      for (var i = 0; i < gs.length; i++) for (var j = i + 1; j < gs.length; j++) {
+        var m = H.stats.mannWhitney(gs[i].v, gs[j].v);
+        raw.push({ a: gs[i].name, b: gs[j].name, p: m.p, U: m.U });
+      }
+      if (!raw.length) return null;
+      /* Holm: p 작은 쪽부터 (m-i) 를 곱하고 단조 증가하도록 */
+      var ord = raw.slice().sort(function (x, y) { return x.p - y.p }), m0 = ord.length, prev = 0;
+      ord.forEach(function (x, i2) { var v = Math.min(1, x.p * (m0 - i2)); prev = Math.max(prev, v); x.padj = prev; });
+      return { kind: '쌍별 Mann–Whitney + Holm 보정', rows: raw.map(function (x) { return { a: x.a, b: x.b, p: x.padj, praw: x.p } }) };
+    } catch (e) { return null }
+  }
+
+  /* 효과크기 */
+  function effect(gs, plan) {
+    var mAll = function (x) { return x.reduce(function (p, c) { return p + c }, 0) / x.length };
+    if (gs.length >= 3) {
+      var all = [].concat.apply([], gs.map(function (g) { return g.v })), N = all.length, gm = mAll(all);
+      if (/Kruskal|Friedman/.test(plan.name)) {
+        /* 순위 기반: ε² = (H − k + 1) / (N − k) */
+        var r0 = {}; try { r0 = plan.run() || {} } catch (e) { }
+        var Hv = r0.H, k0 = gs.length;
+        if (!isFinite(Hv)) return null;
+        var eps = (Hv - k0 + 1) / (N - k0);
+        return { name: 'ε² (순위 기반 설명력)', val: eps, text: '군 구분이 순위 흩어짐의 ' + (Math.max(0, eps) * 100).toFixed(1) + '%를 설명 (' + (eps < 0.06 ? '작음' : eps < 0.14 ? '중간' : '큼') + ')' };
+      }
+      var ssb = 0, sst = 0;
+      gs.forEach(function (g) { var m2 = mAll(g.v); ssb += g.v.length * (m2 - gm) * (m2 - gm) });
+      all.forEach(function (v) { sst += (v - gm) * (v - gm) });
+      if (!(sst > 0)) return null;
+      var eta = ssb / sst;
+      return { name: 'η² (설명 분산 비율)', val: eta, text: '군 차이가 전체 흩어짐의 ' + (eta * 100).toFixed(1) + '%를 설명 (' + (eta < 0.06 ? '작음' : eta < 0.14 ? '중간' : '큼') + ')' };
+    }
+    if (gs.length !== 2) return null;
+    var a = gs[0].v, b = gs[1].v;
+    var m = function (x) { return x.reduce(function (p, c) { return p + c }, 0) / x.length };
+    var sd = function (x) { var mm = m(x); return Math.sqrt(x.reduce(function (p, c) { return p + (c - mm) * (c - mm) }, 0) / (x.length - 1)) };
+    if (/Mann|Wilcoxon/.test(plan.name)) {
+      /* 순위 기반: 확률우위(A가 B보다 클 확률) */
+      var win = 0, tie = 0;
+      a.forEach(function (x) { b.forEach(function (y) { if (x > y) win++; else if (x === y) tie++ }) });
+      var A = (win + tie / 2) / (a.length * b.length);
+      return { name: '확률우위 (common language effect size)', val: A, text: '두 군에서 한 개체씩 뽑았을 때 ' + esc(gs[0].name) + '가 더 클 확률 ' + (A * 100).toFixed(0) + '%' };
+    }
+    var n1 = a.length, n2 = b.length, s1 = sd(a), s2 = sd(b);
+    var sp = Math.sqrt(((n1 - 1) * s1 * s1 + (n2 - 1) * s2 * s2) / (n1 + n2 - 2));
+    var d = (m(b) - m(a)) / sp;
+    var g = d * (1 - 3 / (4 * (n1 + n2) - 9));
+    return { name: "Hedges' g (작은 표본 보정 Cohen's d)", val: g, text: '평균 차이가 합동 표준편차의 ' + f(Math.abs(g), 2) + '배 (' + (Math.abs(g) < 0.2 ? '아주 작음' : Math.abs(g) < 0.5 ? '작음' : Math.abs(g) < 0.8 ? '중간' : '큼') + ')' };
+  }
+
+
+  /* ---------- 4·5) 실행 · 결과 · 한계 ---------- */
+  function runPlan() {
+    var gs = S.gs, plan = S.plan;
+    if (!gs || !plan || !plan.run) return null;
+    var r = {}; try { r = plan.run() || {} } catch (e) { r = { err: String(e && e.message || e) } }
+    var ph = posthoc(gs, plan), ef = effect(gs, plan);
+    if (r.flat) r.flatNote = '짝지은 차이가 모든 쌍에서 똑같습니다 (차이 ' + f(r.diff, 3) + '). 흩어짐이 0이라 t 값과 p를 계산할 수 없습니다 — 자료를 다시 확인하거나, 차이 자체를 그대로 보고하세요.';
+    var stat = isFinite(r.t) ? { k: 't', v: r.t } : isFinite(r.F) ? { k: 'F', v: r.F } : isFinite(r.H) ? { k: 'H', v: r.H }
+      : isFinite(r.U) ? { k: 'U', v: r.U } : isFinite(r.W) ? { k: 'W', v: r.W } : isFinite(r.chi2) ? { k: 'χ²', v: r.chi2 } : null;
+    S.res = { r: r, ph: ph, ef: ef, stat: stat, at: Date.now() };
+    return S.res;
+  }
+
+  /* 결과의 한계 — 지금 자료에 실제로 해당되는 것만 */
+  function limits() {
+    var gs = S.gs, as = S.as, plan = S.plan, res = S.res, dx = S.dx, out = [];
+    if (!gs || !plan) return out;
+    if (as.minN < 3) out.push('군당 n이 ' + as.minN + '개입니다. 이 수로는 분산을 추정할 수 없어 p값이 거의 임의의 값이 됩니다 — 값 자체와 그림만 보고하세요.');
+    else if (as.minN < 5) out.push('군당 n이 ' + as.minN + '개로 작습니다. 정규성·등분산 검정도 힘이 약해 "통과"가 정규성을 보장하지 않습니다.');
+    if (!as.normal) out.push('정규성 검정에서 벗어난 군이 있어 순위 기반 검정을 골랐습니다. 평균±SD보다 중앙값·사분위로 보고하는 편이 맞습니다.');
+    if (!as.equalVar) out.push('군 간 분산이 다릅니다 (Levene p=' + pf(as.levene && as.levene.p) + '). 분산 차이 자체가 생물학적 의미일 수 있으니 함께 보고하세요.');
+    var out1 = (dx.values || []).filter(function (c) { return c.out }).slice(0, 2);
+    if (out1.length) out.push('1.5 IQR 밖 값이 ' + out1.map(function (c) { return c.name + ' ' + c.out + '개' }).join(', ') + ' 있습니다. 빼기로 정한 기준이 실험 전에 있었는지 확인하세요 — 결과를 보고 빼면 안 됩니다.');
+    if (dx.missTotal) out.push('빈 칸이 ' + dx.missTotal + '개 있습니다. 왜 비었는지(측정 실패·검출한계·탈락)에 따라 처리가 달라지고, 그에 따라 결론도 달라질 수 있습니다.');
+    if (plan.k > 2 && res && res.ph) out.push('세 군 이상이라 사후검정(' + res.ph.kind + ')으로 다중비교를 보정했습니다. 보정 전 p값을 쓰면 거짓양성이 늘어납니다.');
+    if (plan.k > 2 && res && !res.ph) out.push('세 군 이상인데 사후검정 결과를 만들지 못했습니다. 전체 검정만으로는 어느 군끼리 다른지 말할 수 없습니다.');
+    if (res && res.r && isFinite(res.r.p) && res.r.p >= 0.05) out.push('p ≥ 0.05는 "차이가 없다"가 아니라 "이 표본으로는 차이를 보이지 못했다"입니다. 신뢰구간 폭을 함께 보고 얼마나 큰 차이까지 배제되는지 보세요.');
+    if (!S.indep) out.push('같은 접시·같은 동물에서 여러 번 잰 값을 서로 다른 반복으로 셌다면 n이 실제보다 커져 p값이 작아집니다 (pseudoreplication). 생물학적 반복 단위가 무엇인지 확인하세요.');
+    out.push('이 분석은 통계적 차이만 말합니다. 그 차이가 생물학적으로 의미 있는 크기인지는 효과크기와 분야 기준으로 판단하세요.');
+    return out;
+  }
+
+  /* ---------- 보고서 글 ---------- */
+  function report() {
+    var gs = S.gs, as = S.as, plan = S.plan, res = S.res, dx = S.dx, o = [];
+    o.push('# 실험 자료 분석' + (S.name ? ' — ' + S.name : ''));
+    o.push('');
+    o.push('만든 날짜: ' + new Date().toISOString().slice(0, 19).replace('T', ' ') + ' · 사이트 버전 ' + (H.build || '-'));
+    if (H.pctx) { var b = H.pctx.brief(); if (b) { o.push(''); o.push('## 연구 배경'); o.push(''); o.push(b.split('\n').map(function (x) { return '- ' + x }).join('\n')); } }
+    o.push('');
+    o.push('## 1. 자료 구조');
+    o.push('');
+    o.push('| 열 | 종류 | 값 수 | 빈 칸 | 요약 |');
+    o.push('|---|---|---|---|---|');
+    dx.cols.forEach(function (c) {
+      o.push('| ' + c.name + ' | ' + (c.numeric ? '숫자' : '글자') + ' | ' + c.n + ' | ' + c.miss + ' | ' +
+        (c.numeric ? '평균 ' + f(c.mean, 3) + ' · SD ' + f(c.sd, 3) + ' · 범위 ' + f(c.min, 3) + '–' + f(c.max, 3) + (c.out ? ' · IQR 밖 ' + c.out + '개' : '')
+          : '수준 ' + c.uniq + '개: ' + c.levels.slice(0, 6).join(', ')) + ' |');
+    });
+    o.push('');
+    o.push('군 열: **' + (S.gcol ? S.gcol.name : '-') + '** · 값 열: **' + (S.vcol ? S.vcol.name : '-') + '**' + (S.paired ? ' · 대응(짝지은) 구조로 봤습니다' : ' · 독립된 군으로 봤습니다'));
+    o.push('');
+    o.push('## 2. 전제조건 검정');
+    o.push('');
+    o.push('| 군 | n | Shapiro–Wilk W | p |');
+    o.push('|---|---|---|---|');
+    as.shapiro.forEach(function (x) { o.push('| ' + x.name + ' | ' + x.n + ' | ' + f(x.W, 4) + ' | ' + pf(x.p) + ' |'); });
+    o.push('');
+    if (as.levene) o.push('Levene 등분산 검정 (중앙값 기준): F = ' + f(as.levene.F, 4) + ', p = ' + pf(as.levene.p) + ' → ' + (as.equalVar ? '등분산 가정 유지' : '분산이 다르다고 봄'));
+    o.push('');
+    o.push('정규성 판정: ' + (as.normal ? '모든 군이 p ≥ 0.05 (정규성 가정 유지)' : '한 군 이상 p < 0.05 (정규성 가정 기각)'));
+    if (as.note.length) { o.push(''); as.note.forEach(function (x) { o.push('> ' + x) }); }
+    o.push('');
+    o.push('## 3. 고른 통계 방법과 이유');
+    o.push('');
+    o.push('**' + plan.name + '**');
+    o.push('');
+    plan.why.forEach(function (x) { o.push('- 이유: ' + x) });
+    plan.pre.forEach(function (x) { o.push('- 전제: ' + x) });
+    plan.alt.forEach(function (x) { o.push('- 대안: ' + x) });
+    o.push('');
+    o.push('> 이 선택은 위 검정 결과에 따른 **규칙**으로 정했습니다 (정규성·등분산·군 수·대응 여부). AI가 임의로 고른 것이 아닙니다.');
+    o.push('');
+    o.push('## 4. 결과');
+    o.push('');
+    o.push('| 군 | n | 평균 ± SD | 중앙값 |');
+    o.push('|---|---|---|---|');
+    gs.forEach(function (g) {
+      var m = g.v.reduce(function (a, b) { return a + b }, 0) / g.v.length;
+      var sd = g.v.length > 1 ? Math.sqrt(g.v.reduce(function (a, b) { return a + (b - m) * (b - m) }, 0) / (g.v.length - 1)) : 0;
+      var srt = g.v.slice().sort(function (a, b) { return a - b });
+      var med = srt.length % 2 ? srt[(srt.length - 1) / 2] : (srt[srt.length / 2 - 1] + srt[srt.length / 2]) / 2;
+      o.push('| ' + g.name + ' | ' + g.v.length + ' | ' + f(m, 3) + ' ± ' + f(sd, 3) + ' | ' + f(med, 3) + ' |');
+    });
+    o.push('');
+    if (res && res.r) {
+      if (res.r.err) o.push('검정을 실행하지 못했습니다: ' + res.r.err);
+      else if (res.r.flatNote) o.push('> ' + res.r.flatNote);
+      else {
+        o.push((res.stat ? res.stat.k + ' = ' + f(res.stat.v, 4) + ', ' : '') + 'p = ' + pf(res.r.p) +
+          (isFinite(res.r.df) ? ' (자유도 ' + f(res.r.df, 2) + ')' : ''));
+        if (res.ef) { o.push(''); o.push('효과크기 — ' + res.ef.name + ': ' + f(res.ef.val, 3) + '. ' + res.ef.text); }
+        if (res.ph && res.ph.rows && res.ph.rows.length) {
+          o.push('');
+          o.push('사후검정 (' + res.ph.kind + ')');
+          o.push('');
+          o.push('| 비교 | p |');
+          o.push('|---|---|');
+          res.ph.rows.slice(0, 20).forEach(function (x) {
+            var nm = x.a != null && x.b != null ? (x.a + ' vs ' + x.b) : (x.name || x.pair || '비교');
+            o.push('| ' + nm + ' | ' + pf(x.p != null ? x.p : x.padj) + ' |');
+          });
+        }
+      }
+    }
+    o.push('');
+    o.push('## 5. 한계와 해석에서 조심할 것');
+    o.push('');
+    limits().forEach(function (x) { o.push('- ' + x) });
+    o.push('');
+    o.push('---');
+    o.push('통계 도구가 분석을 수행하고 위와 같이 가정을 기록했습니다. **해석과 최종 판단은 연구자가 합니다.**');
+    return o.join('\n');
+  }
+
+  /* ---------- UI ---------- */
+  function cardHtml() {
+    var dx = S.dx;
+    var head = '<div class="card pad" style="margin-bottom:12px"><h3 style="margin:0 0 4px">실험 자료 자동 분석</h3>' +
+      '<p class="muted" style="margin:0 0 10px;font-size:13.5px">결과 파일을 넣으면 <b>구조·결측 확인 → 전제조건 검정 → 방법 제안(이유와 전제 기록) → 실행 → 한계 정리</b> 순서로 진행하고, 실험노트·보고서·원고·그림으로 보냅니다. 통계 방법은 검정 결과에 따른 규칙으로 고르고, 왜 골랐는지 함께 남깁니다.</p>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap">' +
+      '<button class="btn" type="button" id="agPick">파일 고르기 (csv · tsv · txt)</button>' +
+      '<input type="file" id="agFile" accept=".csv,.tsv,.txt" hidden>' +
+      '<button class="btn ghost" type="button" id="agPaste">붙여넣기 칸 열기</button>' +
+      '<button class="btn ghost" type="button" id="agDemo">예시 자료로 보기</button></div>' +
+      '<div id="agPasteBox" hidden style="margin-top:8px"><textarea id="agText" rows="6" style="width:100%" placeholder="군,값&#10;Control,10.2&#10;Control,9.8&#10;Drug,14.1"></textarea>' +
+      '<div class="row" style="margin-top:6px"><button class="btn" type="button" id="agRead">이 자료로 분석</button></div></div>' +
+      '</div>';
+    if (!dx) return head;
+    var sel = function (id, list, cur, allowNone) {
+      return '<select id="' + id + '">' + (allowNone ? '<option value="">(없음)</option>' : '') +
+        list.map(function (c) { return '<option value="' + c.i + '"' + (cur && c.i === cur.i ? ' selected' : '') + '>' + esc(c.name) + '</option>' }).join('') + '</select>';
+    };
+    var step1 = '<div class="card pad" style="margin-bottom:12px"><h4 style="margin:0 0 6px">1 · 자료 구조와 결측</h4>' +
+      '<div style="overflow-x:auto"><table class="tbl vfit"><thead><tr><th>열</th><th>종류</th><th>값</th><th>빈 칸</th><th>요약</th></tr></thead><tbody>' +
+      dx.cols.map(function (c) {
+        return '<tr><td>' + esc(c.name) + '</td><td>' + (c.numeric ? '숫자' : '글자') + '</td><td class="n">' + c.n + '</td>' +
+          '<td class="n"' + (c.miss ? ' style="color:var(--bad-ink)"' : '') + '>' + c.miss + '</td><td>' +
+          (c.numeric ? '평균 ' + f(c.mean, 3) + ' · SD ' + f(c.sd, 3) + ' · ' + f(c.min, 2) + '–' + f(c.max, 2) + (c.out ? ' · <b>IQR 밖 ' + c.out + '개</b>' : '')
+            : '수준 ' + c.uniq + '개: ' + esc(c.levels.slice(0, 6).join(', '))) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      (dx.wide ? '<p class="note-bar" style="margin:8px 0 0;font-size:13px">군 열이 없고 숫자 열이 여러 개입니다. 열마다 한 군인 <b>넓은 형식</b>으로 보입니다 — 아래에서 군 열을 "(없음)"으로 두면 숫자 열들을 각각 한 군으로 봅니다.</p>' : '') +
+      '<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px;align-items:flex-end">' +
+      '<label class="field"><span>군 열</span>' + sel('agG', dx.cols.filter(function (c) { return !c.numeric }), dx.group, true) + '</label>' +
+      '<label class="field"><span>값 열</span>' + sel('agV', dx.values, dx.value) + '</label>' +
+      '<label class="field"><span>개체 id (대응이면)</span>' + sel('agI', dx.cols.filter(function (c) { return !c.numeric }), dx.id, true) + '</label>' +
+      '<label class="field" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="agIndep" checked><span>군마다 서로 다른 개체·접시다 (독립)</span></label>' +
+      '<button class="btn" type="button" id="agGo">여기까지 맞으면 진행</button></div></div>';
+    var rest = '';
+    if (S.gs && S.as && S.plan) {
+      var as = S.as, plan = S.plan, res = S.res;
+      rest += '<div class="card pad" style="margin-bottom:12px"><h4 style="margin:0 0 6px">2 · 전제조건 검정</h4>' +
+        '<div style="overflow-x:auto"><table class="tbl vfit"><thead><tr><th>군</th><th>n</th><th>Shapiro W</th><th>p</th></tr></thead><tbody>' +
+        as.shapiro.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td class="n">' + x.n + '</td><td class="n">' + f(x.W, 4) + '</td><td class="n">' + pf(x.p) + '</td></tr>' }).join('') +
+        '</tbody></table></div>' +
+        '<p style="margin:8px 0 0;font-size:13.5px">정규성: <b>' + (as.normal ? '가정 유지' : '기각 (한 군 이상 p<0.05)') + '</b>' +
+        (as.levene ? ' · 등분산 Levene F=' + f(as.levene.F, 3) + ', p=' + pf(as.levene.p) + ' → <b>' + (as.equalVar ? '가정 유지' : '분산 다름') + '</b>' : '') + '</p>' +
+        (as.note.length ? '<p class="note-bar warn" style="margin:8px 0 0;font-size:13px">' + as.note.map(esc).join('<br>') + '</p>' : '') + '</div>';
+      rest += '<div class="card pad" style="margin-bottom:12px"><h4 style="margin:0 0 6px">3 · 고른 방법과 이유</h4>' +
+        '<p style="margin:0 0 6px;font-size:15px"><b>' + esc(plan.name) + '</b></p>' +
+        '<ul style="margin:0;padding-left:1.1rem;font-size:13.5px">' +
+        plan.why.map(function (x) { return '<li><b>이유</b> — ' + esc(x) + '</li>' }).join('') +
+        plan.pre.map(function (x) { return '<li><b>전제</b> — ' + esc(x) + '</li>' }).join('') +
+        plan.alt.map(function (x) { return '<li class="muted"><b>대안</b> — ' + esc(x) + '</li>' }).join('') +
+        '</ul><p class="muted" style="font-size:12.5px;margin:8px 0 0">검정 결과(정규성·등분산)와 군 수·대응 여부에 따른 규칙으로 골랐습니다. 다른 방법을 쓰려면 위 "대안"을 보고 직접 고르세요.</p></div>';
+      if (res) {
+        rest += '<div class="card pad" style="margin-bottom:12px"><h4 style="margin:0 0 6px">4 · 결과</h4>' +
+          (res.r.err ? '<p class="note-bar warn" style="margin:0">검정을 실행하지 못했어요: ' + esc(res.r.err) + '</p>' :
+            res.r.flatNote ? '<p class="note-bar warn" style="margin:0 0 8px">' + esc(res.r.flatNote) + '</p>' +
+              '<div style="overflow-x:auto"><table class="tbl vfit"><thead><tr><th>군</th><th>n</th><th>평균</th></tr></thead><tbody>' +
+              S.gs.map(function (g) { return '<tr><td>' + esc(g.name) + '</td><td class="n">' + g.v.length + '</td><td class="n">' + f(g.v.reduce(function (a, b) { return a + b }, 0) / g.v.length, 3) + '</td></tr>' }).join('') + '</tbody></table></div>' :
+            '<p style="margin:0 0 8px;font-size:15px">' + (res.stat ? '<b>' + res.stat.k + ' = ' + f(res.stat.v, 4) + '</b> · ' : '') +
+            '<b>p = ' + pf(res.r.p) + '</b>' + (isFinite(res.r.df) ? ' <span class="muted">(자유도 ' + f(res.r.df, 2) + ')</span>' : '') + '</p>' +
+            (res.ef ? '<p style="margin:0 0 8px;font-size:13.5px">효과크기 — ' + esc(res.ef.name) + ': <b>' + f(res.ef.val, 3) + '</b>. ' + esc(res.ef.text) + '</p>' : '') +
+            '<div style="overflow-x:auto"><table class="tbl vfit"><thead><tr><th>군</th><th>n</th><th>평균 ± SD</th></tr></thead><tbody>' +
+            S.gs.map(function (g) {
+              var m = g.v.reduce(function (a, b) { return a + b }, 0) / g.v.length;
+              var sd = g.v.length > 1 ? Math.sqrt(g.v.reduce(function (a, b) { return a + (b - m) * (b - m) }, 0) / (g.v.length - 1)) : 0;
+              return '<tr><td>' + esc(g.name) + '</td><td class="n">' + g.v.length + '</td><td class="n">' + f(m, 3) + ' ± ' + f(sd, 3) + '</td></tr>';
+            }).join('') + '</tbody></table></div>' +
+            (res.ph && res.ph.rows && res.ph.rows.length ? '<p style="margin:10px 0 4px;font-size:13.5px">사후검정 — ' + esc(res.ph.kind) + '</p>' +
+              '<div style="overflow-x:auto"><table class="tbl vfit"><tbody>' + res.ph.rows.slice(0, 12).map(function (x) {
+                var nm = x.a != null && x.b != null ? (x.a + ' vs ' + x.b) : (x.name || x.pair || '비교');
+                return '<tr><td>' + esc(nm) + '</td><td class="n">p = ' + pf(x.p != null ? x.p : x.padj) + '</td></tr>';
+              }).join('') + '</tbody></table></div>' : '')) +
+          '</div>';
+        var lm = limits();
+        rest += '<div class="card pad" style="margin-bottom:12px"><h4 style="margin:0 0 6px">5 · 한계와 해석에서 조심할 것</h4>' +
+          '<ul style="margin:0;padding-left:1.1rem;font-size:13.5px">' + lm.map(function (x) { return '<li style="margin:3px 0">' + esc(x) + '</li>' }).join('') + '</ul></div>';
+        rest += '<div class="card pad" style="margin-bottom:12px"><h4 style="margin:0 0 6px">6 · 다음으로 보내기</h4>' +
+          '<div class="row" style="gap:8px;flex-wrap:wrap">' +
+          '<button class="btn" type="button" id="agChart">이 자료로 그래프 그리기</button>' +
+          '<button class="btn ghost" type="button" id="agNote">실험노트로 저장</button>' +
+          '<button class="btn ghost" type="button" id="agRep">보고서로 저장</button>' +
+          '<button class="btn ghost" type="button" id="agDraft">원고에 넣기</button>' +
+          '<button class="btn ghost" type="button" id="agMd">.md로 내려받기</button></div>' +
+          '<p class="muted" style="font-size:12.5px;margin:8px 0 0">그래프는 일러스트의 데이터 그래프 도구가 열리고 값이 채워집니다 (유의성 표시까지). 보고서·원고·실험노트에는 위의 1~5단계가 그대로 들어갑니다.</p></div>';
+      }
+    }
+    return head + step1 + rest;
+  }
+
+  function draw() {
+    var el = document.getElementById('agBox');
+    if (!el) return;
+    el.innerHTML = cardHtml();
+  }
+
+  function proceed() {
+    var dx = S.dx, tbl = S.tbl;
+    if (!dx) return;
+    var gi = document.getElementById('agG'), vi = document.getElementById('agV'), ii = document.getElementById('agI');
+    var indep = document.getElementById('agIndep');
+    S.indep = !indep || indep.checked;
+    var gIdx = gi && gi.value !== '' ? +gi.value : null, vIdx = vi ? +vi.value : null;
+    S.gcol = gIdx != null ? dx.cols[gIdx] : null;
+    S.vcol = vIdx != null ? dx.cols[vIdx] : null;
+    S.idcol = ii && ii.value !== '' ? dx.cols[+ii.value] : null;
+    if (gIdx != null && vIdx != null) {
+      S.gs = byGroup(tbl, dx, gIdx, vIdx);
+      /* 개체 id 가 있으면 군마다 같은 개체 순서로 다시 맞춘다 (짝이 어긋나면 대응 검정이 엉뚱해진다) */
+      if (S.idcol) {
+        var ids = [], map = {};
+        tbl.body.forEach(function (r) {
+          var sid = (r[S.idcol.i] || '').trim(), gk = (r[gIdx] || '').trim(), v = Number((r[vIdx] || '').trim());
+          if (!sid || !gk || !isFinite(v)) return;
+          if (!map[sid]) { map[sid] = {}; ids.push(sid) }
+          map[sid][gk] = v;
+        });
+        var names = S.gs.map(function (g) { return g.name });
+        var full = ids.filter(function (sid) { return names.every(function (nm) { return isFinite(map[sid][nm]) }) });
+        if (full.length >= 2) {
+          S.gs = names.map(function (nm) { return { name: nm, v: full.map(function (sid) { return map[sid][nm] }) } });
+          S.pairN = full.length; S.pairDrop = ids.length - full.length;
+        }
+      }
+    }
+    else S.gs = dx.values.map(function (c) { return { name: c.name, v: c.vals } });   /* 넓은 형식 */
+    S.gs = S.gs.filter(function (g) { return g.v.length >= 2 });
+    if (S.gs.length < 2) { H.toast('군이 2개 이상 있어야 비교할 수 있어요 (지금 ' + S.gs.length + '개)'); return; }
+    S.paired = !!S.idcol && S.gs.every(function (g) { return g.v.length === S.gs[0].v.length });
+    S.as = assumptions(S.gs);
+    S.plan = choose(S.gs, S.as, S.paired);
+    runPlan();
+    draw();
+  }
+
+  var DEMO = '군,값\nControl,10.2\nControl,9.8\nControl,10.6\nControl,9.9\nControl,10.1\nControl,10.4\n' +
+    'Drug 10,13.8\nDrug 10,14.2\nDrug 10,13.1\nDrug 10,14.6\nDrug 10,13.4\nDrug 10,14.0\n' +
+    'Drug 30,16.9\nDrug 30,17.4\nDrug 30,16.2\nDrug 30,17.8\nDrug 30,16.6\nDrug 30,17.1';
+
+  document.addEventListener('click', async function (e) {
+    var t = e.target;
+    if (!t.closest) return;
+    if (t.closest('#agPick')) { var fi = document.getElementById('agFile'); if (fi) fi.click(); return; }
+    if (t.closest('#agPaste')) { var b = document.getElementById('agPasteBox'); if (b) b.hidden = !b.hidden; return; }
+    if (t.closest('#agDemo')) { H.agent.load(DEMO, '예시 자료'); draw(); return; }
+    if (t.closest('#agRead')) {
+      var ta = document.getElementById('agText');
+      if (!ta || !ta.value.trim()) { H.toast('자료를 붙여넣어 주세요'); return; }
+      if (!H.agent.load(ta.value, '붙여넣은 자료')) { H.toast('표로 읽지 못했어요 — 머리글과 두 줄 이상이 필요해요'); return; }
+      draw(); return;
+    }
+    if (t.closest('#agGo')) { proceed(); return; }
+    if (t.closest('#agChart')) {
+      if (!S.gs) return;
+      var data = S.gs.map(function (g) { return g.name + ': ' + g.v.join(', ') }).join('\n');
+      H.illust.openKind('chart', '', '분석한 자료를 그래프 도구로 옮겼어요. 검정은 ' + (S.plan ? S.plan.name : '') + '으로 골랐습니다 — 그리기를 누르면 유의성 표시까지 들어갑니다.');
+      if (H.illust.setData) H.illust.setData(data);
+      return;
+    }
+    if (t.closest('#agNote')) {
+      var id = (H.uid ? H.uid() : 'ag' + Date.now());
+      await H.col('notes').set(id, {
+        date: new Date().toISOString().slice(0, 10), kind: '분석', title: '자료 분석 — ' + (S.name || '실험 결과'),
+        body: report(), project: (H.proj ? H.proj.current : '') || '', photos: [], files: [], addedAt: Date.now()
+      });
+      H.toast('실험노트에 저장했어요. 실험실 → 실험노트에서 볼 수 있어요.', 6000); return;
+    }
+    if (t.closest('#agRep')) {
+      var id2 = (H.uid ? H.uid() : 'ag' + Date.now());
+      await H.col('reports').set(id2, { title: '자료 분석 — ' + (S.name || '실험 결과'), tool: 'agent', md: report(), at: Date.now(), project: (H.proj ? H.proj.current : '') || '' });
+      H.toast('보고서로 저장했어요.', 5000); return;
+    }
+    if (t.closest('#agDraft')) {
+      if (H.write && H.write.append) {
+        var r2 = await H.write.append('Results', report(), { force: true });
+        if (r2 && r2.dup) H.toast('원고의 결과 절에 비슷한 내용이 이미 있어요.', 5000);
+        else { H.toast('원고 "' + (r2 && r2.title ? r2.title : '새 원고') + '"의 결과 절에 넣었어요.', 6000); H.write.open(); }
+      } else { await H.copy(report()); H.toast('원고 도구를 쓸 수 없어 내용을 복사했어요.', 5000); }
+      return;
+    }
+    if (t.closest('#agMd')) {
+      await H.save('자료분석_' + new Date().toISOString().slice(0, 10) + '.md', new Blob([report()], { type: 'text/markdown' }));
+      H.toast('.md 파일로 저장했어요.', 5000); return;
+    }
+  });
+  document.addEventListener('change', async function (e) {
+    var fi = e.target.closest ? e.target.closest('#agFile') : null;
+    if (!fi || !fi.files || !fi.files[0]) return;
+    var file = fi.files[0]; fi.value = '';
+    try {
+      var text = await file.text();
+      if (!H.agent.load(text, file.name)) { H.toast('표로 읽지 못했어요 — csv·tsv·txt 파일이어야 해요'); return; }
+      draw();
+    } catch (err) { H.toast('파일을 읽지 못했어요'); }
+  });
+  document.addEventListener('hub:view', function (e) { if ((e.detail || '') === 'agent') draw(); });
+
+
+  H.agent = {
+    parse: parse, diagnose: diagnose, byGroup: byGroup, assumptions: assumptions,
+    choose: choose, posthoc: posthoc, effect: effect,
+    get state() { return S },
+    load: function (text, name) { S.raw = text; S.name = name || ''; S.tbl = parse(text); S.dx = S.tbl ? diagnose(S.tbl) : null; S.plan = null; S.res = null; return S.dx }
+  };
+  H.agent.draw = draw;
+  H.agent.report = report;
+  H.agent.limits = limits;
+  H.agent.proceed = proceed;
+  H.agent.runPlan = runPlan;
+  H.agent.demo = DEMO;
 })();
 
 </script>
