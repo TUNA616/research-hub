@@ -261,6 +261,10 @@ table.t td:first-child{font-family:var(--f-mono);font-size:13px;white-space:nowr
 .omnote{font-size:12.5px;color:var(--muted);margin:6px 0 0}
 .omcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0}
 
+.seg.psec{display:flex;gap:4px;flex-wrap:wrap}
+.seg.psec button{flex:1 1 auto;min-width:92px}
+.pjzero{margin:6px 0 0;font-size:12.5px;color:var(--muted);display:flex;gap:4px;flex-wrap:wrap;align-items:baseline}
+.pjzero .linkbtn{font-size:12.5px}
 .pcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px}
 .pcauto{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card-2,transparent)}
 .pcauto b{display:block;font-size:12px;color:var(--muted-ink,#777);font-weight:600}
@@ -1124,14 +1128,14 @@ button.attpill{cursor:pointer;font:inherit;font-size:12px}
   <nav class="nav" id="nav" aria-label="화면 이동">
     <button type="button" data-go="home">홈</button>
     <button type="button" data-go="search">문헌 검색</button>
+    <button type="button" data-go="lookup">DB 조회</button>
     <button type="button" data-go="library">라이브러리<span class="n" id="navLib"></span></button>
     <button type="button" data-go="graph">관계도</button>
     <button type="button" data-go="research">리서치</button>
     <button type="button" data-go="mat">실험실</button>
+    <button type="button" data-go="agent">자료 분석</button>
     <button type="button" data-go="write">원고</button>
     <button type="button" data-go="illust">일러스트레이터</button>
-    <button type="button" data-go="lookup">DB 조회</button>
-    <button type="button" data-go="agent">자료 분석</button>
     <button type="button" data-go="reports">보고서<span class="n" id="navRep"></span></button>
   </nav>
   <span id="quick" class="quick"></span>
@@ -1476,7 +1480,7 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ls={get(k,d){try{const v=localStorage.getItem("hub:"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("hub:"+k,JSON.stringify(v));}catch(e){}}};
-const BUILD_ID="2026-12-02.4cfc585f";
+const BUILD_ID="2026-12-02.f74e67ee";
 const H={u:{$,$$,esc,uid,ls}};
 H.build=BUILD_ID;
 H.embedded=!!(window.claude&&window.claude.use);
@@ -2101,7 +2105,7 @@ H.exportDoc=async function(kind,md,title){
 };
 
 /* ---------- navigation ---------- */
-const VIEWS=["home","search","library","graph","research","mat","write","illust","lookup","agent","reports"];
+const VIEWS=["home","search","lookup","library","graph","research","mat","agent","write","illust","reports"];
 H.view="home";
 H.go=function(v,silent){if(!VIEWS.includes(v))v="home";H.view=v;
   VIEWS.forEach(n=>{const el=$("#v-"+n);if(el)el.hidden=n!==v;});
@@ -2148,13 +2152,15 @@ H.renderHome=function(){
     ${(()=>{const n=["papers","notes","drafts","materials","cells","animals","orders","grants","reports"].reduce((a,c)=>a+((H.col(c)&&H.col(c).list.length)||0),0),at=+ls.get("bkAt",0),d=at?Math.floor((Date.now()-at)/864e5):null;if(H.storage==="cloud"||n<5||(d!=null&&d<14))return "";return `<div class="note-bar warn" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px"><span>${d==null?"아직 백업한 적이 없어요":"마지막 백업이 "+d+"일 전이에요"}. 자료는 이 브라우저에만 있어서, 브라우저 데이터를 지우면 함께 사라져요.</span><button class="btn sm primary" type="button" data-bknow="zip">지금 백업 (ZIP)</button><button class="btn sm ghost" type="button" data-bknow="later">2주 뒤에 다시 알림</button></div>`;})()}
     ${H.lib&&H.lib.recentHtml?H.lib.recentHtml():""}
     <div class="steps">
-      <button class="step" type="button" data-go="search"><span class="mono">1 찾기</span><b>다중 DB 검색</b><span>하위 질의로 나눠 5개 DB에서 찾고, 중복을 합쳐 5계층 점수로 줄 세워요.</span><em class="mono">${ns?ns+"편 찾아 둠":"아직 검색 전"}</em></button>
+      <button class="step" type="button" data-go="search"><span class="mono">1 찾기</span><b>다중 문헌 검색</b><span>하위 질의로 나눠 5개 DB에서 찾고, 중복을 합쳐 5계층 점수로 줄 세워요.</span><em class="mono">${ns?ns+"편 찾아 둠":"아직 검색 전"}</em></button>
       <button class="step" type="button" data-go="search"><span class="mono">2 고르기</span><b>고IF 저널 필터</b><span>IF 기준과 저널 묶음으로 걸러 읽을 논문만 라이브러리에 담아요.</span><em class="mono">저널 ${H.search?H.search.jcount():0}개 선택됨</em></button>
-      <button class="step" type="button" data-go="library"><span class="mono">3 정리하기</span><b>라이브러리</b><span>파일을 넣으면 요약·연구 노트·Figure를 정리하고, 원문을 열어 설명·번역·질문을 해요.</span><em class="mono">${np}편 보관 중</em></button>
-      <button class="step" type="button" data-go="research"><span class="mono">4 연구하기</span><b>리서치 도구</b><span>새 논문을 첨부하거나 라이브러리에서 골라 리뷰, 선별, 가설, 심사를 돌려요.</span><em class="mono">보고서 ${nr}건</em></button>
-      <button class="step" type="button" data-go="agent"><span class="mono">5 분석하기</span><b>자료 분석</b><span>실험 결과 파일을 넣으면 구조·결측을 확인하고, 전제조건을 검정한 뒤 맞는 통계를 이유와 함께 골라 돌리고, 한계까지 정리해 실험노트·원고로 보내요.</span></button>
-      <button class="step" type="button" data-go="write"><span class="mono">6 쓰기</span><b>원고</b><span>섹션별로 쓰고 라이브러리 논문을 바로 인용해요. 원고 하나로 근거 대조·통계 점검·저널 추천을 이어 돌려요.</span><em class="mono">${cols.drafts.list.length?"원고 "+cols.drafts.list.length+"개":"아직 원고 없음"}</em></button>
-      <button class="step" type="button" data-go="illust"><span class="mono">7 그리기</span><b>일러스트레이터</b><span>원고나 한 줄 설명으로 그래피컬 초록, 기전 모식도, 막대그래프를 그려요.</span><em class="mono">그림 ${cols.figs.list.length}개</em></button>
+      <button class="step" type="button" data-go="lookup"><span class="mono">3 조회하기</span><b>DB 조회</b><span>유전자·단백질·화합물·임상시험을 사이트 안에서 바로 조회하고, 결과를 실험노트에 붙여요.</span><em class="mono">DB ${H.lookup?H.lookup.list().length:0}종</em></button>
+      <button class="step" type="button" data-go="library"><span class="mono">4 정리하기</span><b>라이브러리</b><span>파일을 넣으면 요약·연구 노트·Figure를 정리하고, 원문을 열어 설명·번역·질문을 해요.</span><em class="mono">${np}편 보관 중</em></button>
+      <button class="step" type="button" data-go="graph"><span class="mono">5 들여다보기</span><b>관계도</b><span>논문 한 편을 가운데 두고 인용·피인용을 펼치거나, 라이브러리 전체를 주제별 지도로 봐요.</span><em class="mono">${np?np+"편으로 그릴 수 있음":"논문을 먼저 담으세요"}</em></button>
+      <button class="step" type="button" data-go="research"><span class="mono">6 연구하기</span><b>리서치 도구</b><span>새 논문을 첨부하거나 라이브러리에서 골라 리뷰, 선별, 가설, 심사를 돌려요.</span><em class="mono">보고서 ${nr}건</em></button>
+      <button class="step" type="button" data-go="agent"><span class="mono">7 분석하기</span><b>자료 분석</b><span>실험 결과 파일을 넣으면 구조·결측을 확인하고, 전제조건을 검정한 뒤 맞는 통계를 이유와 함께 골라 돌리고, 한계까지 정리해 실험노트·원고로 보내요.</span><em class="mono">${cols.reports.list.filter(r=>r.tool==="agent"||r.tool==="stat").length||0}건 분석함</em></button>
+      <button class="step" type="button" data-go="write"><span class="mono">8 쓰기</span><b>원고</b><span>섹션별로 쓰고 라이브러리 논문을 바로 인용해요. 원고 하나로 근거 대조·통계 점검·저널 추천을 이어 돌려요.</span><em class="mono">${cols.drafts.list.length?"원고 "+cols.drafts.list.length+"개":"아직 원고 없음"}</em></button>
+      <button class="step" type="button" data-go="illust"><span class="mono">9 그리기</span><b>일러스트레이터</b><span>원고나 한 줄 설명으로 그래피컬 초록, 기전 모식도, 막대그래프를 그려요.</span><em class="mono">그림 ${cols.figs.list.length}개</em></button>
     </div>
     ${H.guideHtml()}
     <div id="homeTk"></div>
@@ -11973,6 +11979,19 @@ const pjSw=(cur,attr)=>`<div class="pjsw">${PAL.map(c=>`<button type="button" cl
 const pjStat=n=>{const td=today(),f=c=>HUB.col(c).list.filter(r=>(r.project||"")===n),pl=f("plans"),nt=f("notes").sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))),od=f("orders"),ce=f("cells"),an=f("animals"),ma=f("materials");
   const open=pl.filter(p=>!p.done),next=open.filter(p=>(p.end||p.date)>=td).sort((a,b)=>a.date.localeCompare(b.date))[0],late=open.filter(p=>(p.end||p.date)<td).length;
   return {open:open.length,next,late,notes:nt.length,last:nt[0],wait:od.filter(o=>o.status!=="입고"&&o.status!=="취소").length,orders:od.length,lines:new Set(ce.map(c=>c.line).filter(Boolean)).size,vials:ce.reduce((s,c)=>s+(+c.vials||0),0),strains:new Set(an.map(a=>a.strain).filter(Boolean)).size,heads:an.reduce((s,a)=>s+(+a.count||0),0),mats:ma.length,docs:f("grants").length,evald:f("grants").filter(g=>g.eval).length,drafts:f("drafts").length,papers:f("papers").length,reps:f("reports").length};};
+/* 숫자가 0인 칸은 타일 대신 작은 한 줄로 모은다 — 0만 늘어서 있으면 정보가 아니라 잡음이다 */
+function pjTiles(n,s){
+  const T=[["plan",s.open,"남은 일정"+(s.late?` · 밀림 ${s.late}`:""),s.next?"다음 "+s.next.date.slice(5):"예정 없음"],
+    ["notes",s.notes,"실험노트",s.last?"최근 "+(s.last.date||"").slice(5):"아직 없음"],
+    ["orders",s.wait,"기다리는 발주","전체 "+s.orders+"건"],
+    ["cells",s.lines,"세포주","바이알 "+s.vials+"개"],
+    ["animals",s.strains,"동물 계통",s.heads+"마리"],
+    ["materials",s.mats,"물품","&nbsp;"],
+    ["grant",s.docs,"과제 문서",s.docs?"평가 "+s.evald+"건":"아직 없음"]];
+  const on=T.filter(t=>+t[1]>0),off=T.filter(t=>!(+t[1]>0));
+  return (on.length?`<div class="pjstats">${on.map(t=>`<button type="button" data-pjgo="${t[0]}" data-n="${esc(n)}"><b>${t[1]}</b><span>${t[2]}</span><em>${t[3]}</em></button>`).join("")}</div>`:"")
+    +(off.length?`<p class="pjzero"><span>아직 없음</span>${off.map(t=>`<span style="white-space:nowrap">· <button class="linkbtn" type="button" data-pjgo="${t[0]}" data-n="${esc(n)}">${t[2].split(" · ")[0]}</button></span>`).join("")}</p>`:"");
+}
 /* ---------- project roadmap, GSD style (discuss → plan → execute → verify): phases with must-haves, then goal-backward verification against the lab records ---------- */
 let RM={busy:""};
 const rmEvidence=n=>{const f=c=>HUB.col(c).list.filter(r=>(r.project||"")===n);
@@ -12037,11 +12056,13 @@ async function roadRun(k,id,el){const p=prcol().list.find(x=>x.id===id);if(!p||R
     HUB.toast(n?`할 일 ${n}개를 오늘 날짜로 실험 일정에 넣었어요. 일정에서 날짜를 옮기세요.`:"이미 일정에 있어요",5000);}}
 function projHtml(){const ns=pjNames();
   return `<section class="card pad"><div><h2 style="margin:0 0 6px">프로젝트</h2><p class="muted" style="margin:0;font-size:14px;line-height:1.6">프로젝트마다 이름과 색을 정해 두면 물품, 발주, 세포·동물 기록부, 실험노트, 일정에서 목록으로 골라 넣고, 탭 위쪽의 프로젝트 줄에서 하나만 걸러 볼 수 있어요.</p></div>
-    <div class="mrev" id="pjNew" style="margin-top:12px"><b>프로젝트 추가</b><div class="mgrid"><label>이름<input data-pjn="name" value="${esc(PJ.draft.name)}" placeholder="예: 과제 A, 논문 리비전 실험" maxlength="40"></label><label style="grid-column:span 2">한 줄 설명 (선택)<input data-pjn="memo" value="${esc(PJ.draft.memo)}"></label></div><div><span class="muted" style="font-size:12px">색</span>${pjSw(PJ.draft.color,"data-pjc")}</div><div class="row"><button class="btn primary" type="button" data-pj="add"><i class="pjdot" style="background:${okColor(PJ.draft.color)}"></i>이 색으로 추가</button></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm${PJOPEN?"":" primary"}" type="button" data-pj="open" aria-pressed="${PJOPEN}">${PJOPEN?"추가 그만두기":"＋ 프로젝트 추가"}</button></div>
+    ${!PJOPEN?"":`<div class="mrev" id="pjNew" style="margin-top:12px"><b>프로젝트 추가</b><div class="mgrid"><label>이름<input data-pjn="name" value="${esc(PJ.draft.name)}" placeholder="예: 과제 A, 논문 리비전 실험" maxlength="40"></label><label style="grid-column:span 2">한 줄 설명 (선택)<input data-pjn="memo" value="${esc(PJ.draft.memo)}"></label></div><div><span class="muted" style="font-size:12px">색</span>${pjSw(PJ.draft.color,"data-pjc")}</div><div class="row"><button class="btn primary" type="button" data-pj="add"><i class="pjdot" style="background:${okColor(PJ.draft.color)}"></i>이 색으로 추가</button></div></div>
+`}
     ${ns.length?`<div class="pjcards">${ns.map(n=>{const p=pjFind(n),s=pjStat(n),col_=pjColor(n);
       if(p&&PJ.edit===p.id)return `<div class="pjcard mrev" data-pjedit="${p.id}" style="--pc:${col_}"><div class="mgrid"><label>이름 (바꾸면 기록에도 반영돼요)<input data-pje="name" value="${esc(p.name)}" maxlength="40"></label><label style="grid-column:span 2">한 줄 설명<input data-pje="memo" value="${esc(p.memo||"")}"></label></div><div><span class="muted" style="font-size:12px">색</span>${pjSw(p.color,"data-pjec")}</div><div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-pj="editdone">닫기</button><button class="btn sm" type="button" data-pj="toggle" data-id="${p.id}">${p.done?"다시 진행 중으로":"끝난 프로젝트로 표시"}</button><button class="btn sm ghost danger" type="button" data-pj="del" data-id="${p.id}">등록 지우기</button></div><p class="muted" style="margin:0;font-size:12.5px">등록을 지워도 기록은 그대로 남고, 이름만 '등록 안 됨'으로 보여요.</p></div>`;
       return `<div class="pjcard ${p&&p.done?"done":""}" style="--pc:${col_}"><div class="pjh"><b>${esc(n)}</b>${p?(p.done?`<span class="tag">끝남</span>`:""):`<span class="tag">등록 안 됨</span>`}</div>${p&&p.memo?`<p class="muted" style="margin:0;font-size:13px">${esc(p.memo)}</p>`:""}
-        <div class="pjstats"><button type="button" data-pjgo="plan" data-n="${esc(n)}"><b>${s.open}</b><span>남은 일정${s.late?` · 밀림 ${s.late}`:""}</span><em>${s.next?"다음 "+esc(s.next.date.slice(5)):"예정 없음"}</em></button><button type="button" data-pjgo="notes" data-n="${esc(n)}"><b>${s.notes}</b><span>실험노트</span><em>${s.last?"최근 "+esc((s.last.date||"").slice(5)):"아직 없음"}</em></button><button type="button" data-pjgo="orders" data-n="${esc(n)}"><b>${s.wait}</b><span>기다리는 발주</span><em>전체 ${s.orders}건</em></button><button type="button" data-pjgo="cells" data-n="${esc(n)}"><b>${s.lines}</b><span>세포주</span><em>바이알 ${s.vials}개</em></button><button type="button" data-pjgo="animals" data-n="${esc(n)}"><b>${s.strains}</b><span>동물 계통</span><em>${s.heads}마리</em></button><button type="button" data-pjgo="materials" data-n="${esc(n)}"><b>${s.mats}</b><span>물품</span><em>&nbsp;</em></button><button type="button" data-pjgo="grant" data-n="${esc(n)}"><b>${s.docs}</b><span>과제 문서</span><em>${s.docs?"평가 "+s.evald+"건":"아직 없음"}</em></button></div>
+        ${pjTiles(n,s)}
         ${s.next||s.last?`<div class="pjrecent">${s.next?`<p><span>다음 일정</span>${esc(s.next.date.slice(5)+(s.next.time?" "+s.next.time:"")+" · "+(s.next.title||""))}</p>`:""}${s.last?`<p><span>최근 실험노트</span>${esc((s.last.date||"").slice(5)+" · "+(s.last.title||""))}</p>`:""}</div>`:""}
         <div class="pjlinks"><span class="muted">연결</span><button class="chip" type="button" data-pjlink="drafts" data-n="${esc(n)}">원고<span class="n">${s.drafts}</span></button><button class="chip" type="button" data-pjlink="papers" data-n="${esc(n)}">논문<span class="n">${s.papers}</span></button><button class="chip" type="button" data-pjlink="reports" data-n="${esc(n)}">보고서<span class="n">${s.reps}</span></button></div>
         ${p&&PJ.road===p.id?roadHtml(p):""}<div class="row" style="gap:6px">${p?`<button class="btn sm ${PJ.road===p.id?"":"ghost"}" type="button" data-pj="road" data-id="${p.id}" aria-pressed="${PJ.road===p.id}">${PJ.road===p.id?"로드맵 닫기":"로드맵"+(p.road&&p.road.phases&&p.road.phases.length?` ${p.road.phases.flatMap(x=>x.must||[]).filter(m=>m.done).length}/${p.road.phases.flatMap(x=>x.must||[]).length}`:"")}</button><button class="btn sm ghost" type="button" data-pj="edit" data-id="${p.id}">이름·색 고치기</button>`:`<button class="btn sm" type="button" data-pj="reg" data-n="${esc(n)}">등록하고 색 정하기</button>`}</div></div>`;}).join("")}</div>${linkHtml()}`
@@ -12059,11 +12080,13 @@ async function projClick(e){
   const po=e.target.closest("[data-pjopen]");if(po&&PJ.link){const x=HUB.col(PJ.link.kind).list.find(y=>y.id===po.dataset.pjopen);if(x)LK[PJ.link.kind].open(x);return;}
   if(e.target.closest("[data-pjck]"))return;
   const sw=e.target.closest("[data-pjc]");if(sw){PJ.draft.color=sw.dataset.pjc;draw();return;}
+  const ps=e.target.closest("[data-psec]");if(ps){PSEC=ps.dataset.psec;draw();window.scrollTo({top:0,behavior:"smooth"});return;}
   const se=e.target.closest("[data-pjec]");if(se){const box=se.closest("[data-pjedit]");if(box){await prcol().update(box.dataset.pjedit,{color:se.dataset.pjec});setTimeout(draw,60);}return;}
   const go=e.target.closest("[data-pjgo]");if(go){M.proj=go.dataset.n;M.tab=go.dataset.pjgo;GP.open="";GP.out=null;RS.q="";RS.chip="*";RS.open="";RS.adding=false;M.q="";M.cat="*";save();draw();pjNotify();return;}
   const b=e.target.closest("[data-pj]");if(!b)return;const k=b.dataset.pj;
+  if(k==="open"){PJOPEN=!PJOPEN;draw();if(PJOPEN)setTimeout(()=>{const i=document.querySelector("#pjNew input");if(i)i.focus();},60);return;}
   if(k==="add"){const n=PJ.draft.name.trim();if(!n){HUB.toast("프로젝트 이름을 적어 주세요");return;}if(pjFind(n)){HUB.toast("같은 이름의 프로젝트가 이미 있어요");return;}
-    await prcol().set(uid(),{name:n,color:okColor(PJ.draft.color),memo:PJ.draft.memo.trim(),done:false,addedAt:Date.now()});const used=new Set(prcol().list.map(p=>p.color));PJ.draft={name:"",color:PAL.find(c=>!used.has(c)&&c!==PJ.draft.color)||PAL[0],memo:""};setTimeout(draw,60);HUB.toast("프로젝트를 추가했어요");}
+    await prcol().set(uid(),{name:n,color:okColor(PJ.draft.color),memo:PJ.draft.memo.trim(),done:false,addedAt:Date.now()});PJOPEN=false;const used=new Set(prcol().list.map(p=>p.color));PJ.draft={name:"",color:PAL.find(c=>!used.has(c)&&c!==PJ.draft.color)||PAL[0],memo:""};setTimeout(draw,60);HUB.toast("프로젝트를 추가했어요");}
   else if(k==="reg"){const used=new Set(prcol().list.map(p=>p.color));const id=uid();await prcol().set(id,{name:b.dataset.n,color:PAL.find(c=>!used.has(c))||PAL[0],memo:"",done:false,addedAt:Date.now()});PJ.edit=id;setTimeout(draw,60);}
   else if(k==="linkclose"){PJ.link=null;draw();}
   else if(k==="edit"){PJ.edit=b.dataset.id;draw();}
@@ -12369,7 +12392,11 @@ function icsMonth(){const pl=pcol().list.filter(p=>p.date&&(p.date.slice(0,7)===
 document.addEventListener("change",async e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.nmat||!t.value)return;const r=HUB.col("notes").list.find(x=>x.id===t.dataset.nmat),m=col().list.find(x=>x.id===t.value);t.value="";if(!r||!m)return;
   const line=m.name+([m.vendor,m.catalog&&"cat. no. "+m.catalog,m.lot&&"lot "+m.lot].filter(Boolean).length?" ("+[m.vendor,m.catalog&&"cat. no. "+m.catalog,m.lot&&"lot "+m.lot].filter(Boolean).join(", ")+")":"");
   const cur=String(r.mats||"");if(cur.split("\n").includes(line)){HUB.toast("이미 넣은 물품이에요");return;}await HUB.col("notes").update(r.id,{mats:(cur.trim()?cur.trim()+"\n":"")+line});setTimeout(draw,80);});
-const TABS=[["proj","프로젝트"],["grant","과제 계획·평가"],["materials","재료 및 방법"],["cells","세포 관리 기록부"],["animals","동물 관리 기록부"],["notes","실험노트 (합성, 세포, 동물 등)"],["plan","실험 일정"]];
+/* 프로젝트 탭 안의 소탭 — 성격이 다른 네 가지가 한 줄로 쌓여 길어지던 것을 나눈다 */
+const PSECS=[["cards","프로젝트"],["card","연구 카드"],["plan","재현성·로드맵"]];
+let PSEC="cards",PJOPEN=false;
+const psecBar=()=>`<div class="seg psec" style="margin:0 0 12px">${PSECS.map(([k,n])=>`<button type="button" data-psec="${k}" aria-pressed="${PSEC===k}">${n}</button>`).join("")}</div>`;
+const TABS=[["proj","프로젝트"],["plan","실험 일정"],["notes","실험노트 (합성, 세포, 동물 등)"],["materials","재료 및 방법"],["cells","세포 관리 기록부"],["animals","동물 관리 기록부"],["grant","과제 계획·평가"]];
 /* ---------- 실험 재현성 보고서 ---------- */
 /* 재현성 보고서는 프로젝트를 골라서 만들 수 있다 (화면 위 프로젝트 필터와는 따로 움직인다) */
 let RPSEL=null;
@@ -12397,7 +12424,11 @@ const tabBar=()=>`<div class="mtabrow"><div class="seg mtabs">${TABS.map(([k,n])
 const subSeg=()=>`<div class="seg msub" role="group" aria-label="재료 및 방법 안의 목록"><button type="button" data-mtab="materials" aria-pressed="${M.tab==="materials"}">물품 목록 <span class="mono">${HUB.col("materials").list.filter(inProj).length||""}</span></button><button type="button" data-mtab="orders" aria-pressed="${M.tab==="orders"}">발주 기록 <span class="mono">${HUB.col("orders").list.filter(inProj).length||""}</span></button></div>`;
 function draw(){const V=$("#v-mat");if(!V||HUB.view!=="mat")return;
   if(M.tab==="grant"){const y=window.scrollY;V.innerHTML=`<div class="page">${tabBar()}${grantHtml()}</div>`;window.scrollTo({top:y});return;}
-  if(M.tab==="proj"){V.innerHTML=`<div class="page">${tabBar()}${projHtml()}${HUB.pctx?HUB.pctx.html(M.proj||""):""}${reproHtml()}${HUB.roadmap?HUB.roadmap.html(M.proj||""):""}</div>`;return;}
+  if(M.tab==="proj"){
+    const body=PSEC==="card"?(HUB.pctx?HUB.pctx.html(M.proj||""):"")
+      :PSEC==="plan"?(reproHtml()+(HUB.roadmap?HUB.roadmap.html(M.proj||""):""))
+      :projHtml();
+    V.innerHTML=`<div class="page">${tabBar()}${psecBar()}${body}</div>`;return;}
   if(M.tab==="plan"){V.innerHTML=`<div class="page">${tabBar()}${planHtml()}</div>`;return;}
   if(M.tab!=="materials"){const fo=document.activeElement&&document.activeElement.id==="rQ"?document.activeElement.selectionStart:null;V.innerHTML=`<div class="page">${tabBar()}${recHtml()}</div>`;if(fo!=null){const n=$("#rQ");if(n){n.focus();n.setSelectionRange(fo,fo);}}return;}
   const all=col().list,list=view(),cnt=c=>all.filter(m=>m.category===c).length;
@@ -12553,10 +12584,10 @@ function init(){const V=$("#v-mat");if(!V)return;
   window.addEventListener("hashchange",()=>{if(location.hash==="#mat")draw();});
   HUB.ready.then(()=>{if(HUB.view==="mat")draw();});
 }
-HUB.mat={draw,openTab:(tab,day)=>{if(["proj","grant","materials","cells","animals","orders","notes","plan"].includes(tab))goSub(tab,day||(tab==="plan"?today():""),true);else HUB.go("mat");},noteFields:()=>REC.notes.fields.map(f=>[f[0],f[1],f[2]]),openNote:id=>{HUB.go("mat");setTimeout(()=>gotoNote(id),60);}};
+HUB.mat={draw,openTab:(tab,day,sec)=>{if(tab==="proj"&&sec&&PSECS.some(x=>x[0]===sec))PSEC=sec;if(["proj","grant","materials","cells","animals","orders","notes","plan"].includes(tab))goSub(tab,day||(tab==="plan"?today():""),true);else HUB.go("mat");},noteFields:()=>REC.notes.fields.map(f=>[f[0],f[1],f[2]]),openNote:id=>{HUB.go("mat");setTimeout(()=>gotoNote(id),60);}};
 HUB.proj={names:()=>pjNames(),color:n=>pjColor(n),dot:n=>pjDot(n),get current(){return M.proj||"";},
   set(n){n=n||"";if(M.proj===n)return;M.proj=n;save();if(HUB.view==="mat")draw();pjNotify();},
-  open(){M.tab="proj";save();HUB.go("mat");draw();}};
+  open(sec){M.tab="proj";if(sec&&PSECS.some(x=>x[0]===sec))PSEC=sec;save();HUB.go("mat");draw();}};
 document.addEventListener("hub:proj",()=>{if(HUB.view==="mat")draw();});
 /* ---------- inbox: results sent from 실험도구모음 (same origin, localStorage) ---------- */
 const IBK="researchhub-inbox-v1";
@@ -13310,7 +13341,8 @@ document.addEventListener("DOMContentLoaded",init);
       }).join('') + '</div>' +
       STAGES.map(function (s, i) {
         var mine = st[s.id] || {}, have = s.need.filter(function (n) { return mine[n[0]] }).length;
-        return '<details class="card pad" style="margin:8px 0" ' + (i === cur ? 'open' : '') + '>' +
+        /* 전부 접어 둔다. 지금 단계만 표시를 달아 눈에 띄게 한다 */
+        return '<details class="card pad" style="margin:8px 0">' +
           '<summary><b>' + esc(s.name) + '</b> <span class="muted">' + have + '/' + s.need.length + (have === s.need.length ? ' · 다 모았습니다' : '') + '</span></summary>' +
           '<p style="margin:8px 0 6px;font-size:13.5px">' + esc(s.goal) + '</p>' +
           '<p style="margin:8px 0 4px;font-weight:600;font-size:13.5px">있어야 하는 자료</p>' +
@@ -13491,8 +13523,10 @@ document.addEventListener("DOMContentLoaded",init);
       '<h3 style="margin:0 0 4px">연구 카드 <span class="muted" style="font-weight:400;font-size:13px">' + fl.have + '/' + fl.total + ' 채움</span></h3>' +
       '<p class="muted" style="margin:0 0 10px;font-size:13.5px">이 카드가 <b>문헌 검색·AI 도구·원고 작성</b>에 함께 전달됩니다. 아래 회색 칸은 실험실 기록에서 자동으로 모은 것이고, 흰 칸만 적으면 됩니다' + (proj ? '' : ' (프로젝트를 고르면 그 프로젝트의 카드가 됩니다)') + '.</p>' +
       FIELDS.map(function (f) {
-        return '<label class="field" style="display:block;margin:8px 0"><span style="font-weight:600;font-size:13.5px">' + esc(f[1]) + '</span>' +
-          '<textarea data-pcx="' + f[0] + '" rows="' + f[3] + '" placeholder="' + esc(f[2]) + '" style="width:100%;margin-top:4px">' + esc(m[f[0]] || '') + '</textarea></label>';
+        /* 빈 칸은 두 줄로 작게, 적어 넣은 칸만 원래 높이로 — 비어 있을 때 화면을 덜 차지한다 */
+        var has = !!String(m[f[0]] || '').trim(), rows = has ? f[3] : 2;
+        return '<label class="field" style="display:block;margin:8px 0"><span style="font-weight:600;font-size:13.5px">' + esc(f[1]) + (has ? '' : ' <span class="muted" style="font-weight:400;font-size:12px">비었음</span>') + '</span>' +
+          '<textarea data-pcx="' + f[0] + '" rows="' + rows + '" placeholder="' + esc(f[2]) + '" style="width:100%;margin-top:4px">' + esc(m[f[0]] || '') + '</textarea></label>';
       }).join('') +
       '<div class="pcgrid">' +
       auto('세포주', d.cells.join(', '), '세포 기록부에서') +
@@ -13568,7 +13602,7 @@ document.addEventListener("DOMContentLoaded",init);
   }
   document.addEventListener('click', function (e) {
     var g = e.target.closest ? e.target.closest('[data-pcxgo]') : null;
-    if (g) { if (H.proj && H.proj.open) H.proj.open(); return; }
+    if (g) { if (H.proj && H.proj.open) H.proj.open('card'); else if (H.mat && H.mat.openTab) H.mat.openTab('proj', '', 'card'); return; }
     var sh = e.target.closest ? e.target.closest('[data-pcxshow]') : null;
     if (sh) {
       var proj = (H.proj ? H.proj.current : '') || '';
