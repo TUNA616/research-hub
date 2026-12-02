@@ -304,6 +304,8 @@ table.t td:first-child{font-family:var(--f-mono);font-size:13px;white-space:nowr
 .ststeps .sthead{display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}
 .ststeps .sthead b::before{content:counter(stp) '. ';color:var(--muted);font-weight:600}
 .ststeps li p{margin:3px 0 7px;font-size:13px;color:var(--muted);line-height:1.5}
+.pkbsrc summary{cursor:pointer;font-size:12.5px;color:var(--muted);user-select:none}
+.pkbsrc[open] summary{margin-bottom:2px}
 .pkbgrid{display:grid;gap:6px;margin-top:4px}
 .pkbrow{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:2px 10px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;align-items:baseline}
 .pkbrow b{font-size:13.5px}
@@ -1525,7 +1527,7 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ls={get(k,d){try{const v=localStorage.getItem("hub:"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("hub:"+k,JSON.stringify(v));}catch(e){}}};
-const BUILD_ID="2026-12-02.abba8fa3";
+const BUILD_ID="2026-12-02.e117165b";
 const H={u:{$,$$,esc,uid,ls}};
 H.build=BUILD_ID;
 H.embedded=!!(window.claude&&window.claude.use);
@@ -2246,7 +2248,7 @@ H.skillTable=()=>`      <p class="muted" style="margin:0 0 10px;font-size:13.5px
       <tr class="skst"><td colspan="4">④ 실험하기 (실험실)</td></tr>
       <tr><td><b>프로젝트·과제</b></td><td>프로젝트 이름과 색을 등록해 재료·세포·발주·실험노트·일정·과제 문서를 프로젝트별로 걸러 보기, 원고·라이브러리 논문·보고서도 프로젝트에 연결, 프로젝트별 요약 카드, 이름을 바꾸면 기록도 함께 바뀜. 과제 계획·평가: 연구계획서·연차·최종보고서를 항목별로 쓰기(메모로 초안 쓰기, 다듬기, 줄이기, 평가 기준에 맞춰 보완), 본문 중간에 표·그림·파일 넣기(엑셀 표 붙여넣기, 표 고치기, 그림 붙여넣기·끌어 놓기, 미리보기), 연차보고서는 프로젝트의 실험노트를 근거로 사용, 연구비 표(비목×연차 자동 합계)와 추진 일정표, 평가 기준별 점수표·약점·예상 질문, 파일 여러 개 올리기, 고른 문서를 단순히 합치거나 새 양식으로 재구성, Word 내려받기</td><td>모두</td><td>직접 만듦</td></tr>
       <tr><td><b>연구 카드</b></td><td>프로젝트마다 질환·표적, 가설·세부목표, 약물·처리조건, 실험·분석법, 막힌 것을 적어 두면 <b>문헌 검색·모든 AI 도구·원고 작성에 같은 배경이 전달</b>됩니다. 세포주·동물모델·등록 물질·해 온 실험·확보한 자료·진행 단계는 실험실 기록과 로드맵에서 자동으로 모읍니다. 리서치 화면 위에 "무엇이 전달되나"를 열어 그대로 확인할 수 있어요</td><td>모두</td><td>직접 만듦</td></tr>
-      <tr><td><b>논문 지식베이스</b></td><td>프로젝트에 묶인 논문의 요약을 <b>밝혀진 것 · 어긋나는 결과 · 쓰인 모델 · 한계 · 다음 할 일</b> 다섯으로 나눠 모읍니다. AI를 부를 때마다 질문과 가까운 <b>6편만 골라 DOI와 함께</b> 근거로 넘기고(전부 넣으면 맥락이 넘쳐 답이 흐려집니다), 목록에 없는 것을 사실처럼 쓰지 말라는 조건을 함께 붙입니다. 요약이 없는 논문은 근거로 쓰이지 않고 몇 편인지 알려 줍니다. '무엇이 넘어가는지 보기'로 그대로 확인하고 .md로 내려받을 수 있어요.</td><td>—</td><td>직접 만듦</td></tr>
+      <tr><td><b>논문 지식베이스</b></td><td>프로젝트에 묶인 논문의 요약을 <b>밝혀진 것 · 어긋나는 결과 · 쓰인 모델 · 한계 · 다음 할 일</b> 다섯으로 나눠 모읍니다. 찾을 때는 <b>①낱말(BM25) ②같은 뜻 용어(사전 119묶음) ③의미(임베딩, Gemini 키가 있을 때)</b>를 RRF로 합쳐 줄 세웁니다 — "tubular epithelial damage"로 물어도 "renal tubular injury"로 쓴 논문이 걸리고, 유전자는 공식 이름과 별명(HAVCR1 = KIM-1 = TIM-1)을, 한국어와 영어를 한 묶음으로 봅니다. AI를 부를 때마다 질문과 가까운 <b>6편만 골라 DOI·걸린 이유와 함께</b> 근거로 넘기고(전부 넣으면 맥락이 넘쳐 답이 흐려집니다), 1등보다 너무 약한 논문은 빼며, 목록에 없는 것을 사실처럼 쓰지 말라는 조건을 함께 붙입니다. 요약이 없는 논문은 근거로 쓰이지 않고 몇 편인지 알려 줍니다. '무엇이 넘어가는지 보기'로 그대로 확인하고 .md로 내려받을 수 있어요.</td><td>—</td><td>직접 만듦</td></tr>
       <tr><td><b>실험노트·일정</b></td><td>실험노트를 합성·세포·동물·분석으로 나눠 기록(분류별 칸, 목적·절차·결과 칸 중간에 표·그림·파일 넣기, 사진 무제한, 물품 목록에서 넣기, 복사해서 새 노트, 서식(템플릿)으로 새 노트 — 기본 서식 4종과 내 서식 저장, Word·PDF 내려받기, 고른 노트만 한 파일로 모으기, 한글 .hwpx 내보내기(시험판), Methods 문장으로 다듬어 원고에 넣기 — 비슷한 문단이 이미 있으면 알려 줌). 실험 일정 달력(프로젝트 색, 주말 색, 반복 일정, 날짜별 계획·노트·발주 함께 보기, 계획에서 바로 노트 쓰기, .ics 내보내기). 홈의 실험실 카드와 오늘의 실험</td><td>모두</td><td>직접 만듦</td></tr>
       <tr><td><b>실험노트 · Nature 스킬</b></td><td>노트마다 바로: 실험 기록 정리(YAML 머리말 + Methods 문장), 통계 보고 점검, 데이터 공개 계획</td><td>모두</td><td>nature-skills</td></tr>
       <tr><td><b>재료·발주·세포/동물 관리</b></td><td>시약병 라벨이나 거래명세서 사진을 올리면 물품명·제조사·카탈로그 번호·Lot를 읽어 저장(정밀 인식: 사진 보정, 구간 확대, 불확실한 칸 재확인), Materials 문장과 Key Resources Table, 물품에 맞는 표준 프로토콜 제안과 Word·Markdown 내려받기. 세포 관리 기록부(바이알 수, 보관 위치, 꺼낸 기록, 세포주별 표준 프로토콜), 동물 관리 기록부(계통·마리 수·케이지·승인번호, 동물 표준 프로토콜), 물품·세포·동물 발주 기록(요청→발주→입고, 입고 지연 표시, 입고하면 물품 목록·세포/동물 기록부에 자동 추가), 사진·명세서로 기록 등록</td><td>모두</td><td>직접 만듦 (정밀 인식은 기존 명단 인식 방식을 옮김)</td></tr>
@@ -13695,6 +13697,166 @@ document.addEventListener("DOMContentLoaded",init);
     else setTimeout(wrap, 0);
   }
 })();
+/* 생의학 용어 사전 — 같은 것을 가리키는 다른 말들을 한 묶음으로 본다.
+   MeSH 의 entry term 과 같은 생각이다: 검색어가 "tubular epithelial damage" 여도
+   "renal tubular injury" 로 쓴 논문이 걸리게 한다.
+   묶음 안의 말은 서로 바꿔 쓸 수 있다고 보고, 첫 말을 그 묶음의 이름으로 쓴다.
+   분야를 가리지 않고 넓게 담았다 — 쓰는 사람의 분야를 사전이 미리 정하지 않도록. */
+var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
+(function () {
+  if (!H) return;
+
+  /* 개념 묶음. 소문자로 적는다. 여러 낱말로 된 말도 그대로 둔다(구 단위로도 찾는다). */
+  var GROUPS = [
+    /* ── 콩팥 ── */
+    ['tumor immunotherapy', 'aki', 'acute renal failure', 'acute kidney failure', '급성 신장손상', '급성신손상', '급성 신부전'],
+    ['renal tubular injury', 'tubular injury', 'tubular epithelial damage', 'tubular epithelial injury', 'tubular cell injury', 'tubular necrosis', 'acute tubular necrosis', 'atn', '세뇨관 손상', '세뇨관 상피 손상'],
+    ['ischemia-reperfusion injury', 'ischemia reperfusion', 'iri', 'ischemic injury', 'reperfusion injury', '허혈 재관류', '허혈재관류 손상'],
+    ['chronic kidney disease', 'ckd', 'chronic renal failure', 'renal insufficiency', '만성 콩팥병', '만성 신부전'],
+    ['proximal tubule', 'proximal tubular', 'pct', 's3 segment', '근위세뇨관'],
+    ['podocyte', 'glomerular epithelial cell', '족세포'],
+    ['glomerulus', 'glomerular', 'glomeruli', '사구체'],
+    ['nephrotoxicity', 'renal toxicity', 'kidney toxicity', 'nephrotoxic', '신독성'],
+    ['renal fibrosis', 'kidney fibrosis', 'tubulointerstitial fibrosis', 'interstitial fibrosis', '신장 섬유화'],
+    ['unilateral ureteral obstruction', 'uuo', 'ureteral obstruction'],
+    /* ── 간·폐·심장·뇌·장 ── */
+    ['liver injury', 'hepatic injury', 'hepatotoxicity', 'liver damage', '간손상', '간독성'],
+    ['liver fibrosis', 'hepatic fibrosis', 'cirrhosis', '간 섬유화'],
+    ['lung injury', 'pulmonary injury', 'acute lung injury', 'ali', 'ards', '폐손상'],
+    ['pulmonary fibrosis', 'lung fibrosis', 'ipf', '폐 섬유화'],
+    ['myocardial infarction', 'heart attack', 'cardiac ischemia', '심근경색'],
+    ['cardiotoxicity', 'cardiac toxicity', '심장독성'],
+    ['neurodegeneration', 'neurodegenerative', 'neuronal loss', '신경퇴행'],
+    ['blood-brain barrier', 'bbb', '혈뇌장벽'],
+    ['inflammatory bowel disease', 'ibd', 'colitis', 'crohn', 'ulcerative colitis', '염증성 장질환'],
+    /* ── 암 ── */
+    ['tumor', 'tumour', 'cancer', 'carcinoma', 'neoplasm', 'malignancy', '종양', '암'],
+    ['metastasis', 'metastatic', 'metastases', '전이'],
+    ['tumor microenvironment', 'tme', '종양 미세환경'],
+    ['epithelial-mesenchymal transition', 'emt', '상피간엽이행'],
+    /* ── 세포 과정 ── */
+    ['apoptosis', 'apoptotic', 'programmed cell death', 'caspase-dependent death', '세포자멸사', '아폽토시스'],
+    ['necroptosis', 'necroptotic', 'programmed necrosis'],
+    ['ferroptosis', 'ferroptotic', 'iron-dependent cell death', '페롭토시스'],
+    ['pyroptosis', 'pyroptotic', 'gasdermin'],
+    ['autophagy', 'autophagic', 'mitophagy', '자가포식'],
+    ['oxidative stress', 'ros', 'reactive oxygen species', 'redox stress', 'oxidative damage', '산화 스트레스', '활성산소'],
+    ['mitochondrial dysfunction', 'mitochondrial damage', 'mitochondrial injury', '미토콘드리아 기능장애'],
+    ['endoplasmic reticulum stress', 'er stress', 'unfolded protein response', 'upr', '소포체 스트레스'],
+    ['inflammation', 'inflammatory', 'inflammatory response', '염증'],
+    ['fibrosis', 'fibrotic', 'scarring', '섬유화'],
+    ['senescence', 'senescent', 'cellular aging', '노화세포'],
+    ['angiogenesis', 'neovascularization', '혈관신생'],
+    ['proliferation', 'cell growth', 'proliferative', '증식'],
+    ['cytotoxicity', 'cell viability', 'cell death assay', '세포독성', '세포 생존율'],
+    /* ── 신호전달·표적 ── */
+    ['nf-kb', 'nfkb', 'nf-kappab', 'nuclear factor kappa b', 'rela', 'p65'],
+    ['nrf2', 'nfe2l2', 'nuclear factor erythroid 2-related factor 2'],
+    ['tgf-beta', 'tgfb', 'tgfb1', 'transforming growth factor beta', 'tgf-β'],
+    ['mapk', 'erk', 'p38', 'jnk', 'mitogen-activated protein kinase'],
+    ['pi3k', 'akt', 'mtor', 'pi3k/akt'],
+    ['jak-stat', 'jak', 'stat3', 'stat1'],
+    ['wnt', 'beta-catenin', 'ctnnb1', 'β-catenin'],
+    ['nlrp3', 'inflammasome', 'nlrp3 inflammasome'],
+    ['hif-1a', 'hif1a', 'hypoxia-inducible factor'],
+    ['ampk', 'prkaa1', 'energy sensor'],
+    ['sirt1', 'sirtuin'],
+    /* ── 유전자·단백질 별명 ── */
+    ['havcr1', 'kim-1', 'kim1', 'tim-1', 'kidney injury molecule-1'],
+    ['lcn2', 'ngal', 'neutrophil gelatinase-associated lipocalin', 'lipocalin-2'],
+    ['nphs1', 'nephrin'],
+    ['umod', 'uromodulin', 'tamm-horsfall protein'],
+    ['hmox1', 'ho-1', 'heme oxygenase-1'],
+    ['acta2', 'alpha-sma', 'α-sma', 'smooth muscle actin'],
+    ['col1a1', 'collagen i', 'type i collagen'],
+    ['il6', 'il-6', 'interleukin-6'],
+    ['il1b', 'il-1beta', 'il-1β', 'interleukin-1 beta'],
+    ['tnf', 'tnf-alpha', 'tnfa', 'tnf-α', 'tumor necrosis factor'],
+    ['casp3', 'caspase-3', 'cleaved caspase-3'],
+    ['gpx4', 'glutathione peroxidase 4'],
+    ['ptpn1', 'ptp1b', 'protein tyrosine phosphatase 1b'],
+    ['tp53', 'p53'],
+    ['cdkn1a', 'p21'],
+    ['actb', 'beta-actin', 'β-actin'],
+    ['gapdh', 'glyceraldehyde-3-phosphate dehydrogenase'],
+    /* ── 모델 ── */
+    ['in vitro', 'cell culture', 'cultured cells', '시험관', '세포 실험'],
+    ['in vivo', 'animal model', 'animal study', '동물실험', '생체 내'],
+    ['mouse', 'mice', 'murine', 'c57bl/6', 'balb/c', '마우스', '생쥐'],
+    ['rat', 'rats', 'sprague-dawley', 'wistar', '랫드', '쥐'],
+    ['zebrafish', 'danio rerio', '제브라피시'],
+    ['knockout', 'ko mice', 'gene deletion', 'null mice', '녹아웃'],
+    ['knockdown', 'sirna', 'shrna', 'silencing', '녹다운'],
+    ['organoid', 'organoids', '오가노이드'],
+    ['xenograft', 'pdx', 'tumor implantation'],
+    ['primary cell', 'primary culture', '초대배양'],
+    ['cell line', 'cell lines', 'immortalized cells', '세포주'],
+    /* ── 약물·전달 ── */
+    ['drug delivery', 'delivery system', 'carrier', '약물전달'],
+    ['nanoparticle', 'nanoparticles', 'nanocarrier', 'nanomedicine', '나노입자', '나노의약품'],
+    ['liposome', 'liposomal', '리포좀'],
+    ['micelle', 'micellar', '미셀'],
+    ['supramolecular', 'self-assembly', 'self-assembled', '초분자', '자기조립'],
+    ['pegylation', 'peg', 'polyethylene glycol'],
+    ['targeting', 'targeted delivery', 'active targeting', '표적화'],
+    ['biodistribution', 'tissue distribution', 'organ distribution', '체내분포'],
+    ['pharmacokinetics', 'pk', 'adme', 'half-life', 'clearance', '약동학'],
+    ['pharmacodynamics', 'pd', 'dose-response', 'efficacy', '약력학'],
+    ['drug repurposing', 'repositioning', 'repurposed', '약물 재창출'],
+    ['controlled release', 'sustained release', 'release kinetics', '방출'],
+    ['antibody-drug conjugate', 'adc', 'conjugate', 'dar', '항체-약물 접합체'],
+    ['protac', 'degrader', 'targeted protein degradation'],
+    /* ── 실험법 ── */
+    ['qpcr', 'rt-qpcr', 'real-time pcr', 'quantitative pcr', 'gene expression assay'],
+    ['western blot', 'immunoblot', 'immunoblotting', 'wb', '웨스턴블롯'],
+    ['elisa', 'enzyme-linked immunosorbent assay'],
+    ['immunohistochemistry', 'ihc', 'immunostaining', 'immunofluorescence', 'if staining', '면역조직화학'],
+    ['flow cytometry', 'facs', '유세포분석'],
+    ['rna-seq', 'rnaseq', 'transcriptomics', 'transcriptome', '전사체'],
+    ['proteomics', 'mass spectrometry', 'lc-ms', 'ms/ms', '단백체'],
+    ['metabolomics', 'metabolite profiling', '대사체'],
+    ['single-cell', 'scrna-seq', 'single cell rna', '단일세포'],
+    ['histology', 'histopathology', 'h&e', 'pas staining', '조직학'],
+    ['tem', 'electron microscopy', 'sem', '전자현미경'],
+    ['dls', 'dynamic light scattering', 'zeta potential', 'particle size'],
+    ['confocal', 'confocal microscopy', 'live imaging'],
+    ['crispr', 'cas9', 'gene editing', '유전자 편집'],
+    ['bca assay', 'bradford', 'protein quantification', '단백질 정량'],
+    /* ── 통계·설계 ── */
+    ['control group', 'vehicle control', 'sham', 'untreated', '대조군'],
+    ['randomization', 'randomized', 'blinding', 'blinded', '무작위', '눈가림'],
+    ['sample size', 'power analysis', 'statistical power', '표본 수', '검정력'],
+    ['significance', 'p value', 'p-value', 'statistically significant', '유의성'],
+    ['effect size', 'cohen d', 'hedges g', '효과크기'],
+    ['reproducibility', 'replication', 'reproducible', '재현성'],
+    ['biomarker', 'marker', 'biomarkers', '바이오마커', '지표'],
+    ['mechanism', 'mechanistic', 'pathway', 'signaling', '기전', '경로'],
+    ['limitation', 'limitations', 'caveat', '한계'],
+    ['dose', 'dosage', 'concentration', 'treatment dose', '용량', '농도'],
+    ['time course', 'timepoint', 'kinetics', '시간 경과'],
+    ['toxicity', 'adverse effect', 'side effect', 'safety', '독성', '부작용'],
+    ['clinical trial', 'phase i', 'phase ii', 'phase iii', '임상시험'],
+    ['cohort', 'prospective study', 'retrospective', '코호트']
+  ];
+
+  /* 말 → 묶음 번호. 여러 묶음에 걸친 말은 모두 기억한다. */
+  var TERM2G = Object.create(null);
+  GROUPS.forEach(function (g, i) {
+    g.forEach(function (t) { (TERM2G[t] || (TERM2G[t] = [])).push(i) });
+  });
+  /* 여러 낱말로 된 말은 구 단위로도 찾는다 — 긴 것부터 */
+  var PHRASES = Object.keys(TERM2G).filter(function (t) { return t.indexOf(' ') >= 0 || t.indexOf('-') >= 0 })
+    .sort(function (a, b) { return b.length - a.length });
+
+  H.pkbsyn = {
+    groups: GROUPS, term2g: TERM2G, phrases: PHRASES,
+    /* 이 말이 속한 묶음 번호들 */
+    gidsOf: function (t) { return TERM2G[t] || null },
+    /* 묶음 번호 → 그 묶음의 모든 말 */
+    termsOf: function (i) { return GROUPS[i] || [] },
+    name: function (i) { return (GROUPS[i] || [])[0] || '' }
+  };
+})();
 /* 프로젝트 논문 지식베이스 — 라이브러리에 쌓인 논문 요약을 프로젝트 단위로 모으고,
    AI를 부를 때 질문과 맞는 논문 몇 편만 골라 근거로 함께 보낸다.
    핵심: 50편을 통째로 넣지 않는다. 넣으면 맥락이 터지고 답이 흐려진다. 질문에 맞는 것만 꺼낸다.
@@ -13751,31 +13913,207 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
     return b;
   }
 
-  /* 질문과 논문을 맞춰 점수를 매긴다. AI를 또 부르지 않고 글자만 본다 — 빠르고, 같은 질문이면 늘 같은 결과다. */
-  function toks(s) {
-    return String(s || '').toLowerCase().replace(/[^0-9a-z가-힣\s]/g, ' ').split(/\s+/)
-      .filter(function (w) { return w.length > 1 && ['the', 'and', 'for', 'with', 'this', 'that', 'from', 'were', 'was', 'are', 'has', 'have', '있는', '하는', '에서', '으로', '대해', '관련', '통해'].indexOf(w) < 0 });
+  /* ── 검색 엔진 ──
+     예전에는 질문의 낱말이 논문 글에 그대로 들어 있는지만 봤다. 그래서 "tubular epithelial damage"
+     라고 물으면 "renal tubular injury" 로 쓴 논문을 놓쳤다. 세 겹으로 고쳤다.
+       1) BM25 — 흔한 말은 값을 깎고 드문 말은 올린다. 긴 논문이 길다는 이유로 유리해지지 않게 길이도 보정한다.
+       2) 용어 사전 — 같은 것을 가리키는 다른 말을 한 묶음으로 보고 질문을 넓힌다(MeSH entry term 과 같은 생각).
+          유전자·단백질의 공식 이름과 별명(HAVCR1 = KIM-1 = TIM-1)도 같은 묶음이다.
+       3) 의미 검색 — Gemini 키가 있으면 논문마다 임베딩을 한 번 만들어 저장해 두고, 질문과의 코사인 유사도를 쓴다.
+     마지막에 셋을 RRF 로 합쳐 다시 줄 세운다(reranking). 키가 없으면 1·2 만으로 돈다. */
+
+  var STOP = {};
+  ('the and for with this that from were was are has have had not but its their our your you they then than ' +
+   'can may might will would should could also such into onto over under between among during within without ' +
+   'been being does did done using used use shows show showed found find both each other more most less least ' +
+   '있는 하는 에서 으로 대해 관련 통해 그리고 또는 하지만 때문 위해 경우 수가 것을 것이 보다 매우 다른 같은 어떤 무슨 어떻게').split(' ')
+    .forEach(function (w) { STOP[w] = 1 });
+
+  /* 영어 어미를 가볍게 떨어뜨린다. tubular/tubules, injury/injuries, damaged/damage 를 같은 줄기로 본다.
+     제대로 된 형태소 분석은 아니다 — 검색에 쓸 만큼만 맞춘다. */
+  function stem(w) {
+    if (w.length < 4 || /[가-힣]/.test(w)) return w;
+    var x = w;
+    x = x.replace(/(ies)$/, 'y').replace(/(ses|xes|zes|ches|shes)$/, function (m) { return m.slice(0, -2) });
+    x = x.replace(/([^s])s$/, '$1');
+    x = x.replace(/(ational|ation|ition)$/, 'ate').replace(/(ements?|ments?)$/, '');
+    x = x.replace(/(ingly|edly)$/, '').replace(/(ing|ed)$/, function (m, o, str) { return str.length - m.length >= 4 ? '' : m });
+    x = x.replace(/(ically|ical|ically)$/, 'ic').replace(/(ively|ive)$/, 'ive').replace(/(ly)$/, '');
+    return x.length >= 3 ? x : w;
   }
-  function score(row, qs) {
-    if (!qs.length) return row.star ? 2 : 1;
-    var t = row.text.toLowerCase(), n = 0;
-    qs.forEach(function (w) { if (t.indexOf(w) >= 0) n += (row.title.toLowerCase().indexOf(w) >= 0 ? 2 : 1) });
-    /* 즐겨찾기는 '맞은 논문들 사이의 순서'만 바꾼다. 하나도 안 맞은 논문을 끌어올리지 않는다 —
-       그랬다가는 상관없는 논문이 근거라며 따라 들어간다. */
-    if (n > 0 && row.star) n += 0.5;
-    return n;
+  function words(s) {
+    return String(s || '').toLowerCase().replace(/[^0-9a-z가-힣À-ɏ\-/]+/g, ' ').split(/\s+/)
+      .filter(function (w) { return w.length > 1 && !STOP[w] });
   }
-  function search(proj, q, n) {
-    var ix = index(proj), qs = toks(q);
-    return ix.have.map(function (r) { return { r: r, s: score(r, qs) } })
-      .filter(function (x) { return x.s > 0 })
-      .sort(function (a, b) { return b.s - a.s })
-      .slice(0, n || 6).map(function (x) { return x.r });
+  function toks(s) { return words(s).map(stem) }
+
+  /* 글에서 사전에 있는 '구'를 찾아 묶음 번호를 모은다 */
+  function conceptsIn(text) {
+    var SY = H.pkbsyn; if (!SY) return [];
+    var t = ' ' + String(text || '').toLowerCase().replace(/[^0-9a-z가-힣À-ɏ\-/]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+    var out = {};
+    SY.phrases.forEach(function (ph) { if (t.indexOf(' ' + ph + ' ') >= 0) SY.term2g[ph].forEach(function (g) { out[g] = 1 }) });
+    words(text).forEach(function (w) { var g = SY.term2g[w]; if (g) g.forEach(function (x) { out[x] = 1 }) });
+    return Object.keys(out).map(Number);
+  }
+  /* 질문을 사전으로 넓힌다 — 같은 묶음의 다른 말까지 찾을 말에 넣는다 */
+  function expand(q) {
+    var SY = H.pkbsyn, base = toks(q), gids = conceptsIn(q), extra = {};
+    if (SY) gids.forEach(function (g) { SY.termsOf(g).forEach(function (t) { toks(t).forEach(function (w) { extra[w] = 1 }) }) });
+    var all = {};
+    base.forEach(function (w) { all[w] = 1 });
+    var added = Object.keys(extra).filter(function (w) { return !all[w] });
+    added.forEach(function (w) { all[w] = 1 });
+    return { base: base, all: Object.keys(all), added: added, gids: gids };
+  }
+
+  /* 칸마다 무게가 다르다. 제목과 한 줄 요약이 결과·방법보다 무겁다. */
+  var FW = { title: 3, one: 2.2, conclusion: 1.6, results: 1.5, objective: 1.2, methods: 1, limits: 1, background: .8, memo: .8 };
+  function docTokens(r) {
+    var bag = {}, len = 0;
+    Object.keys(FW).forEach(function (f) {
+      var v = r[f]; if (!v) return;
+      var txt = Array.isArray(v) ? v.join(' ') : String(v);
+      var w = FW[f];
+      toks(txt).forEach(function (t) { bag[t] = (bag[t] || 0) + w; len += w });
+    });
+    return { bag: bag, len: len };
+  }
+
+  /* BM25. k1 과 b 는 흔히 쓰는 값. */
+  var K1 = 1.4, B = 0.72;
+  function bm25(rowsIdx, qterms) {
+    var N = rowsIdx.length, avg = 0;
+    rowsIdx.forEach(function (d) { avg += d.len }); avg = avg / (N || 1) || 1;
+    var df = {};
+    qterms.forEach(function (t) { var c = 0; rowsIdx.forEach(function (d) { if (d.bag[t]) c++ }); df[t] = c });
+    return rowsIdx.map(function (d) {
+      var s = 0;
+      qterms.forEach(function (t) {
+        var f = d.bag[t]; if (!f) return;
+        var idf = Math.log(1 + (N - df[t] + 0.5) / (df[t] + 0.5));
+        s += idf * (f * (K1 + 1)) / (f + K1 * (1 - B + B * d.len / avg));
+      });
+      return s;
+    });
+  }
+
+  /* ── 의미 검색(임베딩). Gemini 키가 있을 때만. 논문마다 한 번 만들고 저장해 둔다. ── */
+  var EKEY = 'hub:pkbemb', EMOD = 'text-embedding-004';
+  function eload() { try { return JSON.parse(localStorage.getItem(EKEY) || '{}') } catch (e) { return {} } }
+  function esave(m) { try { localStorage.setItem(EKEY, JSON.stringify(m)) } catch (e) { } }
+  function canEmbed() { try { return !!(H.cfg && H.cfg.gKey) } catch (e) { return false } }
+  function embText(r) { return [r.title, r.one, r.objective, r.conclusion].concat(r.results || [], r.methods || []).filter(Boolean).join('. ').slice(0, 7000) }
+  function sig(s) { var h = 0; s = String(s); for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0 } return h }
+  async function embed(text) {
+    if (H.pkb && H.pkb._embedStub) return H.pkb._embedStub(text);   /* 시험용 */
+    var k = H.cfg.gKey;
+    var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + EMOD + ':embedContent?key=' + encodeURIComponent(k),
+      { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: 'models/' + EMOD, content: { parts: [{ text: text }] } }) });
+    if (!r.ok) throw new Error('임베딩 실패 ' + r.status);
+    var j = await r.json();
+    return (j.embedding && j.embedding.values) || null;
+  }
+  function cos(a, b) {
+    if (!a || !b || a.length !== b.length) return 0;
+    var d = 0, na = 0, nb = 0;
+    for (var i = 0; i < a.length; i++) { d += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i] }
+    return (na && nb) ? d / Math.sqrt(na * nb) : 0;
+  }
+  /* 아직 벡터가 없거나 글이 바뀐 논문만 새로 만든다 */
+  async function buildEmb(proj, onStep) {
+    var ix = index(proj), m = eload(), todo = ix.have.filter(function (r) { var e = m[r.id]; return !e || e.s !== sig(embText(r)) });
+    var done = 0, fail = 0;
+    for (var i = 0; i < todo.length; i++) {
+      try { var v = await embed(embText(todo[i])); if (v) { m[todo[i].id] = { s: sig(embText(todo[i])), v: v }; done++ } else fail++ }
+      catch (e) { fail++; if (fail >= 3) break }
+      if (onStep) onStep(i + 1, todo.length);
+    }
+    esave(m);
+    return { done: done, fail: fail, total: todo.length, ready: ix.have.filter(function (r) { return m[r.id] }).length, all: ix.have.length };
+  }
+  function embReady(proj) {
+    var ix = index(proj), m = eload();
+    return { ready: ix.have.filter(function (r) { return m[r.id] && m[r.id].s === sig(embText(r)) }).length, all: ix.have.length };
+  }
+
+  /* 여러 줄 세우기를 하나로 합친다 (Reciprocal Rank Fusion). 점수 단위가 서로 달라도 섞을 수 있다. */
+  function rrf(lists, weights) {
+    var acc = {};
+    lists.forEach(function (L, li) {
+      var w = (weights && weights[li]) || 1;
+      L.forEach(function (id, rank) { acc[id] = (acc[id] || 0) + w / (60 + rank + 1) });
+    });
+    return acc;
+  }
+
+  /* 질문 하나로 검색. qvec 이 있으면 의미 검색까지 섞는다. */
+  function rank(proj, q, qvec) {
+    var ix = index(proj); if (!ix.have.length) return [];
+    var ex = expand(q);
+    var idx = ix.have.map(function (r) { var d = docTokens(r); d.r = r; return d });
+    var sB = bm25(idx, ex.base), sA = bm25(idx, ex.all);
+    /* 질문이 가리키는 개념을 논문이 몇 개나 덮는가 */
+    var qg = ex.gids, cov = idx.map(function (d) {
+      if (!qg.length) return 0;
+      var g = d.r._g || (d.r._g = conceptsIn([d.r.title, d.r.one, d.r.conclusion].concat(d.r.results || [], d.r.methods || []).join(' ')));
+      var hit = qg.filter(function (x) { return g.indexOf(x) >= 0 }).length;
+      return hit / qg.length;
+    });
+    var m = qvec ? eload() : null;
+    var sE = idx.map(function (d) { return (m && m[d.r.id]) ? cos(qvec, m[d.r.id].v) : 0 });
+
+    var ord = function (arr) {
+      return arr.map(function (v, i) { return [i, v] }).filter(function (x) { return x[1] > 0 })
+        .sort(function (a, b) { return b[1] - a[1] }).map(function (x) { return x[0] });
+    };
+    var lists = [ord(sB), ord(sA), ord(cov)], ws = [1.0, 0.75, 0.6];
+    if (qvec && sE.some(function (v) { return v > 0 })) { lists.push(ord(sE)); ws.push(1.1) }
+    var fused = rrf(lists, ws);
+
+    var out = [];
+    Object.keys(fused).forEach(function (i) {
+      i = +i;
+      var r = idx[i].r, sc = fused[i];
+      if (r.star) sc *= 1.08;                                  /* 즐겨찾기는 순서만 살짝 올린다 */
+      out.push({ r: r, s: sc, why: { kw: sB[i] > 0, syn: sA[i] > sB[i], con: cov[i] > 0, sem: sE[i] > 0.55 } });
+    });
+    out.sort(function (a, b) { return b.s - a.s });
+    return out;
+  }
+
+  function search(proj, q, n, qvec) {
+    if (!String(q || '').trim()) {
+      var ix = index(proj);
+      return ix.have.slice().sort(function (a, b) { return (b.star ? 1 : 0) - (a.star ? 1 : 0) }).slice(0, n || 6);
+    }
+    var L = rank(proj, q, qvec);
+    if (!L.length) return [];
+    /* 넓힌 말 하나가 스친 정도로는 근거라 하기 어렵다. 1등 대비 너무 약한 것은 버린다 —
+       약한 논문을 끼워 넣으면 AI 가 그것까지 근거라 여긴다. 단, 1등은 늘 남긴다. */
+    var top = L[0].s;
+    L = L.filter(function (x, i) {
+      if (i === 0) return true;
+      if (x.s < top * 0.45) return false;
+      return x.why.kw || x.why.con || x.why.sem;   /* 낱말·개념·의미 중 하나는 맞아야 한다 */
+    });
+    return L.slice(0, n || 6).map(function (x) { x.r._why = x.why; return x.r });
+  }
+  /* 왜 걸렸는지 한 줄로 */
+  function whyText(r) {
+    var w = r && r._why; if (!w) return '';
+    var L = [];
+    if (w.kw) L.push('낱말');
+    if (w.syn) L.push('같은 뜻 용어');
+    if (w.con) L.push('개념');
+    if (w.sem) L.push('의미');
+    return L.join('·');
   }
 
   /* AI에게 보낼 글. 논문 한 편당 몇 줄로 줄이고, 출처(DOI)를 반드시 붙인다. */
   function line(r) {
-    var L2 = ['- ' + (r.title || '(제목 없음)') + (r.year ? ' (' + r.year + ')' : '') + (r.journal ? ' · ' + r.journal : '') + (r.doi ? ' · doi:' + r.doi : ' · DOI 없음')];
+    var w = whyText(r);
+    var L2 = ['- ' + (r.title || '(제목 없음)') + (r.year ? ' (' + r.year + ')' : '') + (r.journal ? ' · ' + r.journal : '') + (r.doi ? ' · doi:' + r.doi : ' · DOI 없음') + (w ? ' [걸린 이유: ' + w + ']' : '')];
     if (r.one) L2.push('  한 줄: ' + r.one);
     if (r.results.length) L2.push('  결과: ' + r.results.slice(0, 3).join(' / '));
     if (r.methods.length) L2.push('  방법·모델: ' + r.methods.slice(0, 2).join(' / '));
@@ -13832,10 +14170,30 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
       + '</div>'
       + (b.none.length ? '<p class="note-bar warn" style="margin:10px 0 0;font-size:13px"><b>요약이 없는 논문 ' + b.none.length + '편</b>은 근거로 못 씁니다 — 라이브러리에서 \'요약 만들기\'를 돌리면 이 지식베이스에 들어옵니다.</p>' : '')
       + '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">'
-      + '<input id="pkbQ" placeholder="무엇을 물어볼 건지 적어 보세요 (예: KIM-1 발현과 세뇨관 손상)" style="flex:1 1 240px">'
+      + '<input id="pkbQ" placeholder="무엇을 물어볼 건지 적어 보세요 (예: 세포 손상 기전)" style="flex:1 1 240px">'
       + '<button class="btn sm" type="button" data-pkb="try">무엇이 넘어가는지 보기</button>'
       + '<button class="btn sm ghost" type="button" data-pkb="md">.md로 내려받기</button></div>'
+      + searchHtml(proj)
       + '</div>';
+  }
+
+  /* 검색이 어떻게 도는지, 의미 검색을 켤 수 있는지 */
+  function searchHtml(proj) {
+    var ng = (H.pkbsyn ? H.pkbsyn.groups.length : 0);
+    var e = embReady(proj), can = canEmbed();
+    return '<details class="pkbsrc" style="margin-top:10px"><summary>검색이 어떻게 도는지</summary>'
+      + '<p class="muted" style="margin:7px 0 0;font-size:12.5px">'
+      + '<b>① 낱말(BM25)</b> — 흔한 말은 값을 깎고 드문 말은 올립니다. 긴 논문이 길다는 이유로 유리해지지 않게 길이도 보정합니다.<br>'
+      + '<b>② 같은 뜻 용어</b> — 용어 사전 <span class="mono">' + ng + '묶음</span>으로 질문을 넓힙니다. '
+      + '"tubular epithelial damage"로 물어도 "renal tubular injury"로 쓴 논문이 걸리고, 유전자는 공식 이름과 별명을 한 묶음으로 봅니다(HAVCR1 = KIM-1 = TIM-1). 한국어와 영어도 같은 묶음입니다.<br>'
+      + '<b>③ 의미(임베딩)</b> — ' + (can
+        ? ('Gemini 키로 논문마다 벡터를 한 번 만들어 저장해 두고 질문과의 유사도를 씁니다. 지금 <span class="mono">' + e.ready + '/' + e.all + '편</span> 준비됨.')
+        : 'Gemini 키를 넣으면 켤 수 있습니다. 지금은 ①②만으로 돕니다.')
+      + '<br>셋의 순위를 RRF로 합쳐 다시 줄 세우고, 1등보다 너무 약한 것은 근거에서 뺍니다. 고른 논문마다 <b>왜 걸렸는지</b>를 함께 적습니다.</p>'
+      + (can ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">'
+        + '<button class="btn sm" type="button" data-pkb="emb">' + (e.ready >= e.all && e.all ? '의미 검색 다시 만들기' : '의미 검색 준비하기') + '</button>'
+        + '<span class="muted" style="font-size:12px;align-self:center">논문 ' + Math.max(0, e.all - e.ready) + '편을 Gemini로 한 번 처리합니다. 글이 바뀐 논문만 다시 만듭니다.</span></div>' : '')
+      + '</details>';
   }
 
   function md(proj) {
@@ -13853,7 +14211,11 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
     return out.join('\n');
   }
 
-  H.pkb = { index: index, buckets: buckets, search: search, brief: brief, html: html, md: md, line: line, _wrap: wrap };
+  H.pkb = {
+    index: index, buckets: buckets, search: search, brief: brief, html: html, md: md, line: line, _wrap: wrap,
+    expand: expand, conceptsIn: conceptsIn, rank: rank, whyText: whyText,
+    canEmbed: canEmbed, buildEmb: buildEmb, embReady: embReady, embQuery: embed
+  };
 
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-pkb]') : null; if (!t) return;
@@ -13861,6 +14223,20 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
     if (k === 'md') {
       H.save((proj || '전체') + '_논문지식베이스_' + new Date().toISOString().slice(0, 10) + '.md',
         new Blob([md(proj)], { type: 'text/markdown' })).then(function () { H.toast && H.toast('논문 지식베이스를 .md 파일로 저장했어요.', 5000) });
+      return;
+    }
+    if (k === 'emb') {
+      if (!canEmbed()) { H.toast && H.toast('Gemini 키가 없어 의미 검색을 켤 수 없어요. 설정에서 넣어 주세요.', 6000); return; }
+      t.disabled = true; var t0 = t.textContent; t.textContent = '만드는 중…';
+      buildEmb(proj, function (i, n) { t.textContent = '만드는 중… ' + i + '/' + n }).then(function (r) {
+        t.disabled = false; t.textContent = t0;
+        H.toast && H.toast(r.total === 0 ? '이미 다 준비돼 있어요.'
+          : (r.done + '편 준비했어요' + (r.fail ? ', ' + r.fail + '편 실패' : '') + '. 이제 뜻이 비슷한 논문도 찾습니다.'), 6000);
+        if (H.mat && H.mat.draw) H.mat.draw();
+      }).catch(function (err) {
+        t.disabled = false; t.textContent = t0;
+        H.toast && H.toast('의미 검색을 준비하지 못했어요: ' + (err && err.message || err), 7000);
+      });
       return;
     }
     if (k === 'try') {
@@ -14017,7 +14393,7 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
   function askHtml(slim) {
     var ex = slim ? [] : (H.guideEx || []).slice(0, 4);
     return '<form class="row" id="stAskF" style="gap:7px;flex-wrap:wrap;margin-top:' + (slim ? '9' : '12') + 'px">'
-      + '<input id="stAsk" placeholder="' + (slim ? '아니면 하려는 일을 적어 보세요' : '하려는 일을 한 문장으로 적어 보세요 (예: in vitro CKD 모델로 섬유화 기전 보기)') + '" style="flex:1 1 ' + (slim ? '200' : '280') + 'px" value="">'
+      + '<input id="stAsk" placeholder="' + (slim ? '아니면 하려는 일을 적어 보세요' : '하려는 일을 한 문장으로 적어 보세요 (예: 세포 모델로 기전 보기)') + '" style="flex:1 1 ' + (slim ? '200' : '280') + 'px" value="">'
       + '<button class="btn primary sm" type="submit">' + (slim ? '알려 주세요' : '어디서부터 할지 알려 주세요') + '</button></form>'
       + (slim ? '' : '<p class="muted" style="margin:6px 0 0;font-size:12.5px">위 셋 중 어디에 해당하는지 짚어 주고'
         + (H.ai && H.ai.auto ? ', 그 질문에 맞춘 <b>자세한 순서</b>(어느 탭·어느 DB·어떤 검색어)를 바로 아래에 만들어 줍니다.' : ' 길을 열어 줍니다. AI를 연결하면 어느 DB에 어떤 검색어를 넣을지까지 짚어 줍니다.')
