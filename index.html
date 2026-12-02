@@ -265,6 +265,29 @@ table.t td:first-child{font-family:var(--f-mono);font-size:13px;white-space:nowr
 .seg.psec button{flex:1 1 auto;min-width:92px}
 .pjzero{margin:6px 0 0;font-size:12.5px;color:var(--muted);display:flex;gap:4px;flex-wrap:wrap;align-items:baseline}
 .pjzero .linkbtn{font-size:12.5px}
+.startbox{margin:0 0 14px}
+.startbox.slim{padding:11px 13px}
+.seg.strail{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.seg.strail button{flex:1 1 auto;min-width:118px;font-size:12.5px;padding:6px 9px;text-align:left}
+.seg.strail button .mono{color:var(--muted);font-size:11px}
+.seg.strail button[aria-pressed=true] .mono{color:inherit;opacity:.8}
+.startgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:860px){.startgrid{grid-template-columns:1fr}}
+.startcard{display:grid;gap:3px;text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;position:relative}
+.startcard:hover{border-color:var(--accent);background:var(--hover)}
+.startcard .stno{position:absolute;top:11px;right:12px;font-size:11px;color:var(--muted)}
+.startcard .stic{font-size:20px;line-height:1.1}
+.startcard b{font-size:14.5px;line-height:1.35;padding-right:22px}
+.startcard .stflow{font-size:12.5px;color:var(--accent);font-weight:600}
+.startcard .sthint{font-size:12.5px;color:var(--muted);line-height:1.45}
+.startcard em{font-style:normal;font-size:11.5px;color:var(--muted);margin-top:2px}
+.ststeps{list-style:none;counter-reset:stp;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.ststeps li{counter-increment:stp;border:1px solid var(--line);border-left:3px solid var(--line);border-radius:10px;padding:9px 11px}
+.ststeps li.now{border-left-color:var(--accent);background:var(--hover)}
+.ststeps li.ok{opacity:.72}
+.ststeps .sthead{display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}
+.ststeps .sthead b::before{content:counter(stp) '. ';color:var(--muted);font-weight:600}
+.ststeps li p{margin:3px 0 7px;font-size:13px;color:var(--muted);line-height:1.5}
 .pkbgrid{display:grid;gap:6px;margin-top:4px}
 .pkbrow{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:2px 10px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;align-items:baseline}
 .pkbrow b{font-size:13.5px}
@@ -1486,7 +1509,7 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ls={get(k,d){try{const v=localStorage.getItem("hub:"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("hub:"+k,JSON.stringify(v));}catch(e){}}};
-const BUILD_ID="2026-12-02.d462005e";
+const BUILD_ID="2026-12-02.14a35e6c";
 const H={u:{$,$$,esc,uid,ls}};
 H.build=BUILD_ID;
 H.embedded=!!(window.claude&&window.claude.use);
@@ -2157,7 +2180,11 @@ H.renderHome=function(){
       <form class="qform" id="homeQ"><label class="sr" for="homeQi">검색 키워드</label><input id="homeQi" type="search" placeholder="예: gut microbiome metabolism" autocomplete="off"><button class="btn primary" type="submit">문헌 검색 GO</button></form></div></section>
     ${(()=>{const n=["papers","notes","drafts","materials","cells","animals","orders","grants","reports"].reduce((a,c)=>a+((H.col(c)&&H.col(c).list.length)||0),0),at=+ls.get("bkAt",0),d=at?Math.floor((Date.now()-at)/864e5):null;if(H.storage==="cloud"||n<5||(d!=null&&d<14))return "";return `<div class="note-bar warn" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px"><span>${d==null?"아직 백업한 적이 없어요":"마지막 백업이 "+d+"일 전이에요"}. 자료는 이 브라우저에만 있어서, 브라우저 데이터를 지우면 함께 사라져요.</span><button class="btn sm primary" type="button" data-bknow="zip">지금 백업 (ZIP)</button><button class="btn sm ghost" type="button" data-bknow="later">2주 뒤에 다시 알림</button></div>`;})()}
     ${H.lib&&H.lib.recentHtml?H.lib.recentHtml():""}
-    <div class="steps">
+    <div id="homeLab"></div>
+    <div id="homeToday"></div>
+    ${H.start?H.start.html():""}
+    ${H.guideHtml()}
+    <div class="steps"${H.start&&!(()=>{try{return localStorage.getItem("hub:startAll")==="1"}catch(e){return false}})()?" hidden":""}>
       <button class="step" type="button" data-go="search"><span class="mono">1 찾기</span><b>다중 문헌 검색</b><span>하위 질의로 나눠 5개 DB에서 찾고, 중복을 합쳐 5계층 점수로 줄 세워요.</span><em class="mono">${ns?ns+"편 찾아 둠":"아직 검색 전"}</em></button>
       <button class="step" type="button" data-go="search"><span class="mono">2 고르기</span><b>고IF 저널 필터</b><span>IF 기준과 저널 묶음으로 걸러 읽을 논문만 라이브러리에 담아요.</span><em class="mono">저널 ${H.search?H.search.jcount():0}개 선택됨</em></button>
       <button class="step" type="button" data-go="lookup"><span class="mono">3 조회하기</span><b>DB 조회</b><span>유전자·단백질·화합물·임상시험을 사이트 안에서 바로 조회하고, 결과를 실험노트에 붙여요.</span><em class="mono">DB ${H.lookup?H.lookup.list().length:0}종</em></button>
@@ -2168,10 +2195,8 @@ H.renderHome=function(){
       <button class="step" type="button" data-go="write"><span class="mono">8 쓰기</span><b>원고</b><span>섹션별로 쓰고 라이브러리 논문을 바로 인용해요. 원고 하나로 근거 대조·통계 점검·저널 추천을 이어 돌려요.</span><em class="mono">${cols.drafts.list.length?"원고 "+cols.drafts.list.length+"개":"아직 원고 없음"}</em></button>
       <button class="step" type="button" data-go="illust"><span class="mono">9 그리기</span><b>일러스트레이터</b><span>원고나 한 줄 설명으로 그래피컬 초록, 기전 모식도, 막대그래프를 그려요.</span><em class="mono">그림 ${cols.figs.list.length}개</em></button>
     </div>
-    ${H.guideHtml()}
+    ${H.start&&!(()=>{try{return localStorage.getItem("hub:startAll")==="1"}catch(e){return false}})()?`<p class="muted" style="margin:0 0 12px;font-size:13px"><button class="linkbtn" type="button" data-st="all">도구 9개 전체 보기</button> — 길을 따라가지 않고 바로 쓰고 싶을 때</p>`:""}
     <div id="homeTk"></div>
-    <div id="homeLab"></div>
-    <div id="homeToday"></div>
     <div id="homeWatch"></div>
     ${H.favHtml()}
     <section class="card pad"><h3 class="cap">지금 이 화면에서 되는 것</h3>
@@ -2226,6 +2251,7 @@ H.skillTable=()=>`      <p class="muted" style="margin:0 0 10px;font-size:13.5px
       <tr><td><b>보고서</b></td><td>리서치 결과 자동 저장, 폴더·종류·즐겨찾기 분류, AI 폴더 정리, Word·PPT·엑셀·Markdown 내보내기</td><td>모두</td><td>paper-curation · searchinfohwpx</td></tr>
       <tr><td><b>홈</b></td><td>즐겨찾기 모음, 새 논문 알림, 지금 되는 기능 확인</td><td>모두</td><td>직접 만듦</td></tr>
       <tr><td><b>자료 분석 (에이전트)</b></td><td>실험 결과 파일(csv·tsv)을 넣으면 <b>① 구조·결측·이상치 확인 → ② 정규성(Shapiro)·등분산(Levene) 검정 → ③ 규칙으로 통계 방법 선택(고른 이유·전제·대안을 함께 기록) → ④ 실행과 효과크기·사후검정 → ⑤ 지금 자료에 해당되는 한계 정리 → ⑥ 그래프·실험노트·보고서·원고로 보내기</b>. 군 열·값 열·개체 id를 자동으로 알아보고, 대응 구조면 개체별로 짝을 맞춰 대응 검정을 씁니다. AI가 통계를 임의로 고르지 않습니다</td><td>—</td><td>Altman & Bland 1995 · Nakagawa & Cuthill 2007 · Lazic 2010</td></tr>
+      <tr><td><b>홈 · 시작 메뉴</b></td><td>처음 화면은 도구 목록이 아니라 <b>하려는 일 세 가지</b>로 엽니다 — ①새 연구 시작(논문 조사→연구 공백→가설→연구계획) ②실험 설계와 분석(조건→설계→계산→통계→해석) ③논문 작성(데이터 정리→Figure→Results→Discussion→투고). 세 길은 탭이라 눌러 가며 봅니다. 고르면 그 길의 단계마다 '여기로 가기'가 해당 화면·소탭을 바로 엽니다. 이미 한 단계는 <b>지금 고른 프로젝트의</b> 실제 기록(담은 논문·요약·세포·동물·물질·일정·보고서·그림·원고)을 보고 '해 둠'으로 켜집니다. 기록이 쌓이면 안내는 한 줄로 접히고 '오늘 할 일'·'받은함'이 그 위로 올라갑니다. 하려는 일을 문장으로 적으면 ①셋 중 어느 길인지 짚고 ②그 질문에 맞춘 <b>자세한 순서</b>(어느 탭·어느 DB·어떤 검색어, 눌러서 바로 열기, 보고서 저장)를 바로 아래에 펼칩니다 — 예전 '어디서부터 찾을지 안내'와 합쳐 묻는 칸은 하나입니다. 도구 9개 전체 목록은 처음에 접혀 있다가 펼쳐서 볼 수 있습니다.</td></tr>
       <tr><td><b>실험실 · 논문 지식베이스</b></td><td>프로젝트에 묶인 논문의 요약을 <b>밝혀진 것 · 어긋나는 결과 · 쓰인 모델 · 한계 · 다음 할 일</b> 다섯으로 나눠 모읍니다. AI를 부를 때마다 질문과 가까운 <b>6편만 골라 DOI와 함께</b> 근거로 넘기고(전부 넣으면 맥락이 넘쳐 답이 흐려집니다), 목록에 없는 것을 사실처럼 쓰지 말라는 조건을 함께 붙입니다. 요약이 없는 논문은 근거로 쓰이지 않고 몇 편인지 알려 줍니다. '무엇이 넘어가는지 보기'로 그대로 확인하고 .md로 내려받을 수 있어요.</td></tr>
       <tr><td><b>실험실 · 연구 카드</b></td><td>프로젝트마다 질환·표적, 가설·세부목표, 약물·처리조건, 실험·분석법, 막힌 것을 적어 두면 <b>문헌 검색·모든 AI 도구·원고 작성에 같은 배경이 전달</b>됩니다. 세포주·동물모델·등록 물질·해 온 실험·확보한 자료·진행 단계는 실험실 기록과 로드맵에서 자동으로 모읍니다. 리서치 화면 위에 "무엇이 전달되나"를 열어 그대로 확인할 수 있어요</td><td>모두</td><td>직접 만듦</td></tr>
       <tr><td><b>선별·검증 · 근거 추적</b></td><td>주장 한 줄을 <b>근거부터 실험까지 한 사슬</b>로 — 근거 논문 DOI·위치(Fig./p.)·원문 구절 → 반대 근거·제한점 → 근거 수준(직접·간접·가설·근거 부족) → 아직 밝혀지지 않은 부분 → 가설·모델·대조군·Readout → 예상 결과 → 반증 조건. 기계가 다시 확인: 논문 번호 실재, Crossref DOI 실재, <b>DOI가 그 번호의 논문과 같은지</b>, 인용 구절이 본문에 있는지(겹침 60% 미만 경고), 반증 조건·예상 결과 공백과 둘의 중복. 근거 부족은 문헌 검색으로, 반증 조건이 있는 주장은 실험 설계로 바로 넘어감. 주장마다 <b>기존 실험과 비교</b>해 이미 한 것·비슷한 것·안 한 것을 실험노트·보고서에서 찾아 주고, 설계가 선 주장은 <b>실험 일정</b>으로 바로 넣습니다 (군·대조군·Readout·반증 조건이 메모에 그대로 들어감)</td><td>AI</td><td>직접 만듦</td></tr>
@@ -2350,9 +2376,10 @@ function guideHtml(){
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" type="button" id="gdSave">보고서로 저장</button><button class="btn sm ghost" type="button" id="gdClear">지우기</button></div>`)
    :`<p class="muted" style="margin:0 0 8px">무엇을 하고 싶은지 한 문장으로 쓰면, 이 사이트에서 어느 탭·어느 DB를 어떤 순서로 쓰면 되는지 알려 줘요.${ai?"":" (AI 연결이 없어 일반적인 순서를 보여 줘요.)"}</p>
      <div class="row" style="gap:6px;flex-wrap:wrap">${GEX.map(x=>`<button type="button" class="chip" data-gex="${esc(x)}">${esc(x.length>28?x.slice(0,27)+"…":x)}</button>`).join("")}</div>`;
-  return `<section class="card pad" id="homeGuide"><h3 class="cap" style="margin-top:0">어디서부터 찾을지 안내</h3>
-    <form class="qform" id="homeAskF"><label class="sr" for="homeAskI">연구에서 하고 싶은 일</label><input id="homeAskI" type="search" autocomplete="off" placeholder="예: 세포 모델로 기전 보기" value="${GD&&!GD.busy?esc(GD.q):""}"><button class="btn primary" type="submit">순서 알려 줘</button></form>
-    <div id="homeAskOut" style="margin-top:12px">${body}</div></section>`;}
+  /* 입력칸은 시작 메뉴 한 곳으로 모았다. 여기는 그 결과(이 질문에 맞춘 자세한 순서)만 보여 준다. */
+  if(!GD)return "";
+  return `<section class="card pad" id="homeGuide"><h3 class="cap" style="margin-top:0">이 질문에 맞춘 자세한 순서</h3>
+    <div id="homeAskOut">${body}</div></section>`;}
 function guideRedraw(){H.keep.later("guide",()=>GD&&!GD.busy?GD:null);const el=$("#homeGuide");if(!el)return;const d=document.createElement("div");d.innerHTML=guideHtml();el.replaceWith(d.firstElementChild);}
 async function guideRun(q){
   if(!q)return;GD={q,busy:true};guideRedraw();
@@ -2397,7 +2424,7 @@ document.addEventListener("click",e=>{
   if(e.target.id==="gdClear"){GD=null;guideRedraw();return;}
   if(e.target.id==="gdSave"&&GD&&GD.steps){H.col("reports").set(uid(),{title:"찾는 순서 — "+GD.q.slice(0,50),tool:"guide",md:guideMd(),addedAt:Date.now()}).then(()=>H.toast("보고서에 저장했어요"),()=>H.toast("저장하지 못했어요"));}
 });
-H.guideHtml=guideHtml;
+H.guideHtml=guideHtml;H.guideRun=guideRun;H.guideEx=GEX;H.guideHas=()=>!!GD;H.guideClear=()=>{GD=null;};
 /* wide tables: tell the reader the table continues sideways */
 (()=>{let t=0;const mark=()=>{t=0;document.querySelectorAll(".mdt").forEach(m=>{if(!m.isConnected||m.closest("[hidden]"))return;const wide=m.scrollWidth>m.clientWidth+4,nx=m.nextElementSibling,has=nx&&nx.classList&&nx.classList.contains("sxhint");
   if(wide&&!has){const p=document.createElement("p");p.className="sxhint";p.textContent="표가 화면보다 넓어요 — 옆으로 밀면 나머지 열이 보여요 →";m.after(p);}else if(!wide&&has)nx.remove();});};
@@ -13822,6 +13849,266 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
 
   if (H.ai) wrap(); else document.addEventListener('hub:ready', wrap);
   setTimeout(wrap, 0);
+})();
+/* 시작 메뉴 — 기능 목록 대신 '지금 뭘 하려는지'로 들어가게 한다.
+   기능이 많아도 처음 쓰는 사람은 어디부터인지 모른다. 그래서 길을 세 개만 보여 주고,
+   고르면 그 길의 단계마다 '어느 화면으로 가라'를 짚어 준다. 이미 한 단계는 기록을 보고 표시한다. */
+var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
+(function () {
+  if (!H) return;
+  var esc = H.esc || function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] }) };
+  var KEY = 'hub:startRoute', OPEN = 'hub:startOpen';
+  /* '해 둠'은 지금 고른 프로젝트만 센다. 전체로 세면 다른 과제에서 한 일이
+     새 과제에서도 해 둔 것처럼 보여, 없느니만 못한 표시가 된다. */
+  function cur() { try { return (H.proj && H.proj.current) || '' } catch (e) { return '' } }
+  function rows(k) {
+    var p = cur();
+    try { var L = H.col(k).list || []; return p ? L.filter(function (r) { return (r && r.project) === p }) : L } catch (e) { return [] }
+  }
+  var n = function (k) { return rows(k).length };
+  var has = function (k, f) { return rows(k).some(f) };
+
+  /* 세 가지 길. 단계마다: 할 일 / 어디서 / 끝났는지 보는 법 */
+  var ROUTES = [
+    {
+      id: 'new', no: '01', icon: '🔍', tab: '새 연구 시작',
+      title: '새로운 연구를 시작하고 싶어요',
+      flow: '논문 조사 → 연구 공백 → 가설 수립 → 연구계획',
+      hint: '주제는 있는데 무엇부터 읽고 어떻게 질문을 세울지 막막할 때',
+      steps: [
+        { t: '논문 조사', d: '주제를 하위 질문으로 나눠 5개 DB에서 찾고, 중복을 합쳐 점수로 줄 세웁니다. 읽을 것만 라이브러리에 담으세요.', go: 'search', done: function () { return n('papers') > 0 }, ok: function () { return n('papers') + '편 담음' } },
+        { t: '읽고 요약', d: '담은 논문의 요약(결과·방법·한계)을 만들어 둡니다. 이 요약이 나중에 AI가 쓰는 근거가 됩니다.', go: 'library', done: function () { return has('papers', function (p) { return p.summary && p.summary.ko }) }, ok: function () { return rows('papers').filter(function (p) { return p.summary && p.summary.ko }).length + '편 요약됨' } },
+        { t: '연구 공백 찾기', d: '리서치 화면에서 모은 논문을 함께 읽혀 "무엇이 아직 안 밝혀졌나"를 뽑습니다. 근거 문장과 DOI가 함께 나옵니다.', go: 'research', done: function () { return has('reports', function (r) { return /gap|공백|리뷰/i.test(String(r.tool || '') + String(r.title || '')) }) }, ok: function () { return '보고서 있음' } },
+        { t: '가설 세우기', d: '같은 화면에서 공백 → 가설로 이어 갑니다. 직접 증거인지, 간접인지, 아직 추론인지 구분해 줍니다.', go: 'research', done: function () { return has('reports', function (r) { return /hypo|가설/i.test(String(r.tool || '') + String(r.title || '')) }) }, ok: function () { return '가설 보고서 있음' } },
+        { t: '연구 카드에 적기', d: '정한 질환·표적·가설을 프로젝트 연구 카드에 적어 두면, 이후 모든 AI 호출에 같은 배경이 자동으로 따라갑니다.', go: 'mat', sec: 'card', done: function () { try { var m = H.pctx.get(cur()) || {}; return H.pctx.fields.some(function (f) { return String(m[f[0]] || '').trim() }) } catch (e) { return false } }, ok: function () { try { var f = H.pctx.fill(cur()); return f.have + '/' + f.total + ' 채움' } catch (e) { return '됨' } } },
+        { t: '연구계획 만들기', d: '가설에서 대조군·실험군·일정을 뽑아 실험 일정에 넣습니다. 신약개발 로드맵으로 단계도 점검하세요.', go: 'mat', sec: 'plan', done: function () { return n('plans') > 0 }, ok: function () { return n('plans') + '건 일정' } }
+      ]
+    },
+    {
+      id: 'exp', no: '02', icon: '🧪', tab: '실험·분석',
+      title: '실험을 설계하고 데이터를 분석하고 싶어요',
+      flow: '조건 설정 → 실험 설계 → 계산 → 통계 → 결과 해석',
+      hint: '다음 실험을 어떻게 짜고, 나온 숫자를 어떤 검정으로 볼지 정할 때',
+      steps: [
+        { t: '조건 정하기', d: '쓸 세포주·동물 모델·물질(Lot까지)을 기록부에 등록합니다. 여기 적힌 것이 재현성 보고서와 연구 카드에 그대로 쓰입니다.', go: 'mat', sec: 'cards', tab: 'cells', done: function () { return n('cells') + n('animals') + n('materials') > 0 }, ok: function () { return '세포 ' + n('cells') + ' · 동물 ' + n('animals') + ' · 물질 ' + n('materials') } },
+        { t: '실험 설계', d: '리서치 화면의 근거→실험 연결로 대조군·실험군·반증 조건까지 짭니다. 이미 해 본 실험인지도 기존 기록과 맞춰 알려 줍니다.', go: 'research', done: function () { return has('reports', function (r) { return /design|설계|실험/i.test(String(r.title || '')) }) }, ok: function () { return '설계 보고서 있음' } },
+        { t: '계산', d: '농도·희석, BCA, SDS-PAGE, DAR, 투여량, qPCR, PK는 실험도구모음에서 계산하고 결과를 이 사이트로 보냅니다. 가정과 못 믿을 조건도 함께 나옵니다.', tool: 1, done: function () { return has('notes', function (r) { return /실험도구모음/.test(String(r.method || '')) }) }, ok: function () { return '보내온 결과 있음' } },
+        { t: '통계', d: '자료 분석 화면에 파일을 넣으면 구조·결측을 확인하고 전제조건을 검정한 뒤 검정을 고릅니다. 왜 그 검정인지 이유를 남깁니다.', go: 'agent', done: function () { return has('reports', function (r) { return /agent|stat/i.test(String(r.tool || '')) }) }, ok: function () { return '분석 기록 있음' } },
+        { t: '결과 해석과 기록', d: '분석 결과를 실험노트로 보내고, 그래프는 일러스트레이터에서 그립니다. 한계도 같이 적힙니다.', go: 'illust', done: function () { return n('figs') > 0 }, ok: function () { return n('figs') + '개 그림' } }
+      ]
+    },
+    {
+      id: 'write', no: '03', icon: '📝', tab: '논문 쓰기',
+      title: '논문을 작성하고 연구 성과를 정리하고 싶어요',
+      flow: '데이터 정리 → Figure → Results → Discussion → 투고',
+      hint: '결과는 다 나왔고 이제 원고로 묶어야 할 때',
+      steps: [
+        { t: '데이터 정리', d: '프로젝트별 재현성 보고서로 실험노트·Lot·passage·모델을 한 장에 모으고, 빠진 기록을 먼저 메웁니다.', go: 'mat', sec: 'plan', done: function () { return has('reports', function (r) { return r.tool === 'repro' }) }, ok: function () { return '재현성 보고서 있음' } },
+        { t: 'Figure', d: '일러스트레이터에서 그래피컬 초록·기전 모식도·막대그래프를 만듭니다. 통계 별표와 오차막대 기준이 함께 붙습니다.', go: 'illust', done: function () { return n('figs') > 0 }, ok: function () { return n('figs') + '개 그림' } },
+        { t: 'Results 쓰기', d: '원고 화면에서 섹션별로 씁니다. 라이브러리 논문을 바로 인용하고, 숫자는 분석 기록에서 끌어옵니다.', go: 'write', done: function () { return n('drafts') > 0 }, ok: function () { return n('drafts') + '건 원고' } },
+        { t: 'Discussion 쓰기', d: '논문 지식베이스가 어긋나는 결과와 한계를 모아 두므로, 내 결과를 선행 연구와 맞붙이기 쉽습니다.', go: 'write', done: function () { return has('drafts', function (d) { return /discussion/i.test(String(d.sec || d.title || '')) }) }, ok: function () { return 'Discussion 있음' } },
+        { t: '점검하고 투고', d: '원고 하나로 근거 대조·통계 점검·투고 서류를 한 번에 돌립니다. 저널 추천도 원고 내용으로 맞춥니다.', go: 'write', done: function () { return has('reports', function (r) { return /check|점검|투고|submit/i.test(String(r.tool || '') + String(r.title || '')) }) }, ok: function () { return '점검 기록 있음' } }
+      ]
+    }
+  ];
+
+  /* 적어 둔 말로 길을 맞춘다 — AI를 부르지 않는다. 즉시 뜨고, 같은 말이면 늘 같은 길이다. */
+  var WORDS = {
+    'new': ['논문', '검색', '찾', '읽', '리뷰', '선행', '공백', 'gap', '가설', '아이디어', '주제', '시작', '계획', '제안서', '연구비', '과제', 'proposal', '어디서부터', '뭘 해야'],
+    exp: ['실험', '설계', '디자인', '조건', '모델', '기전', 'in vitro', 'in vivo', '처리', '프로토콜', '농도', '희석', '계산', '통계', '검정', 'p값', 'p-value', 'anova', 't검정', 'qpcr', 'western', 'elisa', 'dar', 'pk', '세포', '동물', '마우스', '대조군', '유의', '데이터', '분석', '오차', '반복'],
+    write: ['원고', '논문 쓰', '쓰기', '작성', 'figure', '그림', '그래프', 'results', 'discussion', '투고', '제출', 'submission', '저널', '초록', 'abstract', '정리', '마무리', '리비전', 'revision', '심사']
+  };
+  function guess(q) {
+    var t = String(q || '').toLowerCase(), best = null, bs = 0;
+    Object.keys(WORDS).forEach(function (k) {
+      var s = 0;
+      WORDS[k].forEach(function (w) { if (t.indexOf(w) >= 0) s += w.length > 3 ? 2 : 1 });
+      if (s > bs) { bs = s; best = k }
+    });
+    return bs ? { id: best, score: bs } : null;
+  }
+
+  function route(id) { for (var i = 0; i < ROUTES.length; i++) if (ROUTES[i].id === id) return ROUTES[i]; return null }
+  function pick() { try { return localStorage.getItem(KEY) || '' } catch (e) { return '' } }
+  function setPick(v) { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY) } catch (e) { } }
+
+  /* 기록이 쌓인 사람에게는 안내를 한 줄로 접는다. 매일 여는 사람에게 길잡이가
+     '오늘 할 일' 위에 영영 앉아 있으면 그건 안내가 아니라 장애물이다. */
+  function busy() {
+    var t = 0, K = ['papers', 'notes', 'plans', 'drafts', 'figs', 'reports', 'materials', 'cells', 'animals'];
+    for (var i = 0; i < K.length; i++) { try { t += (H.col(K[i]).list || []).length } catch (e) { } if (t >= 8) return true }
+    return false;
+  }
+  function openedOnce() { try { return localStorage.getItem(OPEN) === '1' } catch (e) { return false } }
+  function setOpened(v) { try { v ? localStorage.setItem(OPEN, '1') : localStorage.removeItem(OPEN) } catch (e) { } }
+
+  /* 길 세 개를 작은 탭으로. 연구는 한 줄로 흐르지 않으니 눌러 가며 보게 한다. */
+  function barHtml(sel) {
+    return '<div class="seg strail">' + ROUTES.map(function (r) {
+      var d = doneOf(r);
+      return '<button type="button" data-st="tab" data-r="' + r.id + '" aria-pressed="' + (sel === r.id) + '">'
+        + '<span class="mono">' + r.no + '</span> ' + esc(r.tab)
+        + (d ? ' <span class="mono">' + d + '/' + r.steps.length + '</span>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function doneOf(r) {
+    var d = 0; r.steps.forEach(function (s) { try { if (s.done()) d++ } catch (e) { } }); return d;
+  }
+  function nextStep(r) {
+    for (var i = 0; i < r.steps.length; i++) { try { if (!r.steps[i].done()) return i } catch (e) { return i } }
+    return -1;
+  }
+
+  /* 하나뿐인 입력칸. 셋 중 하나를 짚어 주고, AI가 있으면 그 질문에 맞춘 자세한 순서까지 같이 만든다.
+     예전에는 아래에 '어디서부터 찾을지 안내'라는 같은 역할의 칸이 따로 있었다 — 하나로 합쳤다. */
+  function askHtml(slim) {
+    var ex = slim ? [] : (H.guideEx || []).slice(0, 4);
+    return '<form class="row" id="stAskF" style="gap:7px;flex-wrap:wrap;margin-top:' + (slim ? '9' : '12') + 'px">'
+      + '<input id="stAsk" placeholder="' + (slim ? '아니면 하려는 일을 적어 보세요' : '하려는 일을 한 문장으로 적어 보세요 (예: in vitro CKD 모델로 섬유화 기전 보기)') + '" style="flex:1 1 ' + (slim ? '200' : '280') + 'px" value="">'
+      + '<button class="btn primary sm" type="submit">' + (slim ? '알려 주세요' : '어디서부터 할지 알려 주세요') + '</button></form>'
+      + (slim ? '' : '<p class="muted" style="margin:6px 0 0;font-size:12.5px">위 셋 중 어디에 해당하는지 짚어 주고'
+        + (H.ai && H.ai.auto ? ', 그 질문에 맞춘 <b>자세한 순서</b>(어느 탭·어느 DB·어떤 검색어)를 바로 아래에 만들어 줍니다.' : ' 길을 열어 줍니다. AI를 연결하면 어느 DB에 어떤 검색어를 넣을지까지 짚어 줍니다.')
+        + '</p>')
+      + (ex.length ? '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:7px">'
+        + ex.map(function (x) { return '<button type="button" class="chip" data-stex="' + esc(x) + '">' + esc(x.length > 30 ? x.slice(0, 29) + '…' : x) + '</button>' }).join('') + '</div>' : '');
+  }
+
+  H.start = { html: html, routes: ROUTES, guess: guess, pick: pick, setPick: setPick, doneOf: doneOf, nextStep: nextStep };
+  /* 고르기 전 — 큰 카드 세 장 */
+  function cardsHtml() {
+    return '<section class="card pad startbox">'
+      + '<h2 style="margin:0 0 2px;font-size:17px">무엇을 하려고 오셨나요?</h2>'
+      + '<p class="muted" style="margin:0 0 10px;font-size:13.5px">하나만 고르면 그 일에 필요한 화면만 순서대로 짚어 드립니다. 도구를 다 외울 필요는 없습니다.</p>'
+      + '<div class="startgrid">'
+      + ROUTES.map(function (r) {
+        var d = doneOf(r), tot = r.steps.length;
+        return '<button class="startcard" type="button" data-st="go" data-r="' + r.id + '">'
+          + '<span class="stno mono">' + r.no + '</span>'
+          + '<span class="stic" aria-hidden="true">' + r.icon + '</span>'
+          + '<b>' + esc(r.title) + '</b>'
+          + '<span class="stflow">' + esc(r.flow) + '</span>'
+          + '<span class="sthint">' + esc(r.hint) + '</span>'
+          + '<em class="mono">' + (d ? d + '/' + tot + ' 단계 해 둠' : tot + '단계') + '</em></button>';
+      }).join('')
+      + '</div>'
+      + askHtml()
+      + '<p class="muted" style="margin:8px 0 0;font-size:12.5px">전체 도구를 보고 싶으면 <button class="linkbtn" type="button" data-st="all">아래 도구 목록 펼치기</button></p>'
+      + '</section>';
+  }
+
+  /* 고른 길의 단계들 */
+  function stepsHtml(r) {
+    var nx = nextStep(r), d = doneOf(r), p = cur();
+    return '<p class="muted" style="margin:8px 0 0;font-size:12.5px">' + esc(r.flow) + ' · ' + d + '/' + r.steps.length + ' 해 둠'
+      + (p ? ' <span class="mono">(' + esc(p) + ' 기준)</span>' : ' <span class="mono">(전체 기록 기준)</span>') + '</p>'
+      + '<ol class="ststeps">'
+      + r.steps.map(function (s, i) {
+        var ok = false; try { ok = !!s.done() } catch (e) { }
+        var note = ''; if (ok) { try { note = s.ok() } catch (e) { note = '됨' } }
+        var btn = s.tool
+          ? '<a class="btn sm" href="#" data-toolkit="1">실험도구모음 열기</a>'
+          : '<button class="btn sm' + (i === nx ? ' primary' : '') + '" type="button" data-st="jump" data-r="' + r.id + '" data-i="' + i + '">' + (ok ? '다시 가기' : '여기로 가기') + '</button>';
+        return '<li class="' + (ok ? 'ok' : (i === nx ? 'now' : '')) + '">'
+          + '<div class="sthead"><b>' + esc(s.t) + '</b>'
+          + (ok ? '<span class="st ok">해 둠' + (note ? ' · ' + esc(note) : '') + '</span>' : (i === nx ? '<span class="st warn">여기부터</span>' : ''))
+          + '</div><p>' + esc(s.d) + '</p><div class="row" style="gap:6px">' + btn + '</div></li>';
+      }).join('')
+      + '</ol>'
+      + (nx < 0 ? '<p class="note-bar" style="margin:10px 0 0;font-size:13px">이 길은 다 지나셨습니다. 다른 일을 골라 보세요.</p>' : '')
+      + '<p class="muted" style="margin:7px 0 0;font-size:12.5px">"해 둠"은 ' + (p ? '<b>' + esc(p) + '</b>의 ' : '') + '실제 기록을 보고 매깁니다 — 담은 논문, 만든 요약, 등록한 세포·동물·물질, 일정, 보고서, 그림, 원고. 화면 위 프로젝트를 바꾸면 따라 바뀝니다.</p>';
+  }
+
+  function html() {
+    var sel = pick(), r = route(sel);
+    /* 아직 기록이 거의 없고 고른 길도 없으면 — 처음 쓰는 사람. 크게 펼쳐 준다. */
+    if (!r && !busy()) return cardsHtml();
+    /* 그 밖에는 작은 탭 한 줄. 고른 길이 있을 때만 단계를 펼친다. */
+    return '<section class="card pad startbox slim">'
+      + '<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+      + '<b style="font-size:14px">무엇을 하려고 오셨나요?</b>'
+      + (r ? '<button class="btn sm ghost" type="button" data-st="shut">접기</button>' : '')
+      + '</div>'
+      + barHtml(sel)
+      + (r ? stepsHtml(r) : '')
+      + askHtml(1)
+      + '</section>';
+  }
+
+  function go(r, i) {
+    var s = r.steps[i]; if (!s) return;
+    if (s.go === 'mat') { if (H.mat && H.mat.openTab) { H.mat.openTab(s.tab || 'proj', '', s.sec); return } }
+    if (s.go) { H.go(s.go); return }
+  }
+
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-st]') : null; if (!t) return;
+    var k = t.dataset.st;
+    if (k === 'go') { setPick(t.dataset.r); setOpened(1); H.go('home'); return; }
+    if (k === 'tab') { setPick(pick() === t.dataset.r ? '' : t.dataset.r); setOpened(1); H.go('home'); return; }
+    if (k === 'shut') { setPick(''); H.go('home'); return; }
+    if (k === 'back') { setPick(''); H.go('home'); return; }
+    if (k === 'all') {
+      var g = document.querySelector('#v-home .steps');
+      if (g) { g.hidden = false; g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      try { localStorage.setItem('hub:startAll', '1') } catch (e2) { }
+      return;
+    }
+    if (k === 'jump') { var r = route(t.dataset.r); if (r) go(r, +t.dataset.i); return; }
+  });
+
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest ? e.target.closest('[data-stex]') : null; if (!c) return;
+    var i = document.getElementById('stAsk'); if (i) i.value = c.dataset.stex;
+    submitAsk(c.dataset.stex);
+  });
+
+  function land(id, q) {
+    var r = route(id); if (!r) return false;
+    var nx = nextStep(r);
+    setPick(id); H.go('home');
+    if (H.toast) H.toast('"' + r.title + '" 길로 갈게요. ' + (nx >= 0 ? '"' + r.steps[nx].t + '"부터 하시면 됩니다.' : '이미 다 지나신 길이에요.'), 7000);
+    /* 같은 문장으로 '자세한 순서'까지 이어 만든다 — 묻는 곳이 하나이므로 한 번만 적으면 된다 */
+    if (q && H.guideRun) { try { H.guideRun(String(q).trim()) } catch (e) { } }
+    return true;
+  }
+  /* 글자로 못 짚으면 AI에게 셋 중 하나만 고르게 한다. AI가 없으면 그대로 말해 준다. */
+  function askAi(q) {
+    if (!H.ai || H.ai.kind === 'manual' || typeof H.ai.text !== 'function') {
+      if (H.toast) H.toast('셋 중 어디인지는 못 짚었지만, 아래에 일반적인 순서를 펼쳐 뒀어요. (AI를 연결하면 이 질문에 맞춰 짜 줍니다)', 7000);
+      return;
+    }
+    if (H.toast) H.toast('AI에게 어느 길인지 물어보고 있어요…', 3000);
+    var pr = '대학원생이 연구 사이트에서 다음과 같이 말했습니다: "' + q + '"\n'
+      + '아래 셋 중 어느 것을 하려는 것인지 하나만 고르세요.\n'
+      + 'new = 새 연구 시작 (논문 조사, 연구 공백, 가설, 연구계획)\n'
+      + 'exp = 실험 설계와 데이터 분석 (조건, 설계, 계산, 통계, 해석)\n'
+      + 'write = 논문 작성과 성과 정리 (데이터 정리, Figure, Results, Discussion, 투고)\n'
+      + '다른 말은 하지 말고 new, exp, write 중 한 단어만 쓰세요. 셋 다 아니면 none 이라고 쓰세요.';
+    Promise.resolve(H.ai.text(pr, { noKb: true })).then(function (out) {
+      var m = String(out || '').toLowerCase().match(/\b(new|exp|write|none)\b/);
+      if (m && m[1] !== 'none') { land(m[1], q); return; }
+      if (H.toast) H.toast('셋 중 어디에도 안 맞는 일 같아요. 아래 도구 목록에서 바로 찾아보시겠어요?', 6000);
+    }).catch(function () {
+      if (H.toast) H.toast('AI에게 묻지 못했어요. "실험", "통계", "논문 쓰기" 같은 말을 넣어 보세요.', 6000);
+    });
+  }
+
+  function submitAsk(q) {
+    q = String(q || '').trim(); if (!q) return;
+    var g = guess(q);
+    if (g) { land(g.id, q); return; }       /* land 안에서 자세한 순서까지 이어 만든다 */
+    if (H.guideRun) { try { H.guideRun(q) } catch (e) { } }  /* 길을 못 짚어도 순서 안내는 해 준다 */
+    askAi(q);
+  }
+  H.start.ask = submitAsk;
+
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest ? e.target.closest('#stAskF') : null; if (!f) return;
+    e.preventDefault();
+    submitAsk((document.getElementById('stAsk') || {}).value || '');
+  });
 })();
 /* 실험 자료 분석 에이전트
    결과 파일을 넣으면 정해진 순서로 안내한다.
