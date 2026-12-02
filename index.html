@@ -276,7 +276,23 @@ table.t td:first-child{font-family:var(--f-mono);font-size:13px;white-space:nowr
 .startcard{display:grid;gap:3px;text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;position:relative}
 .startcard:hover{border-color:var(--accent);background:var(--hover)}
 .startcard .stno{position:absolute;top:11px;right:12px;font-size:11px;color:var(--muted)}
-.startcard .stic{font-size:20px;line-height:1.1}
+.stfig{width:46px;height:46px;flex:0 0 auto;display:block}
+.stfig .bg{fill:var(--accent);opacity:.09}
+.stfig .gl{fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linejoin:round;opacity:.85}
+.stfig .gl.soft{opacity:.45;stroke-linecap:round}
+.stfig .gl.hi{opacity:1;stroke-width:2.1}
+.stfig .gl.cap{stroke-linecap:round}
+.stfig .fil{fill:var(--accent);opacity:.3}
+.stfig .fil2{fill:var(--accent);opacity:.65}
+.stfig .dot{fill:var(--card);opacity:.75}
+.startcard{grid-template-columns:46px 1fr;align-items:start;column-gap:11px;padding:14px}
+.startcard .stfig{grid-row:1/span 4}
+.startcard b,.startcard .stflow,.startcard .sthint,.startcard em{grid-column:2}
+.seg.strail button{display:flex;align-items:center;gap:7px}
+.seg.strail .stfig{width:22px;height:22px}
+.seg.strail .sttx{flex:1 1 auto}
+.strow{display:flex;align-items:center;gap:10px;margin-top:9px}
+.strow .stfig{width:38px;height:38px}
 .startcard b{font-size:14.5px;line-height:1.35;padding-right:22px}
 .startcard .stflow{font-size:12.5px;color:var(--accent);font-weight:600}
 .startcard .sthint{font-size:12.5px;color:var(--muted);line-height:1.45}
@@ -1509,7 +1525,7 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ls={get(k,d){try{const v=localStorage.getItem("hub:"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("hub:"+k,JSON.stringify(v));}catch(e){}}};
-const BUILD_ID="2026-12-02.14a35e6c";
+const BUILD_ID="2026-12-02.3249359e";
 const H={u:{$,$$,esc,uid,ls}};
 H.build=BUILD_ID;
 H.embedded=!!(window.claude&&window.claude.use);
@@ -2184,7 +2200,7 @@ H.renderHome=function(){
     <div id="homeToday"></div>
     ${H.start?H.start.html():""}
     ${H.guideHtml()}
-    <div class="steps"${H.start&&!(()=>{try{return localStorage.getItem("hub:startAll")==="1"}catch(e){return false}})()?" hidden":""}>
+    <div class="steps" id="homeTools"${H.start&&!(()=>{try{return localStorage.getItem("hub:startAll")==="1"}catch(e){return false}})()?" hidden":""}>
       <button class="step" type="button" data-go="search"><span class="mono">1 찾기</span><b>다중 문헌 검색</b><span>하위 질의로 나눠 5개 DB에서 찾고, 중복을 합쳐 5계층 점수로 줄 세워요.</span><em class="mono">${ns?ns+"편 찾아 둠":"아직 검색 전"}</em></button>
       <button class="step" type="button" data-go="search"><span class="mono">2 고르기</span><b>고IF 저널 필터</b><span>IF 기준과 저널 묶음으로 걸러 읽을 논문만 라이브러리에 담아요.</span><em class="mono">저널 ${H.search?H.search.jcount():0}개 선택됨</em></button>
       <button class="step" type="button" data-go="lookup"><span class="mono">3 조회하기</span><b>DB 조회</b><span>유전자·단백질·화합물·임상시험을 사이트 안에서 바로 조회하고, 결과를 실험노트에 붙여요.</span><em class="mono">DB ${H.lookup?H.lookup.list().length:0}종</em></button>
@@ -2195,7 +2211,7 @@ H.renderHome=function(){
       <button class="step" type="button" data-go="write"><span class="mono">8 쓰기</span><b>원고</b><span>섹션별로 쓰고 라이브러리 논문을 바로 인용해요. 원고 하나로 근거 대조·통계 점검·저널 추천을 이어 돌려요.</span><em class="mono">${cols.drafts.list.length?"원고 "+cols.drafts.list.length+"개":"아직 원고 없음"}</em></button>
       <button class="step" type="button" data-go="illust"><span class="mono">9 그리기</span><b>일러스트레이터</b><span>원고나 한 줄 설명으로 그래피컬 초록, 기전 모식도, 막대그래프를 그려요.</span><em class="mono">그림 ${cols.figs.list.length}개</em></button>
     </div>
-    ${H.start&&!(()=>{try{return localStorage.getItem("hub:startAll")==="1"}catch(e){return false}})()?`<p class="muted" style="margin:0 0 12px;font-size:13px"><button class="linkbtn" type="button" data-st="all">도구 9개 전체 보기</button> — 길을 따라가지 않고 바로 쓰고 싶을 때</p>`:""}
+    ${H.start?(()=>{const on=(()=>{try{return localStorage.getItem("hub:startAll")==="1"}catch(e){return false}})();return `<p class="muted" style="margin:0 0 12px;font-size:13px"><button class="linkbtn" type="button" data-st="all">도구 9개 ${on?"목록 접기":"전체 보기"}</button>${on?"":" — 길을 따라가지 않고 바로 쓰고 싶을 때"}</p>`;})():""}
     <div id="homeTk"></div>
     <div id="homeWatch"></div>
     ${H.favHtml()}
@@ -11994,8 +12010,10 @@ const inProj=r=>!M.proj||(M.proj==="__none"?!r.project:(r.project||"")===M.proj)
 /* the project being looked at is shared with the library and research */
 const pjNotify=()=>{try{document.dispatchEvent(new CustomEvent("hub:proj",{detail:M.proj}));}catch(e){}};
 const pjSelect=(attr,k,v,label)=>{const ns=pjNames();if(v&&!ns.includes(v))ns.push(v);return `<label>${label||"프로젝트"}<select ${attr}="${k}"><option value="">(없음)</option>${ns.map(n=>`<option ${v===n?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`;};
-const pjBar=()=>{const ns=pjNames();if(M.proj&&M.proj!=="__none"&&!ns.includes(M.proj))M.proj="";if(!ns.length)return `<p class="muted pjhint">프로젝트가 여러 개라면 <button class="linkbtn" type="button" data-mtab="proj">프로젝트 탭</button>에서 이름과 색을 등록해 두세요. 기록을 프로젝트별로 나눠 볼 수 있어요.</p>`;
-  return `<div class="pjbar"><span class="muted">프로젝트</span><button class="chip" type="button" data-pjf="" aria-pressed="${!M.proj}">전체</button>${ns.map(n=>`<button class="chip" type="button" data-pjf="${esc(n)}" aria-pressed="${M.proj===n}">${pjDot(n)}${esc(n)}</button>`).join("")}<button class="chip" type="button" data-pjf="__none" aria-pressed="${M.proj==="__none"}">프로젝트 없음</button></div>`;};
+const pjBar=(noNone)=>{const ns=pjNames();if(M.proj&&M.proj!=="__none"&&!ns.includes(M.proj))M.proj="";
+  if(noNone&&M.proj==="__none")M.proj="";
+  if(!ns.length)return `<p class="muted pjhint">프로젝트가 여러 개라면 <button class="linkbtn" type="button" data-mtab="proj">프로젝트 탭</button>에서 이름과 색을 등록해 두세요. 기록을 프로젝트별로 나눠 볼 수 있어요.</p>`;
+  return `<div class="pjbar"><span class="muted">프로젝트</span><button class="chip" type="button" data-pjf="" aria-pressed="${!M.proj}">${noNone?"전체 기록":"전체"}</button>${ns.map(n=>`<button class="chip" type="button" data-pjf="${esc(n)}" aria-pressed="${M.proj===n}">${pjDot(n)}${esc(n)}</button>`).join("")}${noNone?"":`<button class="chip" type="button" data-pjf="__none" aria-pressed="${M.proj==="__none"}">프로젝트 없음</button>`}</div>`;};
 const PJ={draft:{name:"",color:PAL[10],memo:""},edit:"",link:null};
 /* manuscripts, library papers and reports can belong to a project too; they are linked from the project card */
 const LK={drafts:{name:"원고",title:x=>x.title||"제목 없는 원고",sub:x=>[x.journal,x.updatedAt&&"고친 날 "+new Date(x.updatedAt).toLocaleDateString("ko-KR")].filter(Boolean).join(" · "),open:x=>HUB.write.open(x.id)},
@@ -12433,12 +12451,13 @@ const psecBar=()=>`<div class="seg psec" style="margin:0 0 12px">${PSECS.map(([k
 const TABS=[["proj","프로젝트"],["plan","실험 일정"],["notes","실험노트 (합성, 세포, 동물 등)"],["materials","재료 및 방법"],["cells","세포 관리 기록부"],["animals","동물 관리 기록부"],["grant","과제 계획·평가"]];
 /* ---------- 실험 재현성 보고서 ---------- */
 /* 재현성 보고서는 프로젝트를 골라서 만들 수 있다 (화면 위 프로젝트 필터와는 따로 움직인다) */
-let RPSEL=null;
+let RPSEL=null,RPSEEN=null;
 function reproHtml(){
   if(!HUB.repro)return "";
   const names=pjNames();
-  if(RPSEL===null)RPSEL=M.proj||"";
-  if(RPSEL&&!names.includes(RPSEL))RPSEL=M.proj||"";
+  const mp=(M.proj==="__none"?"":(M.proj||""));
+  if(RPSEL===null||RPSEEN!==mp){RPSEL=mp;RPSEEN=mp;}   /* 위 프로젝트가 바뀌면 따라온다 */
+  if(RPSEL&&!names.includes(RPSEL))RPSEL=mp;
   const c=HUB.repro.count(RPSEL);
   const nm=RPSEL||"전체 기록";
   return `<div class="card pad" style="margin-top:12px">
@@ -12454,7 +12473,7 @@ function reproHtml(){
     <p class="muted" style="margin:8px 0 0;font-size:13px"><b>${esc(nm)}</b> — 실험노트 ${c.notes}건 · 시약 ${c.mats}개 · 세포주 ${c.cells}개 · 동물 ${c.animals}건 · 분석 보고서 ${c.reports}건</p>
     ${c.gaps?`<p class="note-bar warn" style="margin:8px 0 0;font-size:13px">빠진 항목 ${c.gaps}가지가 있습니다 — 보고서를 만들면 무엇이 왜 필요한지 적어 드립니다.</p>`:`<p class="muted" style="margin:6px 0 0;font-size:13px">확인한 항목에서는 빠진 것이 없습니다.</p>`}
   </div>`;}
-const tabBar=()=>`<div class="mtabrow"><div class="seg mtabs">${TABS.map(([k,n])=>`<button type="button" data-mtab="${k}" aria-pressed="${M.tab===k||(k==="materials"&&M.tab==="orders")}">${n} <span class="mono">${k==="materials"?((HUB.col("materials").list.filter(inProj).length+HUB.col("orders").list.filter(inProj).length)||""):k==="proj"?(prcol().list.length||""):k==="grant"?(gcol().list.filter(inProj).length||""):k==="plan"?(pcol().list.filter(p=>inProj(p)&&!p.done).length||""):(HUB.col(k).list.filter(inProj).length||"")}</span></button>`).join("")}</div><a class="toolgo" href="#" data-toolkit="1" title="실험도구모음 사이트를 새 탭에서 열어요"><span aria-hidden="true">🧪</span><span><b>실험도구모음 바로가기 ↗</b></span></a></div>${M.tab==="proj"?"":pjBar()}${M.tab==="materials"||M.tab==="orders"?subSeg():""}`;
+const tabBar=()=>`<div class="mtabrow"><div class="seg mtabs">${TABS.map(([k,n])=>`<button type="button" data-mtab="${k}" aria-pressed="${M.tab===k||(k==="materials"&&M.tab==="orders")}">${n} <span class="mono">${k==="materials"?((HUB.col("materials").list.filter(inProj).length+HUB.col("orders").list.filter(inProj).length)||""):k==="proj"?(prcol().list.length||""):k==="grant"?(gcol().list.filter(inProj).length||""):k==="plan"?(pcol().list.filter(p=>inProj(p)&&!p.done).length||""):(HUB.col(k).list.filter(inProj).length||"")}</span></button>`).join("")}</div><a class="toolgo" href="#" data-toolkit="1" title="실험도구모음 사이트를 새 탭에서 열어요"><span aria-hidden="true">🧪</span><span><b>실험도구모음 바로가기 ↗</b></span></a></div>${M.tab==="proj"?(PSEC==="cards"?"":pjBar(true)):pjBar()}${M.tab==="materials"||M.tab==="orders"?subSeg():""}`;
 const subSeg=()=>`<div class="seg msub" role="group" aria-label="재료 및 방법 안의 목록"><button type="button" data-mtab="materials" aria-pressed="${M.tab==="materials"}">물품 목록 <span class="mono">${HUB.col("materials").list.filter(inProj).length||""}</span></button><button type="button" data-mtab="orders" aria-pressed="${M.tab==="orders"}">발주 기록 <span class="mono">${HUB.col("orders").list.filter(inProj).length||""}</span></button></div>`;
 function draw(){const V=$("#v-mat");if(!V||HUB.view!=="mat")return;
   if(M.tab==="grant"){const y=window.scrollY;V.innerHTML=`<div class="page">${tabBar()}${grantHtml()}</div>`;window.scrollTo({top:y});return;}
@@ -12515,7 +12534,7 @@ function init(){const V=$("#v-mat");if(!V)return;
   });
   V.addEventListener("change",e=>{
     const rp=e.target.closest("#rpProj");
-    if(rp){RPSEL=rp.value;draw();return;}
+    if(rp){RPSEL=rp.value;RPSEEN=(M.proj==="__none"?"":(M.proj||""));draw();return;}
     const cb=e.target.closest("[data-rm]");
     if(cb&&HUB.roadmap){HUB.roadmap.set(M.proj||"",cb.dataset.rm,cb.dataset.rmi,cb.checked);
       const card=cb.closest(".card.pad");
@@ -13912,6 +13931,33 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
     }
   ];
 
+  /* 길마다 작은 그림. 밖에서 불러오는 이미지가 아니라 그려 넣은 SVG라
+     인터넷 없이도 뜨고, 라이트/다크 모드 색을 따라간다. */
+  var ART = {
+    'new': '<svg viewBox="0 0 48 48" class="stfig" aria-hidden="true">'
+      + '<rect x="1" y="1" width="46" height="46" rx="13" class="bg"/>'
+      + '<path d="M15.5 9.5h11l6 6v18a2.5 2.5 0 0 1-2.5 2.5H15.5A2.5 2.5 0 0 1 13 33.5v-21a2.5 2.5 0 0 1 2.5-3z" class="gl"/>'
+      + '<path d="M26 9.5V16h6.5" class="gl"/>'
+      + '<path d="M17.5 22h9M17.5 27h6" class="gl soft"/>'
+      + '<circle cx="31" cy="30.5" r="6.5" class="gl hi"/>'
+      + '<path d="M35.8 35.3l4 4" class="gl hi cap"/></svg>',
+    exp: '<svg viewBox="0 0 48 48" class="stfig" aria-hidden="true">'
+      + '<rect x="1" y="1" width="46" height="46" rx="13" class="bg"/>'
+      + '<path d="M16.5 8.5h7" class="gl cap"/>'
+      + '<path d="M18 9v10.5L10.6 32A3.2 3.2 0 0 0 13.3 37h13.4a3.2 3.2 0 0 0 2.7-5L22 19.5V9" class="gl"/>'
+      + '<path d="M13 28h14l2.7 4.5A3.2 3.2 0 0 1 26.7 37H13.3a3.2 3.2 0 0 1-2.7-5z" class="fil2"/>'
+      + '<circle cx="17.5" cy="33" r="1.3" class="dot"/><circle cx="23" cy="34.5" r="1" class="dot"/>'
+      + '<rect x="32" y="27" width="4.5" height="10" rx="1.5" class="fil"/>'
+      + '<rect x="38.5" y="20" width="4.5" height="17" rx="1.5" class="fil2"/></svg>',
+    write: '<svg viewBox="0 0 48 48" class="stfig" aria-hidden="true">'
+      + '<rect x="1" y="1" width="46" height="46" rx="13" class="bg"/>'
+      + '<path d="M12 11.5A2.5 2.5 0 0 1 14.5 9h16A2.5 2.5 0 0 1 33 11.5v25A2.5 2.5 0 0 1 30.5 39h-16A2.5 2.5 0 0 1 12 36.5z" class="gl"/>'
+      + '<rect x="16" y="13.5" width="13" height="7.5" rx="2" class="fil"/>'
+      + '<path d="M16 26h13M16 30.5h13M16 35h8" class="gl soft"/>'
+      + '<path d="M40.5 14.2l-2.7-2.7-11.6 11.6-1.2 3.9 3.9-1.2z" class="gl hi"/></svg>'
+  };
+  function art(id) { return ART[id] || '' }
+
   /* 적어 둔 말로 길을 맞춘다 — AI를 부르지 않는다. 즉시 뜨고, 같은 말이면 늘 같은 길이다. */
   var WORDS = {
     'new': ['논문', '검색', '찾', '읽', '리뷰', '선행', '공백', 'gap', '가설', '아이디어', '주제', '시작', '계획', '제안서', '연구비', '과제', 'proposal', '어디서부터', '뭘 해야'],
@@ -13947,8 +13993,8 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
     return '<div class="seg strail">' + ROUTES.map(function (r) {
       var d = doneOf(r);
       return '<button type="button" data-st="tab" data-r="' + r.id + '" aria-pressed="' + (sel === r.id) + '">'
-        + '<span class="mono">' + r.no + '</span> ' + esc(r.tab)
-        + (d ? ' <span class="mono">' + d + '/' + r.steps.length + '</span>' : '') + '</button>';
+        + art(r.id) + '<span class="sttx">' + esc(r.tab) + '</span>'
+        + (d ? '<span class="mono">' + d + '/' + r.steps.length + '</span>' : '') + '</button>';
     }).join('') + '</div>';
   }
 
@@ -13985,7 +14031,7 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
         var d = doneOf(r), tot = r.steps.length;
         return '<button class="startcard" type="button" data-st="go" data-r="' + r.id + '">'
           + '<span class="stno mono">' + r.no + '</span>'
-          + '<span class="stic" aria-hidden="true">' + r.icon + '</span>'
+          + art(r.id)
           + '<b>' + esc(r.title) + '</b>'
           + '<span class="stflow">' + esc(r.flow) + '</span>'
           + '<span class="sthint">' + esc(r.hint) + '</span>'
@@ -14000,7 +14046,9 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
   /* 고른 길의 단계들 */
   function stepsHtml(r) {
     var nx = nextStep(r), d = doneOf(r), p = cur();
-    return '<p class="muted" style="margin:8px 0 0;font-size:12.5px">' + esc(r.flow) + ' · ' + d + '/' + r.steps.length + ' 해 둠'
+    return '<div class="strow">' + art(r.id) + '<div><b style="font-size:14px">' + esc(r.title) + '</b>'
+      + '<p class="muted" style="margin:1px 0 0;font-size:12.5px">' + esc(r.flow) + '</p></div></div>'
+      + '<p class="muted" style="margin:7px 0 0;font-size:12.5px">' + d + '/' + r.steps.length + ' 해 둠'
       + (p ? ' <span class="mono">(' + esc(p) + ' 기준)</span>' : ' <span class="mono">(전체 기록 기준)</span>') + '</p>'
       + '<ol class="ststeps">'
       + r.steps.map(function (s, i) {
@@ -14035,6 +14083,8 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
       + '</section>';
   }
 
+  function redraw() { if (H.renderHome) { try { H.renderHome() } catch (e) { } } else H.go('home'); }
+
   function go(r, i) {
     var s = r.steps[i]; if (!s) return;
     if (s.go === 'mat') { if (H.mat && H.mat.openTab) { H.mat.openTab(s.tab || 'proj', '', s.sec); return } }
@@ -14045,14 +14095,16 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-st]') : null; if (!t) return;
     var k = t.dataset.st;
-    if (k === 'go') { setPick(t.dataset.r); setOpened(1); H.go('home'); return; }
-    if (k === 'tab') { setPick(pick() === t.dataset.r ? '' : t.dataset.r); setOpened(1); H.go('home'); return; }
-    if (k === 'shut') { setPick(''); H.go('home'); return; }
-    if (k === 'back') { setPick(''); H.go('home'); return; }
+    if (k === 'go') { setPick(t.dataset.r); setOpened(1); redraw(); return; }
+    if (k === 'tab') { setPick(pick() === t.dataset.r ? '' : t.dataset.r); setOpened(1); redraw(); return; }
+    if (k === 'shut') { setPick(''); redraw(); return; }
+    if (k === 'back') { setPick(''); redraw(); return; }
     if (k === 'all') {
-      var g = document.querySelector('#v-home .steps');
-      if (g) { g.hidden = false; g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-      try { localStorage.setItem('hub:startAll', '1') } catch (e2) { }
+      var on = false; try { on = localStorage.getItem('hub:startAll') === '1' } catch (e2) { }
+      try { on ? localStorage.removeItem('hub:startAll') : localStorage.setItem('hub:startAll', '1') } catch (e2) { }
+      redraw();
+      var g = document.getElementById('homeTools');
+      if (g) { g.hidden = on; if (!on) setTimeout(function () { g.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 60); }
       return;
     }
     if (k === 'jump') { var r = route(t.dataset.r); if (r) go(r, +t.dataset.i); return; }
@@ -14067,7 +14119,7 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
   function land(id, q) {
     var r = route(id); if (!r) return false;
     var nx = nextStep(r);
-    setPick(id); H.go('home');
+    setPick(id); H.go('home'); redraw();
     if (H.toast) H.toast('"' + r.title + '" 길로 갈게요. ' + (nx >= 0 ? '"' + r.steps[nx].t + '"부터 하시면 됩니다.' : '이미 다 지나신 길이에요.'), 7000);
     /* 같은 문장으로 '자세한 순서'까지 이어 만든다 — 묻는 곳이 하나이므로 한 번만 적으면 된다 */
     if (q && H.guideRun) { try { H.guideRun(String(q).trim()) } catch (e) { } }
@@ -14103,6 +14155,11 @@ var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
     askAi(q);
   }
   H.start.ask = submitAsk;
+
+  /* core 가 홈을 먼저 그린 뒤에 이 파일이 올라오는 경우가 있다.
+     그때는 시작 메뉴가 빠진 채로 그려져 있으므로 한 번 다시 그린다. */
+  if (H.view === 'home') setTimeout(redraw, 0);
+  document.addEventListener('hub:ready', function () { if (H.view === 'home') redraw() });
 
   document.addEventListener('submit', function (e) {
     var f = e.target.closest ? e.target.closest('#stAskF') : null; if (!f) return;
