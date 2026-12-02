@@ -86,6 +86,11 @@ button.add{align-self:flex-start}
 .bottom{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;align-items:start}
 @media (max-width:900px){.top,.bottom{grid-template-columns:minmax(0,1fr)}}
 .scroll{overflow-x:auto}
+/* 검증 화면의 공식·출처 표는 줄바꿈해서 한눈에 */
+#vf-form,#vf-bound,#vf-hist{overflow-x:auto}
+#vf-form table,#vf-bound table,#vf-hist table{table-layout:fixed;width:100%}
+#vf-form td,#vf-form th,#vf-bound td,#vf-bound th,#vf-hist td,#vf-hist th{white-space:normal;word-break:break-word;vertical-align:top}
+#vf-form td:nth-child(1){width:18%}#vf-form td:nth-child(2){width:46%}#vf-form td:nth-child(3){width:36%}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th{font-size:12px;font-weight:600;color:var(--muted);text-align:right;padding:4px 6px;white-space:nowrap;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
@@ -226,6 +231,17 @@ td.strong{font-weight:500;color:var(--ink)}
 #dosing #dose-table{min-width:700px}
 #dar td.out,#dosing td.out{font-family:var(--font-num);font-size:14px;padding:4px 8px}
 #dosing tfoot td{border-top:1px solid var(--line);font-weight:600;padding-top:8px}
+/* 가정과 신뢰 조건 */
+.assume{border:1px solid var(--line);border-radius:10px;padding:0;margin:12px 0 0;background:var(--card-2,transparent)}
+.assume>summary{padding:9px 12px;cursor:pointer;font-weight:600;font-size:.94rem;border-radius:10px}
+.assume.on{border-color:var(--warn-ink)}
+.assume.on>summary{color:var(--warn-ink)}
+.assume .abody{padding:2px 14px 12px}
+.assume .ahd{margin:8px 0 4px;font-weight:600;font-size:.9rem}
+.assume .alist{margin:0;padding-left:1.1rem}
+.assume .alist li{margin:3px 0;line-height:1.5;font-size:.92rem}
+.assume .alist.avoid li.hit{color:var(--bad-ink)}
+.assume .aref{font-size:.85rem;margin:8px 0 0}
 #dar .warnbox,#dosing .warnbox{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 14px;font-size:14px}
 #dar .warnbox[hidden],#dosing .warnbox[hidden]{display:none}
 #dar .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -462,7 +478,7 @@ nav.tools .toolrow a[hidden]{display:none}
       <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M7 1h8M8.5 1v7L2 20a2 2 0 0 0 1.8 3h14.4a2 2 0 0 0 1.8-3L13.5 8V1" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 16h10.8l2.2 4.4a1 1 0 0 1-.9 1.6H4.3a1 1 0 0 1-.9-1.6Z" fill="var(--accent)"/></svg>
       실험도구모음
     </div>
-    <div class="hdr-btns"><button type="button" id="tm-btn">⏱ 타이머</button><button type="button" id="ps-btn">조건 저장·공유</button><button type="button" id="bk-btn">백업 · 옮기기</button><button type="button" id="sn-btn">실험노트로 보내기</button><button type="button" id="inst-btn" hidden>앱으로 설치</button><button type="button" id="theme-btn">테마: 자동</button></div>
+    <div class="hdr-btns"><button type="button" id="tm-btn">⏱ 타이머</button><button type="button" id="ps-btn">조건 저장·공유</button><button type="button" id="bk-btn">백업 · 옮기기</button><button type="button" id="sn-btn">이 화면 결과 보내기</button><button type="button" id="inst-btn" hidden>앱으로 설치</button><button type="button" id="theme-btn">테마: 자동</button></div>
     <nav class="tools" aria-label="도구 목록">
       <div class="cats" role="group" aria-label="도구 분류">
         <button type="button" data-cat="home">홈</button>
@@ -917,6 +933,8 @@ nav.tools .toolrow a[hidden]{display:none}
       </div>
     </div>
 
+    <div id="dar-assume" hidden></div>
+
     <div class="panel notes">
       <div class="panel-head"><h2>해석할 때 확인할 것</h2></div>
       <ul>
@@ -1266,6 +1284,8 @@ nav.tools .toolrow a[hidden]{display:none}
       <div class="scroll"><table class="sqt" id="qp-group"></table></div>
       <details><summary class="hint" style="cursor:pointer">샘플별 계산 보기</summary><div class="scroll"><table class="sqt" id="qp-sample"></table></div></details>
       <p class="hint" id="qp-note"></p>
+      <div id="qp-assume" hidden></div>
+      <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">MIQE 보고 항목 점검</summary><div class="scroll" id="qp-miqe"></div></details>
       <span id="qp-status" class="hint" role="status" aria-live="polite"></span>
     </div>
   </section>
@@ -1410,9 +1430,13 @@ nav.tools .toolrow a[hidden]{display:none}
         <label class="field" for="wb-tn">표적 단백질<span class="ctl"><input type="text" id="wb-tn" style="text-align:left"></span></label>
         <label class="field" for="wb-ln">Loading control<span class="ctl"><input type="text" id="wb-ln" style="text-align:left"></span></label>
         <label class="field" for="wb-ctrl">대조군 (= 1)<span class="ctl"><select id="wb-ctrl"></select></span></label>
+        <label class="field" for="wb-norm">정규화 기준<span class="ctl"><select id="wb-norm"><option value="lc">Loading control 단백질</option><option value="total">총단백질 염색 (Ponceau·REVERT)</option></select></span></label>
+        <label class="field" for="wb-bg">배경 보정<span class="ctl"><select id="wb-bg"><option value="sub">이미 뺀 값</option><option value="none">안 뺀 값</option></select></span></label>
+        <label class="field" for="wb-sat">측정 상한 <span class="hint">(비우면 추정)</span><span class="ctl"><input type="number" id="wb-sat" min="0" step="1" placeholder="예: 65535"></span></label>
       </div>
       <div class="spacer noprint" style="margin-left:0"><button type="button" id="wb-ex">예시 넣기</button><button type="button" id="wb-clear">비우기</button></div>
       <div class="warnbox" id="wb-warn" hidden></div>
+      <div id="wb-assume" hidden></div>
     </div>
     <div class="panel">
       <div class="panel-head"><h2>결과</h2><div class="spacer"><button type="button" id="wb-copy">표 복사 (엑셀용)</button><button type="button" id="wb-svg">그래프 SVG로 저장</button></div></div>
@@ -1521,6 +1545,7 @@ nav.tools .toolrow a[hidden]{display:none}
       <div class="scroll"><table class="sqt" id="cu-stdt"></table></div>
       <div class="scroll"><table class="sqt" id="cu-smpt"></table></div>
       <div class="warnbox" id="cu-warn" hidden></div>
+      <div id="cu-assume" hidden></div>
       <p class="hint">4PL: y = d + (a − d) ÷ (1 + (x/c)<sup>b</sup>) · c는 곡선 가운데(EC50)입니다. 표준 범위(가장 낮은·높은 표준) 밖의 샘플은 믿기 어려우니 희석배수를 바꿔 다시 재세요. 회수율(back-calculation)이 80–120%를 벗어나는 표준은 표시합니다.</p>
       <span id="cu-status" class="hint" role="status" aria-live="polite"></span>
     </div>
@@ -1782,9 +1807,12 @@ nav.tools .toolrow a[hidden]{display:none}
         <label class="field" for="pk-auc">AUC 계산<span class="ctl"><select id="pk-auc"><option value="lin">사다리꼴 (직선)</option><option value="loglin">올라갈 때 직선 · 내려갈 때 로그</option></select></span></label>
         <label class="field" for="pk-lz">λz 구간<span class="ctl"><select id="pk-lz"><option value="auto">자동 (조정 R²가 가장 좋은 구간)</option><option value="3">마지막 3점</option><option value="4">마지막 4점</option><option value="5">마지막 5점</option><option value="6">마지막 6점</option></select></span></label>
         <label class="field" for="pk-ext">AUC∞ 외삽에 쓸 마지막 농도<span class="ctl"><select id="pk-ext"><option value="obs">실측값 (observed)</option><option value="pred">λz 직선의 예측값 (predicted)</option></select></span></label>
+        <label class="field" for="pk-lloq">정량한계 LLOQ <span class="hint">(비우면 BLQ 표시만 씀)</span><span class="ctl"><input type="number" id="pk-lloq" min="0" step="any" placeholder="예: 5"><span class="u">ng/mL</span></span></label>
+        <label class="field" for="pk-blq">BLQ 처리<span class="ctl"><select id="pk-blq"><option value="zero">0으로 (첫 측정 전은 늘 0)</option><option value="half">LLOQ의 1/2로</option><option value="drop">계산에서 빼기</option></select></span></label>
       </div>
       <div class="spacer noprint" style="margin-left:0"><button type="button" id="pk-ex">예시 넣기</button><button type="button" id="pk-ex2">경구+정맥 예시</button><button type="button" id="pk-clear">비우기</button></div>
       <div class="warnbox" id="pk-warn" hidden></div>
+      <div id="pk-assume" hidden></div>
     </div>
     <div class="panel">
       <div class="panel-head"><h2>2. 결과</h2><div class="spacer"><label class="ck" style="font-size:13px"><input type="checkbox" id="pk-log" checked> 세로축 로그</label><button type="button" id="pk-copy">표 복사</button><button type="button" id="pk-svg">그래프 SVG로 저장</button></div></div>
@@ -3419,8 +3447,81 @@ function compute(){
     $('dar-avgnote').textContent='봉우리 세기 '+A.rows.filter(function(r){return isFinite(r.I)}).length+'개로 계산'+
       (isFinite(d0)?' · 비접합(D0) '+f1(d0,1)+'%':'');
   }else{$('dar-avg').textContent='–';$('dar-avgnote').textContent='봉우리 세기를 하나 이상 넣으면 평균 DAR이 나옵니다.'}
+  darAssume(A);
   draw(A);saveLocal();
   return A;
+}
+
+/* ---------- 가정과 신뢰 조건 (접합 화학별) ---------- */
+function darAssume(A) {
+  /* common.js 가 아직 없으면(첫 렌더) 로드 뒤에 한 번 더 그린다 */
+  if (!window.LT || !window.LT.assume) {
+    if (!darAssume._q) {
+      darAssume._q = 1;
+      document.addEventListener('lt:ready', function () { try { darAssume(analyse()) } catch (e) { } });
+    }
+    return;
+  }
+  var chem = state.chem, rows = (A && A.rows) || [],
+    withI = rows.filter(function (r) { return isFinite(r.I); }),
+    withO = rows.filter(function (r) { return isFinite(r.obs); }),
+    maxN = withI.length ? Math.max.apply(null, withI.map(function (r) { return r.n; })) : NaN,
+    topEdge = isFinite(maxN) && withI.length && withI[withI.length - 1].n === maxN &&
+      isFinite(withI[withI.length - 1].pct) && withI[withI.length - 1].pct > 5,
+    odd = withI.filter(function (r) { return r.n % 2 === 1 && isFinite(r.pct) && r.pct > 10; }),
+    massErr = withO.filter(function (r) { return isFinite(r.diff) && Math.abs(r.diff) > 2; }),
+    noD0 = withI.length && !withI.some(function (r) { return r.n === 0; });
+  var CHEM = {
+    cys: {
+      name: '시스테인 – 말레이미드',
+      used: [
+        '말레이미드가 환원된 티올에 그대로 더해진다고 봤습니다 (가수분해·되돌림 반응 없음).',
+        state.corr ? '부분 환원으로 끊긴 이황화결합의 수소 +1.008 Da를 질량에 포함했습니다.'
+          : '환원 수소(+1.008 Da)는 빼고 계산했습니다 — 환원 조건이면 켜야 맞습니다.',
+        '반응 자리가 사슬 간 이황화결합의 티올 8개로 한정된다고 가정합니다 (IgG1 기준). 따라서 DAR 0·2·4·6·8의 짝수 종이 우세합니다.',
+        '유리 티올(링커가 안 붙은 자리)은 150 kDa에서 1 Da 차이라 분해능 아래라고 봤습니다.'
+      ],
+      avoid: [
+        { text: '변성 조건으로 측정했을 때 — 시스테인 접합은 사슬이 떨어져 나가 온전한 분자의 DAR을 볼 수 없습니다 (native MS 필요)', hit: false },
+        { text: '홀수 DAR이 10%를 넘게 보일 때 — 부분 환원이 고르지 않거나 링커가 다른 자리에 붙었을 수 있습니다', hit: odd.length > 0, why: odd.length ? '지금 D' + odd.map(function (r) { return r.n; }).join('·D') : '' },
+        { text: '보관·혈중에서 말레이미드–티올 결합이 되돌아가(retro-Michael) 알부민으로 옮겨 갔을 때 — 측정 시점의 DAR이 투여 시점과 다릅니다', hit: false }
+      ]
+    },
+    lys: {
+      name: '라이신 – NHS 에스터',
+      used: [
+        'NHS 이탈기가 떨어진 질량(−' + NHS.toFixed(2) + ' Da)을 뺀 값을 한 분자당 증가분으로 썼습니다.',
+        '라이신 약 80–90개 중 일부가 무작위로 반응한다고 가정합니다 — DAR이 0부터 넓게 퍼지고 짝수 우세가 없습니다.',
+        '반응 자리에 따른 질량 차이는 없다고 봤습니다 (어느 라이신에 붙어도 같은 질량).'
+      ],
+      avoid: [
+        { text: '같은 평균 DAR이라도 자리 분포가 다르면 약효·안정성이 달라집니다 — 평균값만으로 lot을 같다고 말할 수 없습니다 (펩타이드 매핑 필요)', hit: true, why: '라이신 접합의 구조적 한계' },
+        { text: '가수분해된 링커만 붙은 종이 섞였을 때 — 이론 질량과 2 Da 넘게 어긋나는 봉우리가 그 신호입니다', hit: massErr.length > 0, why: massErr.length ? '지금 ' + massErr.length + '개 봉우리가 2 Da 초과' : '' },
+        { text: 'DAR 분포의 양 끝이 측정 범위에 걸렸을 때 — 평균이 실제보다 작게 나옵니다', hit: !!topEdge }
+      ]
+    }
+  };
+  var C = CHEM[chem] || {
+    name: '직접 입력', used: ['입력한 질량 증가분을 그대로 썼습니다 — 접합 화학에 따른 이탈기·수소 보정은 하지 않았습니다.'],
+    avoid: [{ text: '이탈기나 환원 수소 보정이 필요한 화학인데 보정 없이 넣었을 때', hit: true, why: '접합 화학을 골라 두면 자동으로 보정합니다' }]
+  };
+  var used = [
+    'MS 봉우리 세기가 그 종의 몰 비율에 비례한다고 가정했습니다 — 평균 DAR = Σ(n × 세기) / Σ(세기).'
+  ].concat(C.used).concat([
+    state.gly ? '탈당화(PNGase F)를 했다고 보고 Asn→Asp 자리당 +0.98 Da를 반영했습니다.' : '탈당화하지 않은 질량으로 봤습니다 — 글리칸 이질성이 봉우리를 넓힙니다.',
+    '이 계산은 평균 DAR과 분포만 말해 줍니다. 어느 자리에 붙었는지(위치 이질성)는 알 수 없습니다.'
+  ]);
+  var avoid = [
+    { text: '약물이 많이 붙은 종의 이온화 효율이 낮을 때 — MS 세기로 구한 DAR은 작게 나옵니다. HIC나 UV(A252/A280)로 교차 확인하세요', hit: true, why: 'MS 세기 기반 계산의 구조적 한계' },
+    { text: '비접합(D0) 봉우리를 넣지 않았을 때 — 평균 DAR이 실제보다 커집니다', hit: !!noD0 },
+    { text: '분포의 가장 높은 DAR이 아직 5%를 넘을 때 — 더 높은 종이 범위 밖에 남아 있어 평균이 작게 나옵니다', hit: !!topEdge, why: isFinite(maxN) ? '지금 최대 D' + maxN : '' },
+    { text: '측정 질량이 이론 질량과 2 Da 넘게 어긋날 때 — 종을 잘못 짝지었거나 다른 변형(산화·탈아미드화)이 섞였습니다', hit: massErr.length > 0, why: massErr.length ? '지금 ' + massErr.length + '개' : '' },
+    { text: '봉우리 세기를 하나만 넣었을 때 — 분포가 없으면 평균 DAR은 그 종의 n 값일 뿐입니다', hit: withI.length === 1 }
+  ].concat(C.avoid);
+  window.LT.assume('dar-assume', {
+    used: used, avoid: avoid,
+    ref: '기준: Wakankar A et al. mAbs 2011;3:161–172 (ADC 특성분석) · Chen Y. Methods Mol Biol 2013;1045:267 (UV·HIC·MS로 DAR 구하기) · Lazar AC et al. Rapid Commun Mass Spectrom 2005;19:1806 (라이신 접합 ADC의 MS) · ICH Q6B'
+  });
 }
 
 /* ---------- spectrum ---------- */
@@ -3998,9 +4099,43 @@ L.fitGrid=function(g,cols,on,maxW,maxH){if(!g||!g.rows||!g.rows.length)return 0;
   g.style.setProperty('--pg',gap+'px');g.style.setProperty('--pr',r+'px');
   g.classList.toggle('small',h<34);g.classList.toggle('micro',w<26);return w};
 L.api={};
+/* ---------- 가정과 신뢰 조건 ----------
+   계산기마다 "무엇을 가정하고 계산했는지"와 "어떤 조건이면 이 결과를 믿지 말아야 하는지"를
+   지금 들어온 자료에 대고 따져서 보여 준다. hit:true 인 조건은 지금 해당된다는 뜻. */
+L.assume=function(hostId,spec){
+  var host=document.getElementById(hostId);if(!host)return;
+  if(!spec||(!(spec.used||[]).length&&!(spec.avoid||[]).length)){host.innerHTML='';host.hidden=true;return}
+  host.hidden=false;
+  var hits=(spec.avoid||[]).filter(function(x){return x.hit});
+  var li=function(x){return '<li>'+L.esc(typeof x==='string'?x:x.text)+'</li>'};
+  var av=(spec.avoid||[]).map(function(x){
+    return '<li class="'+(x.hit?'hit':'')+'">'+(x.hit?'<b>지금 해당됨 — </b>':'')+L.esc(x.text)+
+      (x.why?' <span class="muted">'+L.esc(x.why)+'</span>':'')+'</li>'}).join('');
+  host.innerHTML='<details class="assume'+(hits.length?' on':'')+'"'+(hits.length?' open':'')+'>'+
+    '<summary>가정과 신뢰 조건'+(hits.length?' <span class="pill warn">확인할 것 '+hits.length+'개</span>':'')+'</summary>'+
+    '<div class="abody">'+
+    ((spec.used||[]).length?'<p class="ahd">이렇게 가정하고 계산했어요</p><ul class="alist">'+(spec.used||[]).map(li).join('')+'</ul>':'')+
+    (av?'<p class="ahd">이런 조건이면 이 숫자를 믿지 마세요</p><ul class="alist avoid">'+av+'</ul>':'')+
+    (spec.ref?'<p class="muted aref">'+L.esc(spec.ref)+'</p>':'')+
+    '</div></details>';
+};
+/* 보고서·복사에 붙일 글자 형태 */
+L.assumeText=function(spec){
+  if(!spec)return '';
+  var out=[];
+  if((spec.used||[]).length)out.push('[가정]');
+  (spec.used||[]).forEach(function(x){out.push('- '+(typeof x==='string'?x:x.text))});
+  if((spec.avoid||[]).length)out.push('[이런 조건이면 믿지 말 것]');
+  (spec.avoid||[]).forEach(function(x){out.push((x.hit?'- (지금 해당됨) ':'- ')+x.text)});
+  if(spec.ref)out.push('기준: '+spec.ref);
+  return out.join('\n');
+};
 /* seeded random */
 L.rng=function(seed){var a=0;String(seed).split('').forEach(function(c){a=(a*31+c.charCodeAt(0))|0});return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}};
 return L;})();
+/* index.orig.html 의 인라인 도구들은 common.js 보다 먼저 돌기 때문에,
+   LT 가 준비된 뒤 한 번 더 그릴 기회를 준다 (window.LT 가 할당된 다음에 알린다) */
+try{document.dispatchEvent(new CustomEvent('lt:ready'))}catch(e){}
 </script>
 <script>
 (function(){
@@ -4267,7 +4402,7 @@ function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var bt=Math.exp(lgam(a+b
 function welch(a,b){if(a.length<2||b.length<2)return NaN;var va=sd(a)*sd(a)/a.length,vb=sd(b)*sd(b)/b.length;if(va+vb===0)return NaN;var t=(mean(a)-mean(b))/Math.sqrt(va+vb),df=(va+vb)*(va+vb)/(va*va/(a.length-1)+vb*vb/(b.length-1));return ibeta(df/2,0.5,df/(df+t*t))}
 function stars(p){return !isFinite(p)?'':p<0.001?'***':p<0.01?'**':p<0.05?'*':'ns'}
 /* ---------- parse & compute ---------- */
-var res=null;
+var res=null,refStab=null,miqe=null;
 function parse(){var rows=[],skip=0,w=[],wide=0,numName=0;String(state.text).split(/\r?\n/).forEach(function(line){if(!line.trim())return;var c=line.split(/\t|,(?=\s*\S)|;|\s{2,}/).map(function(x){return x.trim()});if(c.length<3)c=line.trim().split(/\s+/);
     if(c.length<3)return;if(c.length>wide)wide=c.length;var g,s,t,r;if(c.length>=4){g=c[0];s=c[1];t=num(c[2]);r=num(c[3])}else{s=c[0];g=c[0];t=num(c[1]);r=num(c[2])}
     if(c.length>=4&&isFinite(num(c[1])))numName++;
@@ -4282,6 +4417,13 @@ function compute(){var P=parse(),rows=P.rows,w=P.w.slice(),groups=[],gmap={},sma
   if(!groups.length){res=null;$('qp-chart').innerHTML='';$('qp-group').innerHTML='';$('qp-sample').innerHTML='';$('qp-note').textContent='Ct 값을 붙여넣으면 계산합니다.';$('qp-warn').hidden=true;return}
   if(!gmap[state.ctrl])state.ctrl=groups[0].name;sel.value=state.ctrl;
   var Et=1+(num(state.et)||100)/100,Er=1+(num(state.er)||100)/100,ctl=gmap[state.ctrl];
+  var effT=(num(state.et)||100),effR=(num(state.er)||100),effOff=[];
+  if(effT<90||effT>110)effOff.push('표적 '+f(effT,0)+'%');
+  if(effR<90||effR>110)effOff.push('기준 '+f(effR,0)+'%');
+  if(effOff.length)w.push('증폭 효율이 90–110% 밖입니다 ('+effOff.join(', ')+'). MIQE 권고 범위를 벗어나므로 프라이머를 다시 보거나 희석계열로 효율을 다시 구하세요.');
+  var effEq=Math.abs(effT-effR)<=5;
+  if(!effEq&&effT===100&&effR===100){}
+  else if(!effEq)w.push('표적과 기준의 효율 차이가 '+f(Math.abs(effT-effR),0)+'%p입니다. 이 차이는 Pfaffl 식으로 보정했지만, 효율을 희석계열로 직접 구한 값이 아니면 보정 자체가 틀릴 수 있습니다.');
   var S=[];groups.forEach(function(g){g.samples.forEach(function(s){s.mt=mean(s.t);s.mr=mean(s.r);s.st=sd(s.t);s.sr=sd(s.r);s.dct=s.mt-s.mr;S.push(s);
     if(s.st>0.5||s.sr>0.5)w.push(esc(s.s)+': technical replicate 차이가 큽니다 (SD '+f(Math.max(s.st||0,s.sr||0),2)+'). 피펫팅이나 well을 확인하세요.');
     if(s.mt>35)w.push(esc(s.s)+': 표적 Ct가 35를 넘어 신뢰도가 낮습니다.')})});
@@ -4289,7 +4431,25 @@ function compute(){var P=parse(),rows=P.rows,w=P.w.slice(),groups=[],gmap={},sma
   S.forEach(function(s){s.l2=(cT-s.mt)*Math.log2(Et)-(cR-s.mr)*Math.log2(Er);s.fold=Math.pow(2,s.l2);s.ddct=s.dct-(cT-cR);
     s.err=Math.sqrt((s.st||0)*(s.st||0)+(s.sr||0)*(s.sr||0))});
   var refs=groups.map(function(g){return mean(g.samples.map(function(s){return s.mr}))}),rmin=Math.min.apply(null,refs),rmax=Math.max.apply(null,refs);
-  if(rmax-rmin>1)w.push('기준 유전자 Ct가 그룹 사이에 '+f(rmax-rmin,1)+'만큼 차이 납니다. 처리에 따라 기준 유전자가 변하는지 확인하세요.');
+  /* ---------- 기준 유전자 안정성 ----------
+     기준 유전자가 처리에 따라 변하면 ΔΔCt 자체가 무너진다. 그룹 간 차이를 Welch 로 검정하고,
+     전체 시료에 걸친 흔들림(SD)도 함께 본다. (geNorm M 값은 기준 유전자가 2개 이상일 때만 구할 수 있다) */
+  var allRef=S.map(function(s){return s.mr}),refSD=sd(allRef),refCV=NaN;
+  var refP=NaN,refD=rmax-rmin,refWorst=null;
+  if(groups.length>1){
+    var cRef=ctl.samples.map(function(s){return s.mr});
+    groups.forEach(function(g){if(g===ctl)return;
+      var pr=welch(g.samples.map(function(s){return s.mr}),cRef),
+        dd=mean(g.samples.map(function(s){return s.mr}))-mean(cRef);
+      g.refP=pr;g.refD=dd;
+      if(!refWorst||(isFinite(pr)&&pr<refWorst.p))refWorst={name:g.name,p:pr,d:dd}});
+    if(refWorst)refP=refWorst.p;
+  }
+  var refBad=isFinite(refP)&&refP<0.05&&refWorst&&Math.abs(refWorst.d)>0.5;
+  refStab={sd:refSD,d:refD,p:refP,worst:refWorst,bad:refBad,one:true};
+  if(refBad)w.push('기준 유전자(' + esc(state.rn) + ') Ct가 ' + esc(refWorst.name) + '에서 대조군보다 ' + f(Math.abs(refWorst.d), 2) + ' Ct ' + (refWorst.d > 0 ? '높습니다' : '낮습니다') + ' (Welch p=' + (refWorst.p < 0.001 ? '<0.001' : f(refWorst.p, 3)) + '). 처리가 기준 유전자를 건드렸다는 뜻이라 ΔΔCt를 그대로 믿을 수 없습니다 — 다른 기준 유전자를 함께 보세요.');
+  else if(refD>1)w.push('기준 유전자 Ct가 그룹 사이에 '+f(refD,1)+'만큼 차이 납니다. 처리에 따라 기준 유전자가 변하는지 확인하세요.');
+  if(refSD>0.5)w.push('기준 유전자 Ct가 시료 전체에 걸쳐 ±'+f(refSD,2)+' Ct로 흔들립니다 (양으로는 '+f(Math.pow(2,refSD),2)+'배 차이). RNA 양이나 역전사 효율이 시료마다 다를 수 있습니다.');
   var cl=ctl.samples.map(function(s){return s.l2});
   groups.forEach(function(g){var L=g.samples.map(function(s){return s.l2}),F=g.samples.map(function(s){return s.fold});g.n=L.length;
     if(state.bar==='geo'){g.val=Math.pow(2,mean(L));var sl=sd(L);g.lo=isFinite(sl)?Math.pow(2,mean(L)-sl):NaN;g.hi=isFinite(sl)?Math.pow(2,mean(L)+sl):NaN}
@@ -4304,7 +4464,57 @@ function compute(){var P=parse(),rows=P.rows,w=P.w.slice(),groups=[],gmap={},sma
     return '<tr><td>'+esc(s.g)+'</td><td>'+esc(s.s)+'</td><td class="n">'+s.t.length+'</td><td class="n">'+f(s.mt,2)+(isFinite(s.st)?' ± '+f(s.st,2):'')+'</td><td class="n">'+f(s.mr,2)+(isFinite(s.sr)?' ± '+f(s.sr,2):'')+'</td><td class="n">'+f(s.dct,2)+'</td><td class="n">'+f(s.ddct,2)+'</td><td class="n">'+f(s.fold,3)+'</td></tr>'}).join('')+'</tbody>';
   $('qp-note').innerHTML=(Et===2&&Er===2?'2<sup>−ΔΔCt</sup> (Livak) 방식':'증폭 효율을 반영한 Pfaffl 방식 (표적 '+f((Et-1)*100,0)+'%, 기준 '+f((Er-1)*100,0)+'%)')+'. 대조군 샘플들의 평균 Ct를 기준(=1)으로 삼았습니다. '+(anyBio?'p는 그룹별 log₂ 상대 발현을 Welch t-test로 대조군과 비교한 값으로, 여러 그룹을 비교할 때는 다중 비교 보정이 필요합니다.':'그룹마다 샘플이 하나라 범위는 technical replicate의 SD로 낸 값이고, 통계 검정은 하지 않았습니다 (biological replicate를 그룹으로 묶어 넣으세요).');
   $('qp-warn').hidden=!w.length;$('qp-warn').innerHTML=w.slice(0,8).join('<br>')+(w.length>8?'<br>외 '+(w.length-8)+'건':'');
+  assume(S,groups,anyBio,effT,effR,Et,Er);
   chart()}
+
+/* ---------- 가정과 신뢰 조건 · MIQE ---------- */
+function assume(S,groups,anyBio,effT,effR,Et,Er){
+  var maxCt=Math.max.apply(null,S.map(function(s){return s.mt})),
+    maxSD=Math.max.apply(null,S.map(function(s){return Math.max(s.st||0,s.sr||0)})),
+    minRep=Math.min.apply(null,S.map(function(s){return s.t.length})),
+    nS=S.length,nG=groups.length,
+    small=groups.some(function(g){return g.n<3});
+  var used=[
+    (Et===2&&Er===2)?'2^−ΔΔCt (Livak & Schmittgen 2001) — 표적과 기준 모두 증폭 효율 100%(2배)라고 가정했습니다.'
+      :'Pfaffl(2001) 식 — 입력한 효율(표적 '+f(effT,0)+'%, 기준 '+f(effR,0)+'%)이 실제 효율과 같다고 가정했습니다.',
+    '기준 유전자('+state.rn+')가 처리와 무관하게 일정하다고 가정했습니다. 이 가정이 깨지면 상대 발현값 전체가 어긋납니다.',
+    '대조군('+state.ctrl+') 시료들의 평균 Ct를 1배의 기준으로 삼았습니다.',
+    '같은 샘플 이름의 여러 줄은 technical replicate(같은 cDNA를 여러 well)로 보고 평균했고, 샘플 사이의 흩어짐만 생물학적 반복으로 셌습니다.',
+    state.bar==='geo'?'그룹 대표값은 log2 비의 평균을 되돌린 기하평균입니다 (비율 자료에 맞는 방식).'
+      :'그룹 대표값은 배수의 산술평균입니다 — 비율 자료라 한쪽으로 치우칠 수 있어, 기하평균 쪽이 더 안전합니다.'
+  ];
+  var avoid=[
+    {text:'기준 유전자가 처리에 따라 변할 때',hit:!!(refStab&&refStab.bad),why:refStab&&refStab.bad?'(검정 결과 대조군과 다릅니다)':'(그룹 간 차이와 Welch 검정으로 확인했습니다)'},
+    {text:'증폭 효율이 90–110% 밖일 때',hit:effT<90||effT>110||effR<90||effR>110,why:'MIQE 권고'},
+    {text:'Ct가 35를 넘는 시료가 있을 때 — 한 분자 수준이라 한 번의 피펫팅 차이로 수 배가 흔들립니다',hit:maxCt>35,why:'지금 최대 Ct '+f(maxCt,1)},
+    {text:'technical replicate SD가 0.5 Ct를 넘을 때',hit:maxSD>0.5,why:'지금 최대 SD '+f(maxSD,2)},
+    {text:'생물학적 반복(서로 다른 시료)이 3개 미만일 때 — p값이 거의 의미가 없습니다',hit:small||!anyBio,why:'지금 그룹당 n '+groups.map(function(g){return g.n}).join('·')},
+    {text:'well 반복이 2개 미만일 때 — 피펫팅 오차를 가려낼 수 없습니다',hit:isFinite(minRep)&&minRep<2},
+    {text:'무주형 대조(NTC)에서 증폭이 보일 때, 또는 melt curve에 봉우리가 두 개 이상일 때 — 이 표에서는 알 수 없으니 기기 자료로 직접 확인하세요',hit:false}
+  ];
+  window.LT.assume('qp-assume',{used:used,avoid:avoid,ref:'기준: Bustin SA et al. MIQE guidelines. Clin Chem 2009;55:611–622 · Livak & Schmittgen. Methods 2001;25:402–408 · Pfaffl MW. Nucleic Acids Res 2001;29:e45'});
+  /* MIQE 보고 항목 — 자료에서 확인되는 것과 직접 적어야 하는 것 */
+  var auto=[
+    ['정량 방식과 식',true,(Et===2&&Er===2?'2^−ΔΔCt':'Pfaffl, 효율 보정')],
+    ['증폭 효율',effT!==100||effR!==100,'표적 '+f(effT,0)+'% · 기준 '+f(effR,0)+'%'+((effT===100&&effR===100)?' (기본값 그대로 — 희석계열로 직접 구한 값인지 확인)':'')],
+    ['기준(housekeeping) 유전자와 그 타당성',true,state.rn+(refStab&&refStab.bad?' — 그룹 간 차이가 검정에서 유의합니다':' — 그룹 간 차이 '+f(refStab?refStab.d:NaN,2)+' Ct')],
+    ['기준 유전자 개수',false,'1개 — MIQE는 2개 이상을 권고합니다 (geNorm·NormFinder로 안정성 평가)'],
+    ['technical replicate',isFinite(minRep)&&minRep>=2,'시료당 well 최소 '+(isFinite(minRep)?minRep:0)+'개'],
+    ['생물학적 반복',anyBio,'그룹당 '+groups.map(function(g){return g.n}).join('·')+'개'],
+    ['통계 방법',true,'Welch t 검정 (log2 비에 적용)'],
+    ['RNA 추출·순도(A260/280)·농도',false,'직접 적으세요'],
+    ['DNase 처리와 역전사 조건(키트·효소·주형량·프라이머)',false,'직접 적으세요'],
+    ['무주형 대조(NTC)·역전사 없는 대조(-RT) 결과',false,'직접 적으세요'],
+    ['melt curve 또는 증폭 산물 확인',false,'직접 적으세요'],
+    ['프라이머 서열·농도·amplicon 길이',false,'직접 적으세요'],
+    ['기기·시약 Lot·플레이트 배치',false,'직접 적으세요']
+  ];
+  miqe=auto;
+  var el=$('qp-miqe');
+  if(el)el.innerHTML='<table class="tbl"><thead><tr><th>MIQE 보고 항목</th><th>지금 자료로 확인됨</th><th>내용</th></tr></thead><tbody>'+
+    auto.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td class="n">'+(r[1]?'<span style="color:#15803d">✓</span>':'<span class="muted">○</span>')+'</td><td>'+esc(r[2])+'</td></tr>'}).join('')+
+    '</tbody></table><p class="hint">○ 는 이 표만으로는 알 수 없어 실험노트에 직접 적어야 하는 항목입니다. 논문·보고서에 qPCR을 쓸 때 MIQE는 이 항목들을 모두 밝히라고 권고합니다.</p>';
+}
 function chart(){if(!res){$('qp-chart').innerHTML='';return}var G=res.groups,W=Math.max(320,120+G.length*90),H=320,l=60,b=56,t=24,ph=H-t-b,
     top=Math.max.apply(null,G.map(function(g){return Math.max(g.val,isFinite(g.hi)?g.hi:0,Math.max.apply(null,g.F))})),ymax=niceMax(top*1.15),y=function(v){return t+ph-(v/ymax)*ph},bw=Math.min(56,(W-l-20)/G.length*0.55),o='';
   o+='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="상대 발현 막대그래프" font-family="IBM Plex Sans KR, sans-serif">';
@@ -4618,9 +4828,10 @@ renderInputs();compute();
 'use strict';
 var L=window.LT,$=L.$,esc=L.esc,num=L.num,f=L.f;
 var EX='Control\t12450\t20110\nControl\t11980\t19870\nControl\t13020\t20540\nTreated A\t24310\t20020\nTreated A\t26120\t19780\nTreated A\t23880\t20390\nTreated B\t7120\t20210\nTreated B\t6840\t19950\nTreated B\t7560\t20480';
-var S=L.store('lab-tools-wb-v1','wb',function(){return {t:0,text:'',tn:'Target',ln:'β-actin',ctrl:''}},function(s){return s&&typeof s.text==='string'},function(){renderInputs();compute()});
+var S=L.store('lab-tools-wb-v1','wb',function(){return {t:0,text:'',tn:'Target',ln:'β-actin',ctrl:'',bg:'sub',sat:'',norm:'lc'}},function(s){return s&&typeof s.text==='string'},function(){renderInputs();compute()});
 function st(){return S.get()}var res=null;
-function renderInputs(){$('wb-in').value=st().text;$('wb-tn').value=st().tn;$('wb-ln').value=st().ln}
+function renderInputs(){$('wb-in').value=st().text;$('wb-tn').value=st().tn;$('wb-ln').value=st().ln;
+  $('wb-norm').value=st().norm||'lc';$('wb-bg').value=st().bg||'sub';$('wb-sat').value=st().sat||''}
 L.api.wb={set:function(text){st().text=text;renderInputs();compute();S.touch()}};
 function compute(){var s=st(),lanes=[],w=[];
   L.rows(s.text).forEach(function(c){var b,g,t,l;if(c.length>=4){b=c[0];g=c[1];t=num(c[2]);l=num(c[3])}else if(c.length===3){b='1';g=c[0];t=num(c[1]);l=num(c[2])}else return;if(!isFinite(t)||!isFinite(l)||l<=0)return;lanes.push({b:b,g:g,t:t,l:l,r:t/l})});
@@ -4637,12 +4848,72 @@ function compute(){var s=st(),lanes=[],w=[];
   var G=groups.map(function(g){var v=lanes.filter(function(x){return x.g===g&&isFinite(x.rel)}).map(function(x){return x.rel});return {name:g,pts:v,n:v.length,val:L.mean(v),sdv:L.sd(v),ctrl:g===s.ctrl}});
   var cv=G.filter(function(g){return g.ctrl})[0].pts;
   G.forEach(function(g){g.lo=isFinite(g.sdv)?g.val-g.sdv:NaN;g.hi=isFinite(g.sdv)?g.val+g.sdv:NaN;g.p=g.ctrl?NaN:L.welch(g.pts,cv)});res={G:G,lanes:lanes};
+  /* ---------- 배경 보정 · 포화 · 정규화 점검 ----------
+     밴드 세기는 '정규화한 값'이 아니라 '측정 조건'에 더 많이 좌우된다.
+     여기서 볼 수 있는 것: 값이 0 근처(배경 미보정 의심), 상한 근처(포화), loading control 자체의 흔들림. */
+  var satLim=num(s.sat),allv=lanes.map(function(x){return x.t}).concat(lanes.map(function(x){return x.l})),
+    vmax=Math.max.apply(null,allv),vmin=Math.min.apply(null,allv);
+  /* 포화: 사용자가 상한을 적었으면 그 값, 안 적었으면 자료에서 추정 (8/12/16비트 흔한 상한) */
+  var guess=[255,4095,65535,1048575].filter(function(c2){return vmax<=c2*1.0001})[0],
+    lim=isFinite(satLim)&&satLim>0?satLim:guess;
+  var satHit=[];
+  if(lim)lanes.forEach(function(x){
+    if(x.t>=lim*0.95)satHit.push(esc(x.g)+' 표적');
+    if(x.l>=lim*0.95)satHit.push(esc(x.g)+' loading')});
+  if(satHit.length)w.push('밴드 세기가 측정 상한('+lim.toLocaleString()+')의 95%를 넘는 레인이 있습니다 ('+satHit.slice(0,4).join(', ')+(satHit.length>4?' 외':'')+'). 포화된 밴드는 실제보다 작게 나와 차이가 줄어듭니다 — 노출을 줄여 다시 찍으세요.');
+  var lowHit=lanes.filter(function(x){return x.t<=vmax*0.002});
+  if(lowHit.length)w.push('표적 밴드 세기가 가장 센 밴드의 0.2%도 안 되는 레인이 '+lowHit.length+'개입니다. 배경을 뺀 값이 아니거나 검출 하한 아래일 수 있습니다.');
+  if(s.bg==='none')w.push('배경을 빼지 않은 값으로 계산했습니다 — 배경이 레인마다 다르면 그 차이가 그대로 결과에 들어갑니다. 소프트웨어에서 lane background(rolling ball 또는 인접 영역)를 빼고 다시 넣는 편이 낫습니다.');
+  /* loading control 자체의 흔들림 (정규화의 전제) */
+  var lcv=L.sd(lc)/lm*100;
+  if(isFinite(lcv)&&lcv>20)w.push('Loading control('+esc(s.ln)+') 세기가 레인 사이에서 CV '+f(lcv,0)+'%로 흔들립니다. 이 값으로 나누면 흔들림이 결과에 그대로 옮겨 갑니다 — 총단백질 염색(Ponceau·REVERT) 쪽이 더 안전할 수 있습니다.');
+  /* loading control 이 처리에 따라 변하는지 */
+  var lcP=NaN,lcWorst=null;
+  if(groups.length>1){
+    var cl2=lanes.filter(function(x){return x.g===s.ctrl}).map(function(x){return x.l});
+    groups.forEach(function(g){if(g===s.ctrl)return;
+      var vv=lanes.filter(function(x){return x.g===g}).map(function(x){return x.l});
+      if(vv.length<2||cl2.length<2)return;
+      var pp=L.welch(vv,cl2),dd=L.mean(vv)/L.mean(cl2);
+      if(!lcWorst||(isFinite(pp)&&pp<lcWorst.p))lcWorst={name:g,p:pp,r:dd}});
+    if(lcWorst)lcP=lcWorst.p;
+  }
+  var lcBad=isFinite(lcP)&&lcP<0.05&&lcWorst&&Math.abs(Math.log2(lcWorst.r))>Math.log2(1.3);
+  if(lcBad)w.push('Loading control이 '+esc(lcWorst.name)+'에서 대조군의 '+f(lcWorst.r,2)+'배입니다 (Welch p='+(lcWorst.p<0.001?'<0.001':f(lcWorst.p,3))+'). 처리가 loading control까지 바꿨다는 뜻이라 이 값으로 정규화하면 안 됩니다.');
+  assume(s,lanes,groups,G,lim,satHit,lcv,lcBad,lcWorst,vmax);
   $('wb-group').innerHTML='<thead><tr><th>그룹</th><th>n</th><th>상대값 ('+esc(s.tn)+'/'+esc(s.ln)+')</th><th>SD</th><th>p (대조군과)</th><th></th></tr></thead><tbody>'+G.map(function(g){return '<tr><td>'+esc(g.name)+(g.ctrl?' <span class="hint">(대조)</span>':'')+'</td><td class="n">'+g.n+'</td><td class="n"><b>'+f(g.val,3)+'</b></td><td class="n">'+f(g.sdv,3)+'</td><td class="n">'+L.pfmt(g.p)+'</td><td>'+L.stars(g.p)+'</td></tr>'}).join('')+'</tbody>';
   $('wb-lane').innerHTML='<thead><tr><th>블롯</th><th>그룹</th><th>표적</th><th>Loading control</th><th>표적/LC</th><th>상대값</th></tr></thead><tbody>'+lanes.map(function(x){return '<tr><td>'+esc(x.b)+'</td><td>'+esc(x.g)+'</td><td class="n">'+x.t.toLocaleString()+'</td><td class="n">'+x.l.toLocaleString()+(x.lw?' <span class="hint">⚠</span>':'')+'</td><td class="n">'+f(x.r,4)+'</td><td class="n">'+f(x.rel,3)+'</td></tr>'}).join('')+'</tbody>';
   $('wb-chart').innerHTML=L.bars(G,'Relative '+s.tn+' / '+s.ln,1);$('wb-warn').hidden=!w.length;$('wb-warn').innerHTML=w.join('<br>')}
+/* ---------- 가정과 신뢰 조건 ---------- */
+function assume(s,lanes,groups,G,lim,satHit,lcv,lcBad,lcWorst,vmax){
+  var perG={},small=false;
+  groups.forEach(function(g){perG[g]=lanes.filter(function(x){return x.g===g}).length;if(perG[g]<3)small=true});
+  var nBlot=[];lanes.forEach(function(x){if(nBlot.indexOf(x.b)<0)nBlot.push(x.b)});
+  var used=[
+    '밴드 세기를 "표적 ÷ loading control"로 나눈 뒤, 같은 블롯의 대조군 평균을 1로 두고 비교했습니다 (블롯마다 따로 정규화).',
+    s.norm==='lc'?'Loading control('+s.ln+')이 처리와 무관하게 일정하다고 가정했습니다.'
+      :'총단백질 염색을 기준으로 삼았다고 가정했습니다 — loading control 단백질의 변동에는 영향받지 않습니다.',
+    s.bg==='sub'?'넣은 값이 이미 배경을 뺀 세기라고 가정했습니다.':'배경을 빼지 않은 값으로 계산했습니다.',
+    '밴드 세기가 단백질 양에 비례한다고 가정했습니다 — 노출이 포화되지 않은 구간에서만 성립합니다'+(lim?' (추정 상한 '+lim.toLocaleString()+').':'.'),
+    nBlot.length>1?'블롯 '+nBlot.length+'개를 각각 자기 대조군으로 정규화해 합쳤습니다 — 블롯 간 노출 차이는 이렇게만 지워집니다.':'블롯 1개로 봤습니다.',
+    '그룹 비교는 Welch t 검정입니다 (비율 자료라 분산이 그룹마다 다를 수 있다고 봄).'
+  ];
+  var avoid=[
+    {text:'밴드가 포화됐을 때 — 센 밴드가 실제보다 작게 나와 차이가 줄어듭니다',hit:satHit.length>0,why:satHit.length?'지금 '+satHit.length+'개 레인':'(상한 칸에 기기 최대값을 적으면 더 정확히 잡습니다)'},
+    {text:'Loading control이 처리에 따라 변할 때 — 나눗셈의 기준이 흔들립니다',hit:!!lcBad,why:lcBad?'(검정 결과 대조군과 다릅니다)':''},
+    {text:'Loading control 세기가 레인 사이에 CV 20%를 넘게 흔들릴 때',hit:isFinite(lcv)&&lcv>20,why:isFinite(lcv)?'지금 CV '+f(lcv,0)+'%':''},
+    {text:'레인당 생물학적 반복이 3개 미만일 때 — 블롯 한 장의 차이는 통계로 말할 수 없습니다',hit:small,why:'지금 그룹당 '+groups.map(function(g){return perG[g]}).join('·')+'개'},
+    {text:'표적과 loading control을 같은 막에서 같은 레인으로 재지 않았을 때 (다시 찍은 막, 다른 노출) — 이 표만으로는 알 수 없습니다',hit:false},
+    {text:'배경을 레인마다 다르게 뺐을 때, 또는 밴드 영역을 사람이 그려서 크기가 다를 때',hit:false},
+    {text:'ECL 필름으로 찍었을 때 — 필름은 반응이 직선이 아니라 정량에 쓰기 어렵습니다 (디지털 영상 권장)',hit:false}
+  ];
+  L.assume('wb-assume',{used:used,avoid:avoid,
+    ref:'기준: Taylor SC & Posch A. BioMed Res Int 2014:361590 (Western 정량의 조건) · Pillai-Kastoori L et al. Anal Biochem 2020;593:113608 (정규화와 보고 기준) · Journal of Biological Chemistry 영상 자료 지침'});
+}
 var tm=null;$('wb-in').addEventListener('input',function(){st().text=this.value;clearTimeout(tm);tm=setTimeout(function(){compute();S.touch()},250)});
 ['tn','ln'].forEach(function(k){$('wb-'+k).addEventListener('input',function(){st()[k]=this.value;compute();S.touch()})});
 $('wb-ctrl').addEventListener('change',function(){st().ctrl=this.value;compute();S.touch()});
+['norm','bg','sat'].forEach(function(k){var el=$('wb-'+k);if(el)el.addEventListener(k==='sat'?'input':'change',function(){st()[k]=this.value;compute();S.touch()})});
 $('wb-ex').addEventListener('click',function(){var s=st();s.text=EX;s.ctrl='Control';renderInputs();compute();S.touch()});
 $('wb-clear').addEventListener('click',function(){st().text='';renderInputs();compute();S.touch()});
 $('wb-copy').addEventListener('click',function(){if(!res){L.say('wb-status','복사할 결과가 없습니다.');return}
@@ -4786,12 +5057,91 @@ function compute(){var s=st(),Sd=parse(s.std,false),Sm=parse(s.smp,true),w=[];re
   var eq=s.model==='lin'?'y = '+f(p[0],4)+' + '+f(p[1],6)+'·x':s.model==='quad'?'y = '+f(p[0],4)+' + '+f(p[1],6)+'·x + '+p[2].toExponential(3)+'·x²':'a = '+f(p[0],4)+' · b = '+f(p[1],3)+' · c (EC50) = '+(+Math.exp(p[2]).toPrecision(4))+' '+esc(s.unit)+' · d = '+f(p[3],4)+(s.model==='5pl'?' · g = '+f(Math.exp(p[4]),3):'');
   $('cu-fit').innerHTML='<div><span class="cap">R²</span><span class="big2">'+f(r2,4)+'</span></div><div><span class="cap">정량 범위 (표준)</span><span class="big2">'+(+lo.toPrecision(4))+' – '+(+hi.toPrecision(4))+'</span> '+esc(s.unit)+'</div><p class="hint" style="width:100%">'+eq+(bl?' · blank '+f(bl,4)+'를 뺐음':'')+'</p>';
   if(r2<0.98)w.push('R²가 0.98보다 낮습니다. 튀는 표준이 있거나 모델이 맞지 않을 수 있어요'+(s.model==='lin'?' (S자 곡선이면 4PL을 고르세요)':'')+'.');
+  var acc=[];
   $('cu-stdt').innerHTML='<thead><tr><th>표준 농도</th><th>신호 평균 ± SD</th><th>CV</th><th>되짚은 농도</th><th>회수율</th></tr></thead><tbody>'+Sd.map(function(d){var bc=inv(s.model,p,d.m),rec=d.x>0?bc/d.x*100:NaN,cv=d.sd/Math.abs(d.m+bl)*100,bad=isFinite(rec)&&(rec<80||rec>120);
+    if(d.x>0)acc.push({x:d.x,rec:rec,cv:cv,re:isFinite(rec)?rec-100:NaN,n:d.v.length});
     if(cv>15)w.push('표준 '+d.x+': 반복 CV가 '+f(cv,1)+'%로 큽니다.');return '<tr><td class="n">'+d.x+'</td><td class="n">'+f(d.m,4)+(isFinite(d.sd)?' ± '+f(d.sd,4):'')+'</td><td class="n">'+(isFinite(cv)?f(cv,1)+'%':'–')+'</td><td class="n">'+(isFinite(bc)?+bc.toPrecision(4):'–')+'</td><td class="n"'+(bad?' style="color:var(--bad-ink)"':'')+'>'+(isFinite(rec)?f(rec,1)+'%':'–')+'</td></tr>'}).join('')+'</tbody>';
   var rows=Sm.map(function(m){var y=L.mean(m.v)-bl,x=inv(s.model,p,y),inr=isFinite(x)&&x>=lo*0.999&&x<=hi*1.001,cv=L.sd(m.v)/Math.abs(L.mean(m.v))*100;return {n:m.n,dil:m.dil,y:y,x:x,orig:x*m.dil,inr:inr,cv:cv,lowside:isFinite(x)?x<lo:(y<Math.min(ylo,yhi))}});
   $('cu-smpt').innerHTML=rows.length?'<thead><tr><th>샘플</th><th>신호</th><th>CV</th><th>측정 농도</th><th>희석</th><th>원래 농도</th><th>판단</th></tr></thead><tbody>'+rows.map(function(r){
     return '<tr><td>'+esc(r.n)+'</td><td class="n">'+f(r.y,4)+'</td><td class="n">'+(isFinite(r.cv)?f(r.cv,1)+'%':'–')+'</td><td class="n">'+(isFinite(r.x)?+r.x.toPrecision(4):'–')+'</td><td class="n">'+r.dil+'</td><td class="n"><b>'+(isFinite(r.orig)?+r.orig.toPrecision(4)+' '+esc(s.unit):'–')+'</b></td><td'+(r.inr?' class="hint">범위 안':' style="color:var(--bad-ink)">'+(r.lowside?'표준보다 낮음 · 덜 희석':'표준보다 높음 · 더 희석'))+'</td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="hint">샘플 신호를 넣으면 농도를 계산합니다.</td></tr></tbody>';
-  res={Sd:Sd,rows:rows,p:p,r2:r2};chart(Sd,rows,p,lo,hi);$('cu-warn').hidden=!w.length;$('cu-warn').innerHTML=w.slice(0,6).join('<br>')}
+  /* ---------- 정량 범위(LLOQ·ULOQ) 판정 ----------
+     ICH M10 / FDA 생체분석 기준: LLOQ 는 회수율 80–120%·CV ≤ 20%, 그 위 구간은 85–115%·CV ≤ 15%.
+     표준 중에서 이 조건을 만족하는 가장 낮은 농도를 LLOQ, 가장 높은 농도를 ULOQ 로 본다. */
+  acc.sort(function(a2,b2){return a2.x-b2.x});
+  var okAt=function(a2,isEdge){var al=isEdge?20:15,cl=isEdge?20:15;
+    return isFinite(a2.rec)&&Math.abs(a2.rec-100)<=al&&(!isFinite(a2.cv)||a2.cv<=cl)};
+  var lloq=NaN,uloq=NaN,dropLo=[],dropHi=[];
+  for(var i2=0;i2<acc.length;i2++){if(okAt(acc[i2],i2===0)){lloq=acc[i2].x;break}dropLo.push(acc[i2].x)}
+  for(var j2=acc.length-1;j2>=0;j2--){if(okAt(acc[j2],j2===acc.length-1)){uloq=acc[j2].x;break}dropHi.push(acc[j2].x)}
+  var mre=acc.filter(function(a2){return isFinite(a2.re)}),
+    meanRE=mre.length?mre.reduce(function(t2,a2){return t2+Math.abs(a2.re)},0)/mre.length:NaN;
+  var inQ=function(x){return isFinite(x)&&isFinite(lloq)&&isFinite(uloq)&&x>=lloq*0.999&&x<=uloq*1.001};
+  /* ---------- 모델 비교 (AICc) — 5PL 이 4PL 보다 정말 나은지 ---------- */
+  var cand=['lin','quad','4pl','5pl'],npar={lin:2,quad:3,'4pl':4,'5pl':5},aic={},best=null;
+  cand.forEach(function(m){
+    if(X.length<npar[m]+1)return;
+    var pm=fit(m,X,Y,Wt);if(!pm||pm.some(function(v){return !isFinite(v)}))return;
+    var se2=0;X.forEach(function(x,i3){var r3=Y[i3]-F(m,pm,x);se2+=r3*r3});
+    var n3=X.length,k3=npar[m]+1;
+    if(se2<=0||n3-k3-1<=0)return;
+    var a3=n3*Math.log(se2/n3)+2*k3+2*k3*(k3+1)/(n3-k3-1);
+    aic[m]=a3;if(best===null||a3<aic[best])best=m;
+  });
+  var MN={lin:'직선',quad:'2차',' 4pl':'4PL','4pl':'4PL','5pl':'5PL'};
+  if(best&&best!==s.model&&isFinite(aic[s.model])&&aic[s.model]-aic[best]>2)
+    w.push('지금 고른 '+(MN[s.model]||s.model)+'보다 '+(MN[best]||best)+' 모델이 이 자료에 더 맞습니다 (AICc '+f(aic[s.model]-aic[best],1)+' 낮음). 모델을 바꿔 보세요.');
+  if(s.model==='5pl'&&isFinite(aic['4pl'])&&isFinite(aic['5pl'])&&aic['5pl']-aic['4pl']>-2)
+    w.push('5PL이 4PL보다 나아지지 않았습니다 (AICc 차이 '+f(aic['5pl']-aic['4pl'],1)+'). 모수를 하나 더 쓰는 만큼 과적합일 수 있으니 4PL로 충분합니다.');
+  /* ---------- 범위 밖 외삽 ---------- */
+  var out=rows.filter(function(r){return isFinite(r.x)&&!inQ(r.x)}),
+    nan=rows.filter(function(r){return !isFinite(r.x)}),
+    low=out.filter(function(r){return r.x<lloq}),high=out.filter(function(r){return r.x>uloq});
+  if(low.length)w.push('시료 '+low.length+'개가 정량하한(LLOQ'+(isFinite(lloq)?' '+(+lloq.toPrecision(4))+' '+esc(s.unit):'')+') 아래입니다 — "< LLOQ"로 보고하고 숫자를 그대로 쓰지 마세요 ('+low.slice(0,4).map(function(r){return esc(r.n)}).join(', ')+(low.length>4?' 외':'')+').');
+  if(high.length)w.push('시료 '+high.length+'개가 정량상한(ULOQ'+(isFinite(uloq)?' '+(+uloq.toPrecision(4))+' '+esc(s.unit):'')+') 위입니다 — 곡선 밖을 외삽한 값이라 믿을 수 없습니다. 희석해서 다시 재세요 ('+high.slice(0,4).map(function(r){return esc(r.n)}).join(', ')+(high.length>4?' 외':'')+').');
+  if(nan.length)w.push('시료 '+nan.length+'개는 곡선의 위·아래 평탄부(포화)에 걸려 농도를 구할 수 없습니다 — 희석하거나 노출 시간을 줄여 다시 재세요.');
+  if(dropLo.length)w.push('표준 '+dropLo.join(', ')+'은(는) 회수율·CV 기준(LLOQ 80–120%·CV 20%, 그 위 85–115%·CV 15%)을 못 맞춰 정량 범위에서 뺐습니다.');
+  if(isFinite(meanRE)&&meanRE>15)w.push('표준을 곡선으로 되짚은 평균 오차가 '+f(meanRE,1)+'%입니다 (기준 15% 이내). R²만 높아도 구간별로 어긋날 수 있으니 모델이나 가중을 바꿔 보세요.');
+  /* 정량 범위를 화면에 적는다 */
+  var fitBox=$('cu-fit');
+  if(fitBox&&isFinite(lloq)&&isFinite(uloq))
+    fitBox.insertAdjacentHTML('beforeend','<p class="hint" style="width:100%">검증된 정량 범위 <b>'+(+lloq.toPrecision(4))+' – '+(+uloq.toPrecision(4))+' '+esc(s.unit)+
+      '</b> (표준 회수율·CV 기준) · 표준 되짚은 평균 오차 '+(isFinite(meanRE)?f(meanRE,1)+'%':'–')+
+      (best?' · 이 자료에 가장 맞는 모델 '+(MN[best]||best):'')+'</p>');
+  res={Sd:Sd,rows:rows,p:p,r2:r2,lloq:lloq,uloq:uloq,meanRE:meanRE,aic:aic,best:best};
+  chart(Sd,rows,p,lo,hi);
+  assume(s,Sd,rows,r2,meanRE,lloq,uloq,bl,out,nan,aic,best,MN);
+  $('cu-warn').hidden=!w.length;$('cu-warn').innerHTML=w.slice(0,8).join('<br>')}
+
+/* ---------- 가정과 신뢰 조건 ---------- */
+function assume(s,Sd,rows,r2,meanRE,lloq,uloq,bl,out,nan,aic,best,MN){
+  var nStd=Sd.filter(function(d){return d.x>0}).length,
+    reps=Math.min.apply(null,Sd.map(function(d){return d.v.length})),
+    anyDil=rows.some(function(r){return r.dil&&r.dil!==1}),
+    used=[
+      (s.model==='4pl'||s.model==='5pl')
+        ? (s.model==='4pl'?'4-모수 로지스틱(4PL)':'5-모수 로지스틱(5PL, 비대칭)')+' 곡선을 썼습니다 — 신호가 농도에 S자로 반응하고, 위·아래에 평탄부가 있다고 가정합니다.'
+        : (s.model==='lin'?'직선 회귀를 썼습니다 — 쓰는 구간에서 신호가 농도에 비례한다고 가정합니다.':'2차 곡선을 썼습니다 — 휘어짐을 하나의 포물선으로 설명할 수 있다고 가정합니다.'),
+      s.w==='1y2'?'1/y² 가중을 썼습니다 — 낮은 신호의 오차가 상대적으로 크다고 보고 낮은 쪽에 무게를 더 줬습니다 (ELISA·LC-MS에서 흔한 선택).'
+        :'가중 없는 최소제곱입니다 — 모든 표준의 오차 크기가 같다고 가정합니다. 농도 범위가 10배를 넘으면 1/y² 가중이 보통 더 맞습니다.',
+      bl?'0 농도 표준(blank)의 평균을 모든 신호에서 뺐습니다 ('+f(bl,4)+').':'blank를 빼지 않았습니다 — 곡선의 아래 평탄부(d 또는 a)가 배경을 흡수합니다.',
+      '시료 농도는 곡선을 거꾸로 풀어(역산) 구했습니다. 역산은 곡선이 맞는 구간에서만 뜻이 있습니다.',
+      anyDil?'희석배수를 곱해 원래 농도로 되돌렸습니다 — 희석해도 기질 효과가 없다(희석 직선성)고 가정합니다.':'희석 없이 측정한 값으로 봤습니다.',
+      '표준과 시료가 같은 기질(matrix)에 있다고 가정했습니다 — 혈청·배양액·조직 용해액이 서로 다르면 같은 곡선을 쓸 수 없습니다.'
+    ];
+  var avoid=[
+    {text:'시료가 정량 범위(LLOQ–ULOQ) 밖일 때 — 곡선 밖은 외삽이라 숫자가 아무 뜻이 없습니다',hit:out.length>0||nan.length>0,
+     why:(out.length?'지금 범위 밖 '+out.length+'개':'')+(nan.length?(out.length?' · ':'')+'포화 '+nan.length+'개':'')},
+    {text:'표준을 곡선으로 되짚은 평균 오차가 15%를 넘을 때 (R²가 높아도 구간별로 어긋날 수 있습니다)',hit:isFinite(meanRE)&&meanRE>15,why:isFinite(meanRE)?'지금 '+f(meanRE,1)+'%':''},
+    {text:'R²가 0.98보다 낮을 때',hit:r2<0.98,why:'지금 '+f(r2,4)},
+    {text:'표준이 모델의 모수 수보다 겨우 많을 때 — 4PL은 6점, 5PL은 7점 이상을 권합니다',hit:nStd<(s.model==='5pl'?7:s.model==='4pl'?6:3),why:'지금 표준 '+nStd+'점'},
+    {text:'표준을 한 번만 측정했을 때 — 반복이 없으면 CV도, 이상점도 알 수 없습니다',hit:isFinite(reps)&&reps<2,why:'지금 표준당 '+(isFinite(reps)?reps:0)+'회'},
+    {text:'5PL을 골랐는데 4PL보다 나아지지 않았을 때 (모수가 하나 더 늘어 과적합)',hit:s.model==='5pl'&&isFinite(aic['4pl'])&&isFinite(aic['5pl'])&&aic['5pl']-aic['4pl']>-2},
+    {text:'기질 효과·희석 직선성·회수율(spike-recovery)을 따로 확인하지 않았을 때 — 이 표만으로는 알 수 없습니다',hit:false},
+    {text:'hook 효과(아주 높은 농도에서 신호가 거꾸로 낮아짐)가 의심될 때 — 신호만 보고는 높은 쪽인지 낮은 쪽인지 구분할 수 없습니다',hit:false}
+  ];
+  window.LT.assume('cu-assume',{used:used,avoid:avoid,
+    ref:'기준: ICH M10 생체분석 시험법 검증 (2022) · FDA Bioanalytical Method Validation (2018) · Findlay JWA & Dillard RF. AAPS J 2007;9:E260 (면역측정 곡선의 4PL/5PL과 가중)'});
+}
 function chart(Sd,rows,p,lo,hi){var s=st(),logx=s.model==='4pl'||s.model==='5pl',W=560,H=330,l=60,r=16,t=16,b=48,pw=W-l-r,ph=H-t-b;
   var xmin=logx?lo/2:0,xmax=hi*1.1,ys=Sd.map(function(d){return d.m}).concat(rows.map(function(x){return x.y})),ymin=Math.min(0,Math.min.apply(null,ys)),ymax=L.niceMax(Math.max.apply(null,ys)*1.08);
   var X=function(x){if(logx){if(x<=0)x=xmin;return l+(Math.log10(x)-Math.log10(xmin))/(Math.log10(xmax)-Math.log10(xmin))*pw}return l+(x-xmin)/(xmax-xmin)*pw},Y=function(y){return t+ph-(y-ymin)/(ymax-ymin)*ph};
@@ -5691,12 +6041,12 @@ var EX='시간\t농도\n0\t0\n0.25\t412\n0.5\t688\n1\t905\n2\t742\n4\t486\n8\t23
 var EX2='IV\t0.083\t1240\nIV\t0.25\t1010\nIV\t0.5\t846\nIV\t1\t655\nIV\t2\t424\nIV\t4\t208\nIV\t8\t62\nIV\t12\t19\nPO\t0.25\t108\nPO\t0.5\t205\nPO\t1\t296\nPO\t2\t268\nPO\t4\t171\nPO\t8\t64\nPO\t12\t22\nPO\t24\t3.1';
 var CF={'ng/mL':1,'µg/mL':1000,'mg/L':1000,'µg/L':1,'ng/L':0.001};
 var DF={'mg/kg':1000,'µg/kg':1,'mg':1000,'µg':1};
-var D0={t:0,text:'',tu:'h',cu:'ng/mL',dose:'10',du:'mg/kg',route:'iv',tinf:'',auc:'lin',lz:'auto',ext:'obs',log:1,fiv:'',fev:'',fdiv:'',fdev:''};
+var D0={t:0,text:'',tu:'h',cu:'ng/mL',dose:'10',du:'mg/kg',route:'iv',tinf:'',auc:'lin',lz:'auto',ext:'obs',log:1,fiv:'',fev:'',fdiv:'',fdev:'',lloq:'',blq:'zero'};
 var S=L.store('lab-tools-pk-v1','pk',function(){var o={};for(var k in D0)o[k]=D0[k];return o},
   function(s){return s&&typeof s.text==='string'},function(){renderInputs();compute()});
 function st(){return S.get()}
 var res=null;
-var FLD=['tu','cu','dose','du','route','tinf','auc','lz','ext','fdiv','fdev'];
+var FLD=['tu','cu','dose','du','route','tinf','auc','lz','ext','fdiv','fdev','lloq','blq'];
 function renderInputs(){var s=st();$('pk-in').value=s.text;
   FLD.forEach(function(k){var e=$('pk-'+k);if(e)e.value=s[k]||''});
   $('pk-log').checked=!!s.log;$('pk-tinfw').hidden=s.route!=='inf';
@@ -5715,14 +6065,19 @@ function parse(){var g={},order=[],w=[];
     else if(c.length>=2&&isFinite(num(c[0]))){name='자료';t=num(c[0]);vals=c.slice(1).map(num)}
     else if(c.length>=2){name=c[0];t=num(c[1]);vals=c.slice(2).map(num)}
     else return;
+    /* BLQ(정량한계 아래) 표시를 숫자와 따로 센다 */
+    var rawv=(c.length>=3&&!isFinite(num(c[0])))?c.slice(2):(c.length>=2&&isFinite(num(c[0])))?c.slice(1):c.slice(2);
+    var nblq=0;
+    rawv.forEach(function(x){if(/^\s*(blq|bql|nd|n\.d\.|<\s*lloq|<\s*[\d.]+|lloq)\s*$/i.test(String(x)))nblq++});
     vals=vals.filter(function(v){return isFinite(v)&&v>=0});
-    if(!isFinite(t)||!vals.length)return;
+    if(!isFinite(t)||(!vals.length&&!nblq))return;
     if(!g[name]){g[name]=[];order.push(name)}
-    g[name].push({t:t,c:L.mean(vals),sd:vals.length>1?L.sd(vals):NaN,n:vals.length});});
+    if(!vals.length){g[name].push({t:t,c:NaN,sd:NaN,n:0,blq:nblq});return}
+    g[name].push({t:t,c:L.mean(vals),sd:vals.length>1?L.sd(vals):NaN,n:vals.length,blq:nblq});});
   order.forEach(function(k){
     g[k].sort(function(a,b){return a.t-b.t});
     var out=[];g[k].forEach(function(p){var last=out[out.length-1];
-      if(last&&last.t===p.t){last.c=(last.c*last.n+p.c*p.n)/(last.n+p.n);last.n+=p.n}else out.push(p)});
+      if(last&&last.t===p.t&&last.n&&p.n){last.c=(last.c*last.n+p.c*p.n)/(last.n+p.n);last.n+=p.n;last.blq=(last.blq||0)+(p.blq||0)}else out.push(p)});
     g[k]=out;
     if(out.length<3)w.push(esc(k)+': 점이 '+out.length+'개뿐이라 계산할 수 있는 값이 적습니다.');});
   return {g:g,order:order,w:w};}
@@ -5739,6 +6094,69 @@ function lzFit(P,Tmax,mode){
     var adj=1-(1-fit.r2)*(n-1)/(n-2);
     if(!best||adj>best.adj+1e-4||(Math.abs(adj-best.adj)<=1e-4&&n>best.n))best={n:n,adj:adj,r2:fit.r2,b:fit.b,a:fit.a,t0:w[0].t,t1:w[n-1].t,pts:w};}
   return best;}
+/* ---------- 가정과 신뢰 조건 ---------- */
+function assume(G,o,p){
+  var any=G.filter(function(r){return r});
+  if(!any.length){window.LT.assume('pk-assume',null);return}
+  var noFit=any.filter(function(r){return !r.fit}),
+    bigExt=any.filter(function(r){return isFinite(r.ext)&&r.ext>20}),
+    lowR2=any.filter(function(r){return r.fit&&r.fit.adj<0.8}),
+    shortSpan=any.filter(function(r){return isFinite(r.span)&&r.span<2}),
+    bigGap=any.filter(function(r){return isFinite(r.gapHl)&&r.gapHl>2}),
+    aucDiff=any.filter(function(r){return isFinite(r.aucDiff)&&r.aucDiff>10}),
+    blq=any.filter(function(r){return r.blqInfo&&r.blqInfo.n}),
+    tmaxLast=any.filter(function(r){return r.tmax===r.tlast}),
+    fewPts=any.filter(function(r){return r.pts.length<5}),
+    noRep=any.every(function(r){return r.pts.every(function(x){return (x.n||0)<2})}),
+    RN={zero:'0으로 바꿔',half:'LLOQ의 1/2로 바꿔',drop:'빼고'};
+  var used=[
+    '비구획 분석(NCA)입니다 — 몸을 몇 개의 구획으로 보는 모델을 세우지 않고, 농도–시간 곡선의 면적만으로 값을 구했습니다.',
+    o.auc==='lin'?'AUC는 직선 사다리꼴로 구했습니다 — 점 사이를 직선으로 이었다고 가정합니다 (내려가는 구간에서는 실제보다 크게 나옵니다).'
+      :'AUC는 올라갈 때 직선, 내려갈 때 log-직선 사다리꼴로 구했습니다 — 소실기가 지수적으로 떨어진다고 가정합니다.',
+    '소실 속도(λz)는 Tmax 뒤의 점들에 log 농도를 직선으로 맞춰 구했습니다'+(o.lz==='auto'?' (조정 R²가 가장 큰 점 개수를 자동으로 골랐습니다).':' (고른 점 개수를 그대로 썼습니다).'),
+    'AUC∞의 꼬리는 '+(o.ext==='pred'?'λz 직선으로 예측한 마지막 농도':'실측 마지막 농도')+'를 λz로 나눠 더했습니다 — 마지막 점 뒤로도 같은 기울기로 계속 떨어진다고 가정합니다.',
+    blq.length?'정량한계 아래(BLQ) 값은 첫 측정값 앞은 0으로, 나머지는 '+(RN[o.blq]||'0으로 바꿔')+' 계산했습니다.':'정량한계 아래로 표시된 값은 없었습니다.',
+    o.dose?'투여량 '+o.dose+' '+o.du+'가 모두 몸에 들어갔다고 보고 CL·Vz를 구했습니다'+(o.route==='iv'?' (정맥 투여라 F=1).':' (혈관 외 투여면 CL/F·Vz/F입니다 — F를 모르면 절대값으로 비교할 수 없습니다).'):'투여량을 넣지 않아 CL·Vz는 계산하지 않았습니다.',
+    '한 번 투여한 자료로 봤습니다. 농도가 용량에 비례(선형 동태)하고, 반복 투여로 쌓이지 않는다고 가정합니다.'
+  ];
+  var avoid=[
+    {text:'소실기 점이 3개 미만이어서 λz를 못 구했을 때 — t½·AUC∞·CL·Vz 전부 계산되지 않습니다',hit:noFit.length>0,why:noFit.length?noFit.map(function(r){return r.name}).join(', '):''},
+    {text:'AUC∞ 중 외삽이 20%를 넘을 때 — 관찰하지 않은 구간이 결과의 1/5을 넘습니다',hit:bigExt.length>0,why:bigExt.length?bigExt.map(function(r){return r.name+' '+f(r.ext,0)+'%'}).join(', '):''},
+    {text:'λz 회귀의 조정 R²가 0.8 미만일 때 — 소실기가 직선이 아니라는 뜻입니다',hit:lowR2.length>0},
+    {text:'λz 구간이 반감기의 2배보다 짧을 때 — 기울기를 믿기 어렵습니다',hit:shortSpan.length>0},
+    {text:'채혈 간격이 반감기의 2배보다 벌어진 구간이 있을 때 — 사다리꼴 AUC가 그 구간을 잘못 셉니다',hit:bigGap.length>0,why:bigGap.length?bigGap.map(function(r){return r.name+' '+f(r.gapHl,1)+'배'}).join(', '):''},
+    {text:'직선 사다리꼴과 log-직선 사다리꼴의 AUC가 10% 넘게 다를 때 — 어느 쪽도 정확하지 않습니다',hit:aucDiff.length>0,why:aucDiff.length?aucDiff.map(function(r){return r.name+' '+f(r.aucDiff,1)+'%'}).join(', '):''},
+    {text:'Tmax가 마지막 점일 때 — 최고 농도를 아직 못 본 것이라 Cmax·AUC가 과소평가됩니다',hit:tmaxLast.length>0},
+    {text:'BLQ 처리 규칙을 바꾸면 결과가 달라질 때 — 규칙을 보고서에 반드시 적어야 합니다',hit:blq.length>0,why:blq.length?'지금 BLQ '+blq.reduce(function(t2,r){return t2+r.blqInfo.n},0)+'개':''},
+    {text:'시점이 5개 미만일 때 — NCA 로 쓸 수 있는 자료가 아닙니다',hit:fewPts.length>0},
+    {text:'시점마다 반복 측정이 없을 때 — 측정 오차와 개체 차이를 가려낼 수 없습니다',hit:noRep},
+    {text:'혈관 외 투여에서 흡수가 소실보다 느릴 때(flip-flop) — 구한 t½가 실제 소실 반감기가 아니라 흡수 속도입니다. IV 자료와 비교해야 알 수 있습니다',hit:o.route!=='iv'},
+    {text:'여러 개체의 농도를 평균해서 넣었을 때 — 평균 곡선의 NCA는 개체별 NCA의 평균과 다릅니다 (개체별로 돌린 뒤 평균하세요)',hit:false},
+    {text:'혈장·혈청·전혈이 섞였거나 단백질 결합·대사체를 함께 쟀을 때',hit:false}
+  ];
+  window.LT.assume('pk-assume',{used:used,avoid:avoid,
+    ref:'기준: Gabrielsson J & Weiner D. Pharmacokinetic and Pharmacodynamic Data Analysis, 5th ed. · FDA Bioanalytical Method Validation (2018, BLQ 처리) · EMA Guideline on reporting of PK/PD analyses · Gibaldi M & Perrier D. Pharmacokinetics, 2nd ed. (사다리꼴 AUC의 편향)'});
+}
+
+/* ---------- BLQ(정량한계 아래) 처리 ----------
+   규칙: 첫 측정값 앞의 BLQ 는 0 (아직 안 들어온 약), 중간은 보간 대상에서 빼거나 규칙대로,
+   마지막 뒤쪽은 규칙대로. 어느 규칙을 썼는지 숫자와 함께 알려 준다. */
+function applyBlq(P0,o){
+  var lloq=num(o.lloq),rule=o.blq||'zero',n=0,first=-1,info={n:0,rule:rule,lloq:lloq,lead:0,mid:0,tail:0};
+  for(var i=0;i<P0.length;i++)if(isFinite(P0[i].c)&&P0[i].c>0){first=i;break}
+  var lastPos=-1;for(var j=P0.length-1;j>=0;j--)if(isFinite(P0[j].c)&&P0[j].c>0){lastPos=j;break}
+  var out=P0.map(function(p,k){
+    var isB=(p.blq&&!p.n)||(isFinite(lloq)&&lloq>0&&isFinite(p.c)&&p.c>0&&p.c<lloq);
+    if(!isB)return p;
+    info.n++;
+    var sub;
+    if(first<0||k<first){info.lead++;sub=0}
+    else if(k>lastPos){info.tail++;sub=rule==='half'&&isFinite(lloq)?lloq/2:rule==='drop'?NaN:0}
+    else{info.mid++;sub=rule==='half'&&isFinite(lloq)?lloq/2:rule==='drop'?NaN:0}
+    return {t:p.t,c:sub,sd:NaN,n:p.n||0,blq:1,sub:sub};
+  }).filter(function(p){return isFinite(p.c)});
+  return {P:out,info:info};
+}
 function nca(P0,o){
   var pos=P0.filter(function(p){return p.c>0});
   if(!pos.length)return null;
@@ -5787,8 +6205,14 @@ function nca(P0,o){
 function compute(){
   var s=st(),p=parse(),w=p.w.slice(),dose=num(s.dose),tinf=num(s.tinf);
   var o={auc:s.auc,lz:s.lz,ext:s.ext,route:s.route,tinf:tinf,dose:isFinite(dose)&&dose>0?dose:0,
-    cf:CF[s.cu]||1,df:DF[s.du]||1};
-  var G=p.order.map(function(k,i){var o2={};for(var q in o)o2[q]=o[q];o2.name=p.order.length>1?k:'';var r=nca(p.g[k],o2);if(!r)return null;r.name=k;r.col=L.colors[i%L.colors.length];return r}).filter(Boolean);
+    cf:CF[s.cu]||1,df:DF[s.du]||1,lloq:s.lloq,blq:s.blq||'zero',du:s.du,tu:s.tu};
+  var G=p.order.map(function(k,i){var o2={};for(var q in o)o2[q]=o[q];o2.name=p.order.length>1?k:'';
+    var ab=applyBlq(p.g[k],o2);
+    var r=nca(ab.P,o2);if(!r)return null;r.blqInfo=ab.info;
+    /* 같은 자료를 다른 사다리꼴 방식으로도 구해 둔다 (점 간격이 충분한지 보는 용도) */
+    var oAlt={};for(var q2 in o2)oAlt[q2]=o2[q2];oAlt.auc=o2.auc==='lin'?'loglin':'lin';
+    var rAlt=nca(ab.P,oAlt);if(rAlt)r.aucAlt=rAlt.auct;
+    r.name=k;r.col=L.colors[i%L.colors.length];return r}).filter(Boolean);
   res={G:G,o:o,s:s};
   var tu=s.tu,cu=s.cu,vu=/\/kg$/.test(s.du)?'/kg':'';
   if(!G.length){$('pk-tab').innerHTML='<tbody><tr><td class="hint">농도와 시간을 넣으면 계산합니다.</td></tr></tbody>';$('pk-pts').innerHTML='';$('pk-chart').innerHTML='';$('pk-warn').hidden=!w.length;$('pk-warn').innerHTML=w.join('<br>');fillF(G);return}
@@ -5799,6 +6223,23 @@ function compute(){
       if(r.fit.adj<0.8)w.push(esc(r.name)+': λz 회귀의 조정 R²가 '+f(r.fit.adj,3)+'로 낮습니다. 소실기 점을 다시 고르세요.');
       if(r.span<2)w.push(esc(r.name)+': λz 구간이 반감기의 '+f(r.span,1)+'배뿐입니다 (2배 이상 권장).');}
     if(r.tmax===r.tlast)w.push(esc(r.name)+': 최고 농도가 마지막 점에 있습니다. 흡수가 끝나기 전이라 Cmax·AUC가 과소평가됩니다.');
+    /* ---------- 채혈 간격이 충분한가 ----------
+       구간이 반감기보다 많이 벌어지면 직선 사다리꼴 AUC 는 실제보다 커진다.
+       같은 자료를 log-직선 사다리꼴로도 계산해 차이를 보여 준다. */
+    if(r.blqInfo&&r.blqInfo.n){
+      var RN={zero:'0으로 바꿨습니다',half:'LLOQ의 1/2로 바꿨습니다',drop:'계산에서 뺐습니다'};
+      w.push(esc(r.name)+': 정량한계 아래(BLQ) 값이 '+r.blqInfo.n+'개입니다 — 첫 측정값 앞의 '+r.blqInfo.lead+'개는 0으로, 나머지 '+(r.blqInfo.mid+r.blqInfo.tail)+'개는 '+(RN[r.blqInfo.rule]||'0으로 바꿨습니다')+'. 이 규칙에 따라 AUC·t½가 달라지니 보고서에 규칙을 함께 적으세요.');
+    }
+    if(isFinite(r.half)&&r.half>0&&r.pts.length>2){
+      var gap=0,gapAt=NaN;
+      for(var gi=1;gi<r.pts.length;gi++){var dt=r.pts[gi].t-r.pts[gi-1].t;if(dt>gap){gap=dt;gapAt=r.pts[gi-1].t}}
+      r.gapHl=gap/r.half;
+      if(r.gapHl>2)w.push(esc(r.name)+': '+f(gapAt,2)+'–'+f(gapAt+gap,2)+' '+(st().tu||'h')+' 사이가 반감기의 '+f(r.gapHl,1)+'배만큼 비어 있습니다. 직선 사다리꼴 AUC는 이 구간을 실제보다 크게 셉니다 — 그 구간에 채혈을 넣거나 AUC 방식을 log-직선으로 바꾸세요.');
+      if(isFinite(r.aucAlt)&&r.auct>0){
+        r.aucDiff=Math.abs(r.aucAlt-r.auct)/r.auct*100;
+        if(r.aucDiff>10)w.push(esc(r.name)+': AUC를 직선 사다리꼴로 구한 값과 log-직선으로 구한 값이 '+f(r.aucDiff,1)+'% 다릅니다. 점 사이가 너무 벌어졌다는 뜻이라 어느 쪽도 정확하지 않습니다.');
+      }
+    }
     if(r.route==='iv'&&isFinite(r.tmax)&&r.tmax>0&&r.pts.length>2&&r.tmax!==r.pts[0].t&&r.tmax!==r.pts[1].t)w.push(esc(r.name)+': 정맥 투여인데 농도가 뒤에서 더 높습니다. 경로나 자료를 확인하세요.');});
   if(o.route==='inf'&&!(tinf>0))w.push('주입 시간을 넣어야 Vss와 MRT가 맞습니다.');
   if(!o.dose)w.push('투여량을 넣으면 청소율(CL)과 분포용적(Vz·Vss)까지 계산합니다.');
@@ -5819,6 +6260,7 @@ function compute(){
     G.map(function(r){return r.pts.map(function(pt,i){var sg=r.seg[i],used=r.fit&&r.fit.pts.indexOf(pt)>=0;
       return '<tr><td>'+esc(r.name)+'</td><td class="n">'+sig(pt.t)+'</td><td class="n">'+sig(pt.c)+(isFinite(pt.sd)?' ± '+sig(pt.sd):'')+'</td><td class="n">'+pt.n+'</td><td class="n">'+(sg?sig(sg.auc):'–')+'</td><td class="n">'+(sg?sig(sg.cum):'–')+'</td><td class="n">'+(used?'●':'')+'</td></tr>'}).join('')}).join('')+'</tbody>';
   chart(G);fillF(G);
+  assume(G,o,p);
   $('pk-warn').hidden=!w.length;$('pk-warn').innerHTML=w.slice(0,10).join('<br>');}
 function sig(v){return isFinite(v)?(Math.abs(v)>=1000?Math.round(v).toLocaleString():(+v.toPrecision(4)).toString()):'–'}
 
@@ -8797,7 +9239,7 @@ $('sn-btn').addEventListener('click',function(){var p=$('sn-panel');if(!p.hidden
       nIn=CUR.panels.reduce(function(n,p2){return n+Object.keys(p2.inputs).length},0);
   $('sn-dmsg').textContent='분석 기록도 함께 보냅니다 — 입력 '+nIn+'개, 표 '+nTab+'개('+nRow+'줄), 설정값과 경고까지 그대로. 허브에서 CSV로 다시 꺼낼 수 있어요.';
   if(!PROJ){PROJ=[];hubProjects().then(function(l){PROJ=l;fillProj()})}
-  fillProj();$('sn-msg').textContent='같은 주소(GitHub)의 연구 허브로 보냅니다. 허브를 열면 새 실험노트로 만들지, 기존 노트에 붙일지 고를 수 있어요. 내려받은 파일로 열었거나 claude.ai 화면이면 \'복사만 하기\'로 붙여넣으세요.';p.hidden=false;window.scrollTo(0,0)});
+  fillProj();$('sn-msg').textContent='지금 보고 있는 도구의 결과를 같은 주소(GitHub)의 연구 허브로 보냅니다. 허브를 열면 새 실험노트로 만들지, 기존 노트에 붙일지 고를 수 있어요. 내려받은 파일로 열었거나 claude.ai 화면이면 \'복사만 하기\'로 붙여넣으세요.';p.hidden=false;window.scrollTo(0,0)});
 $('sn-close').addEventListener('click',function(){$('sn-panel').hidden=true});
 $('sn-copy').addEventListener('click',function(){L.copy($('sn-body').value,'sn-msg','복사했습니다. 연구 허브 실험노트에 붙여넣으세요.')});
 var CUR=null,PROJ=null;
