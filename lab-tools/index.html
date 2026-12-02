@@ -9243,10 +9243,14 @@ $('sn-btn').addEventListener('click',function(){var p=$('sn-panel');if(!p.hidden
 $('sn-close').addEventListener('click',function(){$('sn-panel').hidden=true});
 $('sn-copy').addEventListener('click',function(){L.copy($('sn-body').value,'sn-msg','복사했습니다. 연구 허브 실험노트에 붙여넣으세요.')});
 var CUR=null,PROJ=null;
+/* 연구 허브는 프로젝트를 name 필드로 저장하고 기록도 프로젝트 '이름'으로 분류한다.
+   예전 자료에 title이 들어 있을 수 있어 name을 먼저 보고 title을 뒤에 둔다. */
+function pjName(p){return String((p&&(p.name||p.title))||'').trim()}
 function fillProj(){var sel=$('sn-proj');if(!sel)return;var keep=sel.value;
-  var list=(PROJ||[]).slice().sort(function(a,b){return String(a.title||'').localeCompare(String(b.title||''))});
+  var list=(PROJ||[]).filter(function(p){return pjName(p)&&!(p&&p.done)}).sort(function(a,b){return pjName(a).localeCompare(pjName(b))});
   sel.innerHTML='<option value="">(고르지 않음)</option>'+list.map(function(p){
-    return '<option value="'+(p.id||'')+'|'+String(p.title||'').replace(/[|"<>]/g,'')+'">'+String(p.title||'제목 없음').replace(/[<>&]/g,'')+'</option>'}).join('');
+    var n=pjName(p);
+    return '<option value="'+String(p.id||'').replace(/[|"<>]/g,'')+'|'+n.replace(/[|"<>]/g,'')+'">'+n.replace(/[<>&]/g,'')+'</option>'}).join('');
   if(keep)sel.value=keep;}
 L.sendHub=function(it){try{var q=JSON.parse(localStorage.getItem(IK)||'[]');if(!Array.isArray(q))q=[];it.id=it.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);it.at=it.at||Date.now();q.push(it);localStorage.setItem(IK,JSON.stringify(q.slice(-30)));return q.length}catch(e){return 0}};
 $('sn-send').addEventListener('click',function(){
