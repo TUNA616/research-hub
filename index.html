@@ -261,6 +261,10 @@ table.t td:first-child{font-family:var(--f-mono);font-size:13px;white-space:nowr
 .omnote{font-size:12.5px;color:var(--muted);margin:6px 0 0}
 .omcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0}
 
+.tbl.vfit{table-layout:auto;width:100%;font-size:12.5px}
+.tbl.vfit td,.tbl.vfit th{white-space:normal;word-break:break-word;vertical-align:top}
+.tbl.vfit td.n{white-space:nowrap}
+
 #lockWrap{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55);backdrop-filter:blur(14px) saturate(.8);-webkit-backdrop-filter:blur(14px) saturate(.8)}
 #lockWrap[hidden]{display:none}
 .lockcard{width:min(400px,100%);background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 24px;box-shadow:0 18px 50px rgba(0,0,0,.3);text-align:center}
@@ -1223,7 +1227,7 @@ button.attpill{cursor:pointer;font:inherit;font-size:12px}
 
 <div id="v-research" hidden><div class="page mid">
   <section class="card"><div class="pad"><div class="steph"><span class="stepn">1</span><div><h2>대상 논문 고르기</h2><p>도구가 읽을 논문이에요. 글만 넣는 도구는 건너뛰어도 돼요.</p></div></div><div id="rCorpus" class="vstack"></div></div></section>
-  <section class="card"><div class="pad"><div class="steph"><span class="stepn">2</span><div><h2>도구 고르기</h2><p>하려는 일에 맞는 묶음을 고른 뒤 도구를 누르세요.</p></div></div><div id="rTools" class="vstack"></div></div></section>
+  <section class="card"><div class="pad"><div class="steph"><span class="stepn">2</span><div><h2>도구 고르기</h2><p>하려는 일에 맞는 묶음을 고른 뒤 도구를 누르세요. <b>AI는 제안하고, 검증은 연구자가 합니다</b> — 결과의 숫자·인용·DOI는 원문에서 확인하세요.</p></div></div><div id="rTools" class="vstack"></div></div></section>
   <section class="card" id="rCfg"></section>
   <section class="card" id="rOut"></section>
 </div></div>
@@ -1348,12 +1352,18 @@ button.attpill{cursor:pointer;font:inherit;font-size:12px}
         <label class="row" style="gap:6px;align-items:center;margin-top:6px;font-size:13px"><input type="checkbox" id="cfgCostOff"> AI를 여러 번 부르는 작업도 묻지 않고 바로 실행 (토큰이 많이 들 수 있어요)</label></div>
       <div class="row"><button class="btn" type="button" id="bkZip">파일까지 백업 (ZIP)</button><button class="btn" type="button" id="bkExport">글만 백업 (JSON, 가벼움)</button><button class="btn" type="button" id="bkImport">백업 가져오기</button><input type="file" id="bkFile" accept=".json,.zip" hidden></div>
       <p class="muted" style="margin:-4px 0 0;font-size:12.5px">ZIP에는 PDF 원문, 그림, 재료·실험노트 사진까지 들어가요. 다른 기기나 다른 브라우저로 옮길 때는 ZIP을 쓰세요. 설정과 API 키는 들어가지 않아요(아래 '설정 옮기기'로 따로 옮겨요).</p><p class="muted" id="bkProg" style="margin:0;font-size:12.5px" hidden></p>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" type="button" id="bkDry">복원 리허설 (아무것도 바꾸지 않고 확인만)</button>
+        <input type="file" id="bkDryFile" accept=".json,.zip" hidden></div>
+      <div id="bkCheck" hidden style="margin-top:8px"></div>
+      <p class="muted" style="margin:6px 0 0;font-size:12.5px">백업에는 기록 지문(SHA-256)과 파일별 지문이 함께 들어갑니다. 내보낼 때 만든 파일을 바로 다시 읽어 확인하고, 가져올 때도 지문·개수·파일 연결을 먼저 확인합니다. 예전 형식 백업은 지금 형식으로 맞춰 읽고 무엇을 바꿨는지 알려 줍니다.</p>
       <hr class="sep">
       <div class="field"><span>설정 옮기기 — 여기 입력한 값(API 키 포함)을 다른 곳의 연구 허브로 그대로 가져가요. claude.ai 페이지와 내려받은 HTML 파일은 저장 공간이 달라서 한 번은 옮겨 줘야 해요.</span>
-        <div class="row"><button class="btn" type="button" id="cfgCodeCopy">지금 설정을 코드로 복사</button></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" type="button" id="cfgCodeCopyNK">설정만 코드로 복사 (API 키 제외 · 권장)</button>
+          <button class="btn ghost" type="button" id="cfgCodeCopy">API 키까지 포함해 복사</button></div>
+        <p class="muted" style="margin:0 0 4px;font-size:12.5px">키를 포함한 코드는 그 자체가 비밀입니다 — 메신저·메일·공유 문서에 붙여넣지 마세요. 내 기기 사이에서 옮길 때만 쓰고, 옮긴 뒤에는 클립보드를 비우세요.</p>
         <label class="sr" for="cfgCode">설정 코드</label><input id="cfgCode" autocomplete="off" placeholder="복사한 설정 코드(HUB1.…) 붙여넣기">
         <div class="row"><button class="btn" type="button" id="cfgCodeApply">붙여넣은 코드 적용</button><span style="font-size:12.5px">코드에 API 키가 들어 있으니 다른 사람에게 보내지 마세요.</span></div>
-        <div class="row"><button class="btn" type="button" id="cfgCodeCopyNK">API 키는 빼고 코드 복사</button><span style="font-size:12.5px">같이 쓰는 사람에게 설정만 넘길 때 쓰세요.</span></div></div>
+</div>
       <hr class="sep">
       <div class="field"><span>API 키 보안 <span class="muted" style="font-weight:400">(키는 이 브라우저에만 저장되고 Anthropic·Google·OpenAI 외에는 어디로도 보내지 않아요)</span></span>
         <div class="row" style="gap:6px;flex-wrap:wrap">
@@ -1455,7 +1465,7 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ls={get(k,d){try{const v=localStorage.getItem("hub:"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("hub:"+k,JSON.stringify(v));}catch(e){}}};
-const BUILD_ID="2026-12-02.0ea14538";
+const BUILD_ID="2026-12-02.5a01a58c";
 const H={u:{$,$$,esc,uid,ls}};
 H.build=BUILD_ID;
 H.embedded=!!(window.claude&&window.claude.use);
@@ -1613,7 +1623,8 @@ H.assets={
   async upload(blob,opts){if(cassets)return cassets.upload(blob,opts);const id="L"+uid();urls.set(id,URL.createObjectURL(blob));if(H.storage!=="memory")await tx("blobs","readwrite",s=>s.put({id,blob})).catch(()=>{});return{id};},
   async delete(id){if(String(id).startsWith("L")){const u=urls.get(id);if(u)URL.revokeObjectURL(u);urls.delete(id);await tx("blobs","readwrite",s=>s.delete(id)).catch(()=>{});return;}if(cassets)return cassets.delete(id);}
 };
-H.assetUrl=id=>String(id).startsWith("L")?(urls.get(id)||""):"/_blob/"+id;
+/* 파일 id 가 없으면 빈 문자열 — undefined 로 /_blob/undefined 를 부르지 않게 */
+H.assetUrl=id=>(id==null||id===""||id==="undefined")?"":(String(id).startsWith("L")?(urls.get(id)||""):"/_blob/"+id);
 Object.defineProperty(H,"localAssets",{get:()=>!cassets});
 /* claude.ai keeps only some kinds of files (20 MB at most); in a downloaded file or on GitHub anything fits */
 const EXT_TYPE={md:"text/markdown",txt:"text/plain",csv:"text/csv",json:"application/json",pdf:"application/pdf",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml",mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm"};
@@ -2190,7 +2201,16 @@ H.skillTable=()=>`      <p class="muted" style="margin:0 0 10px;font-size:13.5px
       <tr class="skst"><td colspan="4">⑥ 모아 두기와 설정</td></tr>
       <tr><td><b>보고서</b></td><td>리서치 결과 자동 저장, 폴더·종류·즐겨찾기 분류, AI 폴더 정리, Word·PPT·엑셀·Markdown 내보내기</td><td>모두</td><td>paper-curation · searchinfohwpx</td></tr>
       <tr><td><b>홈</b></td><td>즐겨찾기 모음, 새 논문 알림, 지금 되는 기능 확인</td><td>모두</td><td>직접 만듦</td></tr>
-      <tr><td><b>설정</b></td><td>사이트 이름, 연구 주제와 검색 키워드, 바로가기, 다크·라이트 테마, API 키, 백업과 설정 옮기기(키 없이 복사도 가능), <b>API 키 암호 잠금</b>(PBKDF2-SHA256 21만 번 + AES-GCM 256, '이 창에서만 기억' 옵션), <b>스냅샷</b>(사흘에 한 번 자동, 최근 5개 보관, 실수로 지운 기록만 되살리는 되돌리기)</td><td>모두</td><td>직접 만듦</td></tr>
+      <tr><td><b>선별·검증 · 근거 추적</b></td><td>주장 한 줄을 <b>근거부터 실험까지 한 사슬</b>로 — 근거 논문 DOI·위치(Fig./p.)·원문 구절 → 반대 근거·제한점 → 근거 수준(직접·간접·가설·근거 부족) → 아직 밝혀지지 않은 부분 → 가설·모델·대조군·Readout → 예상 결과 → 반증 조건. 기계가 다시 확인: 논문 번호 실재, Crossref DOI 실재, <b>DOI가 그 번호의 논문과 같은지</b>, 인용 구절이 본문에 있는지(겹침 60% 미만 경고), 반증 조건·예상 결과 공백과 둘의 중복. 근거 부족은 문헌 검색으로, 반증 조건이 있는 주장은 실험 설계로 바로 넘어감</td><td>AI</td><td>직접 만듦</td></tr>
+      <tr><td><b>차등발현 · 배치 효과</b></td><td>배치(실험 날짜·플레이트)를 적으면 <b>군과 교란됐는지</b> 먼저 판정하고(한 배치에 한 군만 있으면 떼어낼 수 없다고 알림), 시료 거리 지도 축을 군·배치가 각각 설명하는 비율(일원배치 R²)을 표로 보여 줌. 배치를 안 적었으면 그 사실을 경고</td><td>—</td><td>Leek 2010 방식</td></tr>
+      <tr><td><b>차등발현 · 검정력</b></td><td>지금 자료의 잔차 SD 중앙값과 군당 n으로 <b>검정력 80%에서 잡아낼 수 있는 log₂FC</b>를 두 기준(단일 검정·다중검정)으로 계산. 그보다 작은 차이는 "없다"가 아니라 "이 실험으로는 알 수 없다"로 표시</td><td>—</td><td>직접 만듦</td></tr>
+      <tr><td><b>차등발현 · 가정과 신뢰 조건</b></td><td>카운트 가정, 설계행렬, 분산 수축, BH FDR의 뜻, 결측 대체 가정(MNAR/MCAR), 시료 독립성을 적고 <b>지금 자료에 해당되는 조건만 빨갛게</b> 표시. "FDR 통과 목록은 다음 실험의 후보"와 "원본 엔진으로 재확인"은 항상 표시</td><td>—</td><td>직접 만듦</td></tr>
+      <tr><td><b>차등발현 · 검증 스크립트</b></td><td>edgeR+DESeq2 / limma-voom+DESeq2 / limma(단백체) <b>R 스크립트</b>와 pydeseq2·scipy <b>Python 스크립트</b>, 자료·샘플시트·설정 README를 ZIP으로. 이 사이트가 쓴 설계·필터·정규화·대비가 그대로 적히고 fgsea·WGCNA 출발 코드 포함</td><td>—</td><td>직접 만듦</td></tr>
+      <tr><td><b>실험실 · 재현성 보고서</b></td><td>프로젝트의 실험노트·시약(Lot)·세포주·동물·분석 보고서를 한 장으로 모으고, <b>재현에 필요한데 기록에 없는 것</b>을 이유와 함께 목록으로 — Lot 없는 시약, passage·마이코플라스마 없는 세포주, 성별 없는 동물, IACUC 기록 없음, 원자료 없는 노트. 보고서 저장 또는 .md 내려받기</td><td>—</td><td>ARRIVE 2.0·MIQE·NIH 지침</td></tr>
+      <tr><td><b>실험실 · 신약개발 로드맵</b></td><td>표적 찾기 → 표적 검증 → 선도물질 찾기 → 최적화 → 제형 → 비임상 6단계. 단계마다 <b>있어야 하는 자료(42항목 체크)</b>·<b>다음 단계로 넘어갈 기준</b>·<b>자주 걸리는 지점</b>과 그 단계에서 쓸 도구 안내. 프로젝트별로 저장, .md 내려받기</td><td>—</td><td>Hughes 2011·Cook 2014(5R)·FDA 2005·ICH</td></tr>
+      <tr><td><b>설정 · 계산 검증</b></td><td>허브가 쓰는 통계·곡선·생존 계산 18종을 <b>기준 자료와 정답값</b>(SciPy·임계값 표)에 맞춰 단추 하나로 다시 검사(50항목). 공식·출처와 수식 변경 이력도 함께. 실험도구모음에도 같은 체계(17계산기·72항목)</td><td>—</td><td>SciPy 1.18 대조</td></tr>
+      <tr><td><b>설정 · 백업 무결성</b></td><td>백업에 기록 지문(SHA-256)과 파일별 지문을 넣고, 내보낸 직후 <b>그 파일을 다시 읽어 확인</b>. <b>복원 리허설</b>은 아무것도 바꾸지 않고 "몇 건이 덮어써지는지·연결이 끊기는 파일이 있는지"만 보여 줌. 가져올 때도 먼저 검사하고, 예전 형식은 지금 형식으로 맞춰 읽으며 무엇을 바꿨는지 알림</td><td>—</td><td>직접 만듦</td></tr>
+      <tr><td><b>설정</b></td><td>사이트 이름, 연구 주제와 검색 키워드, 바로가기, 다크·라이트 테마, API 키, 백업과 설정 옮기기(<b>키 제외가 기본</b>), <b>API 키 암호 잠금</b>(PBKDF2-SHA256 21만 번 + AES-GCM 256, '이 창에서만 기억' 옵션), <b>스냅샷</b>(사흘에 한 번 자동, 최근 5개 보관, 실수로 지운 기록만 되살리는 되돌리기)</td><td>모두</td><td>직접 만듦</td></tr>
       </tbody></table></div>
       <p class="muted" style="margin:0;font-size:13px">AI를 쓰는 기능은 claude.ai 화면에서는 Claude가, 파일에서는 설정에 넣은 API 키가 실행해요. 키가 없으면 복사·붙여넣기 방식으로 쓸 수 있어요.</p>
       <p class="muted" style="margin:6px 0 0;font-size:13px"><b>어디까지 밖으로 나가나</b> — 계산(통계·검정·발현 행렬·물성·NCA)과 자료 저장은 모두 이 브라우저 안에서만 일어나요. AI 단추를 누를 때만 그 화면의 글이 Anthropic API로 전송되고, 문헌 검색은 PubMed·Crossref 같은 공개 DB로 검색어가 갑니다. <b>미공개 결과나 원고, 환자 유래 정보, 특허 출원 전 데이터를 넣기 전에는 소속 기관의 자료 취급 규정을 확인하세요.</b> 이 사이트는 기관의 공식 전자연구노트(ELN)나 GLP·GMP 기록 시스템을 대신하지 못해요.</p>`;
@@ -2367,7 +2387,72 @@ function bindSettings(){
     const ac=$("#cfgCostOff");if(ac)ac.checked=!!+ls.get("aiCostOff",0);});
   $("#setSave").addEventListener("click",()=>{Object.assign(H.cfg,{aiKey:$("#cfgAiKey").value.trim(),aiModel:$("#cfgAiModel").value.trim()||"claude-sonnet-5-5",oaKey:$("#cfgOaKey").value.trim(),s2Key:$("#cfgS2Key").value.trim(),upMail:$("#cfgUpMail").value.trim(),gtpKey:$("#cfgGtpKey").value.trim(),gKey:$("#cfgGKey").value.trim(),oKey:$("#cfgOKey").value.trim(),cuKey:$("#cfgCuKey").value.trim(),ncbiKey:$("#cfgNcbiKey").value.trim(),theme:$("#cfgTheme").value});saveCfg();H.applyTheme();H.renderHome();});
   const BKC=()=>[["papers",cols.papers],["reports",cols.reports],["figs",cols.figs],["drafts",cols.drafts],["materials",cols.materials],["cells",cols.cells],["animals",cols.animals],["approvals",cols.approvals],["reviews",cols.reviews],["orders",cols.orders],["notes",cols.notes],["plans",cols.plans],["projects",cols.projects],["grants",cols.grants],["tpls",cols.tpls],["lfolders",cols.lfolders]];
-  const bkData=()=>{const d={app:"research-hub",exportedAt:Date.now()};BKC().forEach(([k,c])=>d[k]=c.list);return d;};
+  const SCHEMA=2;
+  const sha256=async str=>{
+    try{const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");}
+    catch(e){return "";}};
+  const sha256Blob=async bl=>{
+    try{const buf=await crypto.subtle.digest("SHA-256",await bl.arrayBuffer());
+      return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");}
+    catch(e){return "";}};
+  /* 기록만 모아 한 줄로 만든 문자열 — 지문 계산과 검증이 같은 방식을 쓰게 한다 */
+  const bkCanon=d=>JSON.stringify(BKC().map(([k])=>[k,(d[k]||[]).map(x=>x&&x.id).filter(Boolean).sort(),(d[k]||[]).length]));
+  const bkData=async()=>{
+    const d={app:"research-hub",schema:SCHEMA,exportedAt:Date.now(),build:(H.build||"")};
+    BKC().forEach(([k,c])=>d[k]=c.list);
+    d.counts={};BKC().forEach(([k,c])=>d.counts[k]=c.list.length);
+    d.digest=await sha256(bkCanon(d));
+    return d;};
+  /* ---------- 백업 무결성 검사 ----------
+     지문·개수·참조한 파일이 모두 맞는지 본다. zip 이 있으면 파일 하나하나의 SHA-256 까지 확인한다. */
+  const bkVerify=async(d,zip)=>{
+    const out={ok:true,notes:[],bad:[],schema:d&&d.schema||1,counts:{},records:0,files:0,missing:[],hashBad:[]};
+    if(!d||typeof d!=="object"){out.ok=false;out.notes.push("백업 파일을 JSON으로 읽을 수 없습니다.");return out;}
+    if(d.app&&d.app!=="research-hub"){out.ok=false;out.notes.push(`다른 프로그램의 백업입니다 (${esc(String(d.app))}).`);}
+    BKC().forEach(([k])=>{const n=(d[k]||[]).length;out.counts[k]=n;out.records+=n;});
+    /* 개수 */
+    if(d.counts)BKC().forEach(([k])=>{
+      if(d.counts[k]!=null&&d.counts[k]!==(d[k]||[]).length){
+        out.ok=false;out.bad.push(`${k}: 적힌 개수 ${d.counts[k]}건과 실제 ${(d[k]||[]).length}건이 다릅니다 (파일이 잘렸을 수 있습니다)`);}});
+    /* 지문 */
+    if(d.digest){
+      const {digest,...rest}=d;const now=await sha256(bkCanon(rest));
+      if(now&&now!==d.digest){out.ok=false;out.bad.push("기록 지문이 맞지 않습니다 — 내보낸 뒤 내용이 바뀌었거나 파일이 손상됐습니다");}
+      else if(now)out.notes.push("기록 지문 확인 (SHA-256)");
+    }else out.notes.push("이 백업에는 지문이 없습니다 (예전 형식) — 개수와 참조만 확인했습니다");
+    /* 기록이 가리키는 파일이 다 있는지 */
+    const ids=[...assetIds(d)];
+    out.files=ids.length;
+    if(zip){
+      let i=0;
+      for(const id of ids){
+        const ent=zip.file("files/"+id);
+        if(!ent){out.missing.push(id);continue;}
+        const meta=d.files&&d.files[id];
+        if(meta&&typeof meta==="object"&&meta.sha){
+          const h=await sha256Blob(await ent.async("blob"));
+          if(h&&h!==meta.sha)out.hashBad.push(id);}
+        i++;}
+      if(out.missing.length){out.ok=false;out.bad.push(`기록이 가리키는 파일 ${out.missing.length}개가 ZIP 안에 없습니다 — 그 기록은 원문·그림 연결이 끊긴 채로 들어옵니다`);}
+      if(out.hashBad.length){out.ok=false;out.bad.push(`파일 ${out.hashBad.length}개의 내용이 적힌 지문과 다릅니다 (손상)`);}
+      else if(ids.length)out.notes.push(`파일 ${i}개 내용 지문 확인`);
+    }else if(ids.length)out.notes.push(`기록이 파일 ${ids.length}개를 가리킵니다 — JSON 백업에는 파일이 없으니 ZIP 백업도 함께 보관하세요`);
+    return out;};
+  /* ---------- 예전 형식 맞추기 (스키마 이전) ---------- */
+  const bkMigrate=d=>{
+    const log=[];const sc=d.schema||1;
+    if(sc<2){
+      let nTool=0,nAt=0;
+      (d.reports||[]).forEach(r=>{if(r&&!r.tool&&r.kind){r.tool=r.kind;nTool++;}});
+      BKC().forEach(([k])=>(d[k]||[]).forEach(x=>{
+        if(x&&x.addedAt&&typeof x.addedAt==="string"){const t=Date.parse(x.addedAt);if(isFinite(t)){x.addedAt=t;nAt++;}}}));
+      if(nTool)log.push(`보고서 ${nTool}건의 도구 이름 칸을 지금 형식으로 옮겼습니다`);
+      if(nAt)log.push(`날짜 ${nAt}개를 숫자 형식으로 바꿨습니다`);
+      log.push("예전 형식(스키마 1) 백업을 지금 형식(스키마 2)으로 읽었습니다");
+      d.schema=SCHEMA;
+    }
+    return log;};
   const bkName=ext=>(ls.set("bkAt",Date.now()),"연구허브_백업_"+new Date().toISOString().slice(0,10)+"."+ext);
   const prog=t=>{const p=$("#bkProg");if(p){p.hidden=!t;p.textContent=t||"";}};
   /* every stored file a record points at: PDFs and their text (fileAsset, textAsset), figures and photos (asset, photos[]) */
@@ -2375,16 +2460,72 @@ function bindSettings(){
       for(const [k,v] of Object.entries(o)){if(typeof v==="string"){if(v&&/asset$/i.test(k))set.add(v);if(v.includes("](asset:"))for(const m of v.matchAll(/\]\(asset:([^)\s]+)\)/g))set.add(m[1]);}else walk(v,k);}};walk(data,"");return [...set];};
   const getBlob=H.assetBlob;
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-bknow]");if(!b)return;if(b.dataset.bknow==="later"){ls.set("bkAt",Date.now());b.closest(".note-bar").remove();return;}const z=$("#bkZip");if(z)z.click();setTimeout(()=>{const nb=b.closest(".note-bar");if(nb)nb.remove();},800);});
-  $("#bkExport").onclick=()=>H.save(bkName("json"),JSON.stringify(bkData()));
+  $("#bkExport").onclick=async()=>{const d=await bkData();await H.save(bkName("json"),JSON.stringify(d));
+    const v=await bkVerify(d,null);
+    H.toast(v.ok?`기록 ${v.records}건을 저장하고, 내보낸 내용을 다시 읽어 확인했어요.`:`저장은 했지만 확인에서 걸린 것이 있어요: ${v.bad[0]||""}`,6000);};
   $("#bkZip").onclick=async()=>{const btn=$("#bkZip");if(btn.disabled)return;if(!window.JSZip){H.toast("압축 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.",5000);return;}
-    btn.disabled=true;try{const data=bkData(),ids=assetIds(data),zip=new JSZip(),types={};let n=0,miss=0,bytes=0;
-      for(const id of ids){prog(`파일 모으는 중… ${n+miss+1}/${ids.length}`);const bl=await getBlob(id);if(!bl){miss++;continue;}types[id]=bl.type||"";bytes+=bl.size;zip.file("files/"+id,bl);n++;}
+    btn.disabled=true;try{const data=await bkData(),ids=assetIds(data),zip=new JSZip(),types={};let n=0,miss=0,bytes=0;
+      for(const id of ids){prog(`파일 모으는 중… ${n+miss+1}/${ids.length}`);const bl=await getBlob(id);if(!bl){miss++;continue;}
+        types[id]={type:bl.type||"",size:bl.size,sha:await sha256Blob(bl)};bytes+=bl.size;zip.file("files/"+id,bl);n++;}
       data.files=types;zip.file("backup.json",JSON.stringify(data));prog(`압축하는 중… (${(bytes/1048576).toFixed(1)} MB)`);
-      const out=await zip.generateAsync({type:"blob",compression:"STORE"});await H.save(bkName("zip"),out);
-      H.toast(`기록과 파일 ${n}개를 ZIP으로 저장했어요${miss?` (찾지 못한 파일 ${miss}개 제외)`:""}.`,6000);}
+      const out=await zip.generateAsync({type:"blob",compression:"STORE"});
+      /* 내보낸 파일을 그대로 다시 읽어 복원할 수 있는지 확인한다 */
+      prog("내보낸 파일을 다시 읽어 확인하는 중…");
+      let vmsg="";
+      try{const z2=await JSZip.loadAsync(out),j2=z2.file("backup.json");
+        const d2=j2?JSON.parse(await j2.async("string")):null;
+        const v=await bkVerify(d2,z2);
+        vmsg=v.ok?` 내보낸 파일을 다시 읽어 확인했어요 (기록 ${v.records}건·파일 ${v.files}개, 지문 일치).`
+          :` 확인에서 걸린 것: ${v.bad[0]||"알 수 없음"}`;}
+      catch(e){vmsg=" (내보낸 파일을 다시 읽어 확인하지는 못했어요)";}
+      await H.save(bkName("zip"),out);
+      H.toast(`기록과 파일 ${n}개를 ZIP으로 저장했어요${miss?` (찾지 못한 파일 ${miss}개 제외)`:""}.`+vmsg,8000);}
     catch(err){H.toast("ZIP 백업을 만들지 못했어요: "+((err&&err.message)||""),6000);}
     btn.disabled=false;prog("");};
   $("#bkImport").onclick=()=>$("#bkFile").click();
+  /* ---------- 복원 리허설 ----------
+     백업을 열어 "넣으면 어떻게 되는지"만 보여 주고 아무것도 쓰지 않는다. */
+  const bkBox=html=>{const el=$("#bkCheck");if(el){el.hidden=!html;el.innerHTML=html||"";}};
+  const bkReport=(v,mig,nRec,nFile)=>{
+    const rows=Object.entries(v.counts).filter(([,n])=>n).map(([k,n])=>`${CN[k]||k} ${n}건`).join(" · ");
+    bkBox(`<div class="note-bar${v.ok?"":" warn"}" style="margin:0 0 6px">${v.ok?"무결성 확인 통과":"무결성 확인에서 걸린 것이 있습니다"}${nRec!=null?` — 기록 ${nRec}건${nFile!=null?`·파일 ${nFile}개`:""} 가져왔습니다`:""}</div>
+      <p class="muted" style="font-size:12.5px;margin:0">형식 버전 ${v.schema} · ${rows||"기록 없음"}</p>
+      ${v.bad.length?`<ul style="margin:6px 0 0;padding-left:1.1rem;font-size:12.5px;color:var(--bad-ink)">${v.bad.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+      ${(mig&&mig.length)?`<ul style="margin:6px 0 0;padding-left:1.1rem;font-size:12.5px">${mig.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+      ${v.notes.length?`<p class="muted" style="font-size:12px;margin:6px 0 0">${v.notes.map(esc).join(" · ")}</p>`:""}`);};
+  const CN={papers:"논문",reports:"보고서",figs:"그림",drafts:"원고",materials:"재료",cells:"세포",animals:"동물",approvals:"승인",orders:"주문",grants:"과제",notes:"실험노트",tasks:"할 일",settings:"설정"};
+  $("#bkDry")&&($("#bkDry").onclick=()=>$("#bkDryFile").click());
+  $("#bkDryFile")&&($("#bkDryFile").onchange=async e=>{
+    const f=e.target.files[0];e.target.value="";if(!f)return;
+    bkBox('<p class="muted" style="margin:0">백업을 읽는 중…</p>');
+    try{
+      let d,zip=null;const head=new Uint8Array(await f.slice(0,2).arrayBuffer());
+      if(head[0]===0x50&&head[1]===0x4b){if(!window.JSZip)throw new Error("압축 도구를 불러오지 못했어요");
+        zip=await JSZip.loadAsync(f);const j=zip.file("backup.json");if(!j)throw new Error("ZIP 안에 backup.json이 없어요");
+        d=JSON.parse(await j.async("string"));}
+      else d=JSON.parse(await f.text());
+      const v=await bkVerify(d,zip);
+      const d2=JSON.parse(JSON.stringify(d));const mig=bkMigrate(d2);
+      /* 지금 여기 있는 기록과 겹치는지 */
+      let same=0,neu=0;
+      for(const [k,c] of BKC()){const have=new Set(c.list.map(x=>x.id));
+        for(const it of (d[k]||[]))if(it&&it.id){if(have.has(it.id))same++;else neu++;}}
+      /* 끊긴 연결: 기록이 가리키는데 백업에도 없고 여기에도 없는 파일 */
+      const broken=zip?v.missing.length:0;
+      const rows=Object.entries(v.counts).filter(([,n])=>n).map(([k,n])=>`<tr><td>${CN[k]||k}</td><td class="n">${n}</td></tr>`).join("");
+      bkBox(`<div class="note-bar${v.ok?"":" warn"}" style="margin:0 0 8px"><b>복원 리허설</b> — 아무것도 바꾸지 않았습니다. ${v.ok?"이 백업은 그대로 복원할 수 있습니다.":"먼저 확인할 것이 있습니다."}</div>
+        <div style="overflow:auto"><table class="tbl" style="margin:0"><thead><tr><th>들어 있는 것</th><th>건수</th></tr></thead><tbody>${rows||'<tr><td colspan="2">기록 없음</td></tr>'}</tbody></table></div>
+        <ul style="margin:8px 0 0;padding-left:1.1rem;font-size:13px">
+          <li>형식 버전 ${v.schema}${(d.schema||1)<SCHEMA?` → 지금 형식 ${SCHEMA}로 맞춰 읽습니다`:" (지금 형식과 같습니다)"}</li>
+          <li>기록 ${v.records}건 중 <b>${same}건은 여기 같은 id가 있어 덮어쓰고</b>, ${neu}건은 새로 들어옵니다</li>
+          <li>파일 ${v.files}개를 가리킵니다${zip?` · ZIP 안에서 찾음 ${v.files-broken}개${broken?` · <span style="color:var(--bad-ink)">못 찾음 ${broken}개 (그 기록은 원문·그림 연결이 끊깁니다)</span>`:""}`:" · JSON 백업이라 파일은 들어 있지 않습니다"}</li>
+          ${v.hashBad.length?`<li style="color:var(--bad-ink)">내용이 지문과 다른 파일 ${v.hashBad.length}개 — 손상된 파일입니다</li>`:""}
+          ${mig.length?`<li>${mig.map(esc).join("<br>")}</li>`:""}
+        </ul>
+        ${v.bad.length?`<ul style="margin:8px 0 0;padding-left:1.1rem;font-size:13px;color:var(--bad-ink)">${v.bad.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+        <p class="muted" style="font-size:12px;margin:8px 0 0">${v.notes.map(esc).join(" · ")||""}</p>`);
+    }catch(err){bkBox(`<p class="note-bar warn" style="margin:0">백업을 읽지 못했어요${err&&err.message?": "+esc(err.message):""}</p>`);}
+  });
   /* 사흘에 한 번, 기록이 5건을 넘으면 조용히 스냅샷을 남긴다 */
   setTimeout(()=>{try{
     const n=BKC().reduce((a2,[,c])=>a2+c.list.length,0),at=+ls.get("snapAt",0);
@@ -2618,16 +2759,23 @@ function bindSettings(){
       if(head[0]===0x50&&head[1]===0x4b){if(!window.JSZip)throw new Error("압축 도구를 불러오지 못했어요");zip=await JSZip.loadAsync(f);const j=zip.file("backup.json");if(!j)throw new Error("ZIP 안에 backup.json이 없어요");d=JSON.parse(await j.async("string"));}
       else d=JSON.parse(await f.text());
       if(!d||typeof d!=="object")throw new Error("");
+      /* 넣기 전에 무결성 확인 — 깨진 백업을 그대로 덮어쓰지 않는다 */
+      const vr=await bkVerify(d,zip);
+      const mig=bkMigrate(d);
+      if(!vr.ok){
+        const msg=vr.bad.concat(vr.notes).slice(0,3).join(" · ");
+        if(!confirm("이 백업은 확인에서 걸린 것이 있어요:\n\n"+vr.bad.join("\n")+"\n\n그래도 가져올까요? (지금 기록은 같은 id만 덮어씁니다)")){prog("");H.toast("가져오기를 멈췄어요: "+msg,7000);return;}
+      }
       /* files come back first; a file that already exists here is reused, otherwise it gets a new id and the records are pointed at it */
       const map=new Map();let nf=0,nfail=0;
       if(zip){const ents=Object.keys(zip.files).filter(p=>p.startsWith("files/")&&!zip.files[p].dir);let i=0;
         for(const p of ents){const old=p.slice(6);prog(`파일 가져오는 중… ${++i}/${ents.length}`);
           if(String(old).startsWith("L")?urls.has(old):(!H.localAssets&&await fetch(H.assetUrl(old),{method:"HEAD"}).then(r=>r.ok).catch(()=>false))){map.set(old,old);continue;}
-          try{const raw=await zip.files[p].async("blob"),t=(d.files&&d.files[old])||"",bl=t?new Blob([raw],{type:t}):raw;const r=await H.assets.upload(bl,t?{type:t}:undefined);if(r&&r.id){map.set(old,r.id);nf++;}else nfail++;}catch(err){nfail++;}}}
+          try{const raw=await zip.files[p].async("blob"),m0=(d.files&&d.files[old])||"",t=(m0&&typeof m0==="object")?(m0.type||""):(m0||""),bl=t?new Blob([raw],{type:t}):raw;const r=await H.assets.upload(bl,t?{type:t}:undefined);if(r&&r.id){map.set(old,r.id);nf++;}else nfail++;}catch(err){nfail++;}}}
       const fix=it=>{if(!map.size)return it;let s=JSON.stringify(it);map.forEach((nw,old)=>{if(nw!==old)s=s.split('"'+old+'"').join('"'+nw+'"').split("](asset:"+old+")").join("](asset:"+nw+")");});return JSON.parse(s);};
       let n=0;prog("기록 넣는 중…");
       for(const [k,c] of BKC())for(const it0 of (d[k]||[])){if(!it0||!it0.id)continue;const {id,...rest}=fix(it0);await c.set(id,rest);n++;}
-      prog("");H.toast(zip?`기록 ${n}건과 파일 ${nf}개를 가져왔어요.${nfail?` 파일 ${nfail}개는 여기에 저장하지 못했어요${H.localAssets?"":" (claude.ai는 그림·PDF·텍스트 파일만, 20MB까지 저장해요)"}.`:""}`:`${n}건을 가져왔어요. JSON 백업이라 PDF 원문과 사진은 들어 있지 않아요.`,6000);}
+      prog("");bkReport(vr,mig,n,nf);H.toast(zip?`기록 ${n}건과 파일 ${nf}개를 가져왔어요.${nfail?` 파일 ${nfail}개는 여기에 저장하지 못했어요${H.localAssets?"":" (claude.ai는 그림·PDF·텍스트 파일만, 20MB까지 저장해요)"}.`:""}`:`${n}건을 가져왔어요. JSON 백업이라 PDF 원문과 사진은 들어 있지 않아요.`,6000);}
     catch(err){prog("");H.toast("백업 파일을 읽지 못했어요"+(err&&err.message?": "+err.message:""),5000);}};
 }
 
@@ -5187,7 +5335,7 @@ function drawFit(){
   const ctx=String(HUB.lib.topic||""),stale=JF&&JF.topic!==ctx;
   const ed=`<form class="jftopic" id="sJTopicF" hidden><label class="sr" for="sJTopicIn">연구 주제</label><textarea id="sJTopicIn" rows="3">${esc(ctx)}</textarea><div class="row" style="gap:6px"><button class="btn sm primary" type="submit">저장하고 저널 다시 고르기</button><button class="btn sm ghost" type="button" data-jf="edit">취소</button></div></form>`;
   box.innerHTML=jfBusy?`<p class="muted jfline"><span class="spin" style="display:inline-block;vertical-align:-2px;margin-right:6px"></span>${esc(jfBusy)}</p>`
-   :!JF?`<p class="jfline">연구 주제 논문이 실제로 실리는 저널을 골라 필터에 더해요.${ctx?"":" 먼저 연구 주제를 적어 주세요."}</p><div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-jf="run">${ctx?"내 주제로 저널 고르기":"연구 주제 적기"}</button></div>${jfErr?`<p class="note-bar warn" style="margin:8px 0 0;font-size:12.5px">${esc(jfErr)}</p>`:""}${ed}`
+   :!JF?`<p class="jfline">연구 주제 논문이 실제로 실리는 저널을 골라 필터에 더해요.${ctx?"":" 먼저 연구 주제를 적어 주세요."}</p>${ctx?`<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-jf="run">내 주제로 저널 고르기</button></div>`:`<p class="muted" style="margin:0;font-size:12.5px">위의 '연구 주제 적기'로 주제를 적으면 이 기능을 쓸 수 있어요.</p>`}${jfErr?`<p class="note-bar warn" style="margin:8px 0 0;font-size:12.5px">${esc(jfErr)}</p>`:""}${ed}`
    :`<p class="jfline">주제 <b>${esc(JF.topic.length>70?JF.topic.slice(0,69)+"…":JF.topic)}</b></p>
      <p class="muted jfline">${(JF.keys||[]).length}개 저널 · ${JF.method==="openalex"?`근거: OpenAlex 최근 5년 주제 논문 수`:"근거: AI 판단 (OpenAlex 연결 안 됨)"} · ${new Date(JF.at).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})} 갱신</p>
      ${stale?`<p class="note-bar warn" style="margin:6px 0;font-size:12.5px">연구 주제가 바뀌었어요. 다시 고르면 새 주제에 맞춰져요.</p>`:""}
@@ -5381,7 +5529,7 @@ ${a.in.text}`,
 {from:"academic-research-skills · integrity gate",id:"claimcheck",name:"주장 ↔ 논문 대조 (원문 구절 · 팩트체크)",desc:"내 문장이 고른 논문으로 뒷받침되는지 확인해요. 라이브러리에 파일이 있으면 본문 전체에서 근거 구절을 찾아 주고(엄격), 없으면 초록만으로 빠르게 판정해요.",corpus:1,
   inputs:[{id:"mode",label:"어느 정도로 볼까요",opts:["본문에서 근거 구절 찾기 (파일 있는 논문, 엄격)","초록만으로 빠르게 판정 (파일 없어도 됨)"]},
     {id:"text",label:"확인할 문장 (인용이 달린 문단이나 주장 목록)",rows:8,req:1,ph:"예: 저산소 조건에서 이 세포의 이동 속도가 느려진다 (Lee et al., 2019). ..."}],run:runClaimCheck},
-{g:"검증",from:"evidence traceability",id:"trace",name:"근거 추적 (DOI · 반대 근거 · 근거 수준)",desc:"AI가 만든 가설이나 주장을 한 줄씩 근거까지 되짚어요 — 근거 논문의 DOI·위치(페이지·Figure)·원문 구절, 반대 근거, 근거 수준(직접 증거·간접 증거·가설·근거 부족), 그리고 반증 조건이 들어간 검증 실험. DOI는 Crossref에서, 구절은 본문에서 진짜 있는지 기계가 다시 확인해요.",corpus:1,
+{g:"검증",from:"evidence traceability",id:"trace",name:"근거 추적 → 실험 설계 (Evidence-to-Experiment)",desc:"주장 한 줄을 근거부터 실험까지 한 사슬로 잇습니다 — 근거 논문의 DOI·위치(페이지·Figure)·원문 구절 → 반대 근거와 제한점 → 근거 수준(직접·간접·가설·근거 부족) → 아직 밝혀지지 않은 부분 → 실험 가설·모델·대조군·Readout → 예상 결과 → 반증 조건. DOI는 Crossref에서, 구절은 본문에서 진짜 있는지 기계가 다시 확인해요.",corpus:1,
   inputs:[{id:"claims",label:"되짚어 볼 가설·주장 (한 줄에 하나 · 가설 생성 결과를 그대로 붙여넣어도 돼요)",rows:8,req:1,ph:"예: 저산소 조건에서는 이 세포의 이동 속도가 느려진다\n예: A 단백질을 억제하면 B 신호 경로가 꺼진다"},
     {id:"depth",label:"어떻게 할까요",opts:["본문까지 읽고 구절·Figure 찾기 (파일 있는 논문, 엄격)","요약·초록만으로 보기 (파일 없어도 돼요)"]}],run:runTrace},
 {from:"academic-research-skills · academic-paper",id:"journalrec",name:"투고 저널 추천",desc:"초록을 넣으면 JCR 2026 표의 저널 중에서 주제와 수준이 맞는 곳을 도전·적정·안전으로 나눠 추천해요. 내 라이브러리에 많이 나오는 저널도 참고해요.",
@@ -5747,7 +5895,9 @@ function showOut(o,live){
     `<div class="actions"><button class="btn ghost" type="button" data-rx="clear" title="이 도구의 결과를 화면에서 지워요. 보고서 탭에 저장된 것은 남아요.">결과 지우기</button><button class="btn" type="button" data-rx="copy">복사</button><button class="btn" type="button" data-rx="md">.md 저장</button><button class="btn" type="button" data-rx="docx">Word(.docx) 저장</button><button class="btn" type="button" data-rx="pptx">PPT(.pptx) 저장</button>${/^\s*\|.*\|\s*$/m.test(o.md||"")?`<button class="btn" type="button" data-rx="xlsx">표를 엑셀(.xlsx)로</button>`:""}${o.extra||""}</div>`}</article>`;
 }
 const inputsOf=t=>{const o={};(t.inputs||[]).forEach(f=>{const el=$("#ri_"+f.id);o[f.id]=el?el.value.trim():"";});return o;};
-async function saveReport(title,tool,md){lastOut={...(lastOut||{}),tool,md,title};try{await HUB.col("reports").set(uid(),{title,tool,md:String(md).slice(0,200000),addedAt:Date.now()});}catch(e){HUB.toast("보고서를 저장하지 못했어요");}}
+/* AI가 만든 보고서에는 역할을 분명히 적어 둔다 — 제안과 검증을 섞지 않기 위해 */
+const AIFOOT="\n\n---\n\n*이 보고서는 AI가 쓴 **제안**입니다. 역할은 이렇게 나뉩니다 — AI는 가설과 실험 전략을 제안하고, 문헌과 자료는 주장의 근거를 주고, 통계 도구는 분석을 수행하며 가정을 기록합니다. **실험과 해석의 최종 검증은 연구자가 합니다.** 숫자·인용·DOI는 원문에서 직접 확인하세요.*";
+async function saveReport(title,tool,md){md=String(md);if(md.indexOf("최종 검증은 연구자가")<0)md+=AIFOOT;lastOut={...(lastOut||{}),tool,md,title};try{await HUB.col("reports").set(uid(),{title,tool,md:String(md).slice(0,200000),addedAt:Date.now()});}catch(e){HUB.toast("보고서를 저장하지 못했어요");}}
 function setBusy(b){busy=b;stop=false;const r=$("#rRun"),s=$("#rStop");if(r)r.disabled=b;if(s){s.disabled=false;s.hidden=!b||!(cur.run||BATCH[cur.id])||cur.id==="prisma";}}
 const topic=()=>(srcId==="sel"||srcId==="top")?(HUB.search.stats().q||""):"";
 
@@ -5838,7 +5988,9 @@ function parseTrace(md){
       quote:(bk.match(/^[-*]?\s*인용\s*[:：]\s*[“"']?(.+?)[”"']?\s*$/m)||[])[1]||"",
       against:get(/^[-*]?\s*반대\s*근거\s*[:：]\s*(.+)$/m),
       limit:get(/^[-*]?\s*제한점\s*[:：]\s*(.+)$/m),
-      lv:lv,test:get(/^[-*]?\s*검증\s*실험\s*[:：]\s*(.+)$/m),
+      lv:lv,gap:get(/^[-*]?\s*(?:아직 밝혀지지 않은 부분|밝혀지지 않은 부분|공백)\s*[:：]\s*(.+)$/m),
+      expect:get(/^[-*]?\s*예상\s*결과\s*[:：]\s*(.+)$/m),
+      test:get(/^[-*]?\s*검증\s*실험\s*[:：]\s*(.+)$/m),
       model:get(/^[-*]?\s*모델\s*[:：]\s*(.+)$/m),groups:get(/^[-*]?\s*(?:군\s*구성|군)\s*[:：]\s*(.+)$/m),
       ctrl:get(/^[-*]?\s*대조군\s*[:：]\s*(.+)$/m),read:get(/^[-*]?\s*readout\s*[:：]\s*(.+)$/im),
       falsi:get(/^[-*]?\s*반증\s*조건\s*[:：]\s*(.+)$/m),raw:bk});
@@ -5868,11 +6020,13 @@ async function runTrace(a,t){
 - 반대 근거: [#번호] 어긋나는 결과·조건. 목록에 없으면 '목록에 없음'
 - 제한점: 이 근거의 한계 (모델 종, 농도 범위, in vitro만 등)
 - 근거 수준: 직접 증거 | 간접 증거 | 가설 | 근거 부족  ← 넷 중 하나만
+- 아직 밝혀지지 않은 부분: <이 근거들이 답하지 못한 것. 어떤 조건·모델·시점·용량이 비어 있는지 구체적으로>
 - 검증 실험: 한 줄 요약
 - 모델: <세포주·동물·질환 모델>
 - 군 구성: <n수까지>
 - 대조군: <음성·양성·vehicle·sham 중 필요한 것>
 - Readout: <무엇을 어떤 방법으로 재는지>
+- 예상 결과: <주장이 맞다면 어떤 숫자·방향이 나와야 하는지. 가능하면 크기까지 (예: 대조군 대비 50% 이상 감소)>
 - 반증 조건: <이 결과가 나오면 주장이 틀린 것으로 본다>
 
 규칙:
@@ -5880,6 +6034,8 @@ async function runTrace(a,t){
 2. DOI는 논문 목록에 적힌 것만 쓰세요. 기억으로 쓰지 마세요.
 3. 근거 수준은: 그 주장을 직접 실험한 결과가 있으면 '직접 증거', 다른 조건·다른 모델에서 유추한 것이면 '간접 증거', 근거 없이 그럴듯한 추론이면 '가설', 목록에서 아무 근거도 못 찾으면 '근거 부족'.
 4. 반증 조건은 "~가 아니면"처럼 실제로 측정해 판단할 수 있게 쓰세요.
+5. '아직 밝혀지지 않은 부분'은 근거가 실제로 다루지 않은 것만 쓰세요. 근거 수준이 '직접 증거'여도 조건·모델·용량이 다르면 그 차이를 적으세요.
+6. '예상 결과'와 '반증 조건'은 서로 배타적이어야 합니다 — 둘 다 참일 수 없게 쓰세요.
 
 주장 목록:
 ${a.in.claims.slice(0,12000)}
@@ -5921,19 +6077,40 @@ ${parts.join("\n\n")}`,{modelTier:"default",onText:x=>showOut({md:x},true)});
     }
     if(r.lv==="직접 증거"&&(r.qscore!=null&&r.qscore<0.6))r.flags.push("직접 증거로 적혔지만 구절이 확인되지 않아요 — 수준을 낮춰야 합니다");
     if(!r.falsi||r.falsi==="-")r.flags.push("반증 조건이 비었어요");
+    if(!r.gap||r.gap==="-")r.flags.push("아직 밝혀지지 않은 부분이 비었어요 — 다 밝혀졌다면 실험할 이유가 없습니다");
+    if(!r.expect||r.expect==="-")r.flags.push("예상 결과가 비었어요");
+    else if(r.falsi&&r.falsi!=="-"&&quoteIn(r.expect,r.falsi)>0.8)r.flags.push("예상 결과와 반증 조건이 거의 같은 말이에요 — 둘 다 참일 수 없게 다시 쓰세요");
+    if(!r.ctrl||r.ctrl==="-")r.flags.push("대조군이 비었어요");
   }
   const cnt=k=>rows.filter(r=>r.lv===k).length;
   const bad=rows.filter(r=>r.flags.length);
   const COLOR={"직접 증거":"#15803d","간접 증거":"var(--ink)","가설":"#b45309","근거 부족":"var(--bad-ink)"};
-  const tbl=rows.length?`<table class="tbl"><thead><tr><th>주장</th><th>근거 수준</th><th>근거</th><th>위치</th><th>기계 확인</th><th></th></tr></thead><tbody>${rows.map((r,i)=>{
+  const tbl=rows.length?`<table class="tbl"><thead><tr><th>주장</th><th>근거 수준</th><th>근거</th><th>아직 밝혀지지 않은 부분</th><th>기계 확인</th><th></th></tr></thead><tbody>${rows.map((r,i)=>{
     const q=encodeURIComponent(r.claim.slice(0,120));
     return `<tr><td>${esc(r.claim)}</td>
       <td style="white-space:nowrap;color:${COLOR[r.lv]||"var(--ink)"}"><b>${esc(r.lv||"?")}</b></td>
       <td>${r.paper?`${esc(r.ref)}<br><span class="muted">${esc(r.paper.title.slice(0,70))}</span>`:esc(r.ref||"-")}${r.doi?`<br><a href="https://doi.org/${encodeURIComponent(r.doi)}" target="_blank" rel="noopener">${esc(r.doi)}</a>`:""}</td>
-      <td style="white-space:nowrap">${esc(r.where||"-")}</td>
+      <td>${esc(r.gap||"-")}</td>
       <td>${r.flags.length?`<span style="color:var(--bad-ink)">${r.flags.map(esc).join("<br>")}</span>`:`<span style="color:#15803d">확인됨${r.qscore!=null?" (구절 겹침 "+Math.round(r.qscore*100)+"%)":""}</span>`}</td>
       <td style="white-space:nowrap">${(r.lv==="근거 부족"||r.lv==="가설"||r.flags.length)?`<button class="btn ghost sm" type="button" data-tr="search" data-q="${q}">문헌 검색</button>`:""}
         ${r.falsi&&r.falsi!=="-"?`<button class="btn ghost sm" type="button" data-tr="exp" data-i="${i}">실험 설계로</button>`:""}</td></tr>`}).join("")}</tbody></table>`:"";
+  const chain=rows.length?`<details class="card pad" style="margin:8px 0" open><summary>근거 → 실험 사슬 (Evidence-to-Experiment)</summary>
+    ${rows.map((r,i)=>`<div style="border-left:3px solid ${r.lv==="직접 증거"?"#15803d":r.lv==="간접 증거"?"var(--line)":r.lv==="가설"?"#b45309":"var(--bad-ink)"};padding:2px 0 2px 12px;margin:12px 0">
+      <p style="margin:0 0 6px;font-weight:600">${i+1}. ${esc(r.claim)}</p>
+      <table class="tbl" style="margin:0"><tbody>
+      <tr><td style="width:150px">근거</td><td>${r.paper?esc(r.ref)+' · '+esc(r.paper.title.slice(0,60)):esc(r.ref||"-")}${r.where?' · '+esc(r.where):""}${r.quote&&r.quote!=="-"?`<br><span class="muted">"${esc(r.quote)}"</span>`:""}</td></tr>
+      <tr><td>근거 수준</td><td><b>${esc(r.lv||"?")}</b>${r.limit?' · 제한점: '+esc(r.limit):""}</td></tr>
+      <tr><td>반대 근거</td><td>${esc(r.against||"-")}</td></tr>
+      <tr><td>아직 밝혀지지 않은 부분</td><td>${esc(r.gap||"-")}</td></tr>
+      <tr><td>실험 가설</td><td>${esc(r.test||"-")}</td></tr>
+      <tr><td>모델 · 군</td><td>${esc(r.model||"-")}${r.groups?' · '+esc(r.groups):""}</td></tr>
+      <tr><td>대조군</td><td>${esc(r.ctrl||"-")}</td></tr>
+      <tr><td>Readout</td><td>${esc(r.read||"-")}</td></tr>
+      <tr><td>예상 결과</td><td>${esc(r.expect||"-")}</td></tr>
+      <tr><td>반증 조건</td><td>${r.falsi&&r.falsi!=="-"?esc(r.falsi):'<span style="color:var(--bad-ink)">비어 있음 — 반증할 수 없는 가설은 검증 설계가 아닙니다</span>'}</td></tr>
+      </tbody></table></div>`).join("")}
+    <p class="muted" style="font-size:12.5px;margin:6px 0 0">이 사슬은 AI가 만든 <b>제안</b>입니다. 근거는 문헌이, 분석은 통계 도구가, 최종 판단은 연구자가 합니다 — 실험을 돌리기 전에 모델·용량·시점이 내 손에서 가능한지 직접 확인하세요.</p>
+    </details>`:"";
   const head=`<div class="note-bar${bad.length?" warn":""}">주장 ${rows.length}개 · 직접 증거 ${cnt("직접 증거")} · 간접 증거 ${cnt("간접 증거")} · 가설 ${cnt("가설")} · 근거 부족 ${cnt("근거 부족")}${bad.length?` · <b>기계 확인에서 걸린 주장 ${bad.length}개</b>`:" · 기계 확인 모두 통과"}</div>`;
   const summary=`\n\n## 기계가 다시 확인한 것\n`+
     `- 논문 번호: 목록에 있는 번호인지 (${rows.filter(r=>r.paper).length}/${rows.length} 확인)\n`+
@@ -5944,7 +6121,7 @@ ${parts.join("\n\n")}`,{modelTier:"default",onText:x=>showOut({md:x},true)});
     `\n> AI가 쓴 근거 수준은 제안일 뿐이에요. 기계 확인에서 걸린 주장은 수준을 한 단계 낮추고, 원문을 직접 열어 확인하세요.`;
   const md=md0+summary+`\n\n※ 되짚은 논문 ${list.length}편 중 본문 전체를 읽은 논문 ${full}편.${a.list.length>12?" 대상이 많아 앞의 12편만 봤어요.":""}`+refList(list);
   lastTrace=rows;
-  lastOut={tool:t.id,md,title:t.name,html:head+tbl};showOut(lastOut);await saveReport(t.name,t.id,md);
+  lastOut={tool:t.id,md,title:t.name,html:head+tbl+chain};showOut(lastOut);await saveReport(t.name,t.id,md);
 }
 let lastTrace=[];
 
@@ -7325,8 +7502,25 @@ const dataUrl=svg=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 function toPng(svg,scale){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{try{const c=document.createElement("canvas");c.width=img.naturalWidth*scale;c.height=img.naturalHeight*scale;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res({blob:b,w:img.naturalWidth,h:img.naturalHeight}):rej(new Error("PNG로 바꾸지 못했어요")),"image/png");}catch(e){rej(e);}};img.onerror=()=>rej(new Error("그림을 불러오지 못했어요"));img.src=dataUrl(svg);});}
 
 /* ---------- Prism-style graphs, computed from the numbers (no AI): column + dots, scatter, box, line; Welch t-tests with Holm correction ---------- */
-function parseGroups(text){return String(text||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(":");const name=(i>0?l.slice(0,i):l.split(/[\t,]/)[0]).trim();const vals=(i>0?l.slice(i+1):l.split(/[\t,]/).slice(1).join(",")).split(/[\s,;\t]+/).filter(t=>t!=="").map(Number).filter(v=>isFinite(v));
-  if(!name||!vals.length)return null;const n=vals.length,mean=vals.reduce((a,b)=>a+b,0)/n;const sd=n>1?Math.sqrt(vals.reduce((a,b)=>a+(b-mean)*(b-mean),0)/(n-1)):0;return{name,vals,n,mean,sd,sem:n>1?sd/Math.sqrt(n):0};}).filter(Boolean);}
+function parseGroups(text){
+  /* 두 가지 형식을 모두 받는다.
+     넓은 형식: "Control: 10 11 12" 또는 "Control<TAB>10<TAB>11<TAB>12"  (한 줄에 한 군)
+     긴 형식:   "Control<TAB>10" 이 여러 줄            (한 줄에 한 관측값 — 같은 이름끼리 묶는다)
+     긴 형식을 쪼갠 채로 두면 n=1 군이 수십 개 생겨 분산분석이 조용히 실패한다. */
+  const order=[],map=new Map();
+  String(text||"").split("\n").map(l=>l.trim()).filter(Boolean).forEach(l=>{
+    const i=l.indexOf(":");
+    const name=(i>0?l.slice(0,i):l.split(/[\t,]/)[0]).trim();
+    const vals=(i>0?l.slice(i+1):l.split(/[\t,]/).slice(1).join(",")).split(/[\s,;\t]+/).filter(t=>t!=="").map(Number).filter(v=>isFinite(v));
+    if(!name||!vals.length)return;
+    if(!map.has(name)){map.set(name,[]);order.push(name);}
+    const a=map.get(name);for(const v of vals)a.push(v);
+  });
+  return order.map(name=>{
+    const vals=map.get(name),n=vals.length,mean=vals.reduce((a,b)=>a+b,0)/n;
+    const sd=n>1?Math.sqrt(vals.reduce((a,b)=>a+(b-mean)*(b-mean),0)/(n-1)):0;
+    return{name,vals,n,mean,sd,sem:n>1?sd/Math.sqrt(n):0};
+  });}
 function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
 function betai(a,b,x){ /* regularized incomplete beta, continued fraction */
   if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
@@ -7825,7 +8019,11 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-own]")){let i=$
 
 const PN={items:[],cols:2,gap:24,label:"A",lsize:44,width:2400,pad:24};
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("이미지를 읽지 못했어요"));i.src=src;});
-async function pnAddFig(f){let src;if(f.svg)src=dataUrl(f.svg);else{const b=await(await fetch(HUB.assetUrl(f.asset))).blob();src=URL.createObjectURL(b);}PN.items.push({name:f.title||"그림",img:await loadImg(src),id:f.id});}
+/* 이미지가 없는 그림 레코드용 1×1 투명 픽셀 — 없는 주소를 부르지 않게 */
+const TRANSPARENT="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+async function pnAddFig(f){let src;if(f.svg)src=dataUrl(f.svg);else{const u=HUB.assetUrl(f.asset);
+  if(!u)throw new Error("이 그림에는 저장된 이미지가 없어요");
+  const b=await(await fetch(u)).blob();src=URL.createObjectURL(b);}PN.items.push({name:f.title||"그림",img:await loadImg(src),id:f.id});}
 function pnCanvas(){const n=PN.items.length;if(!n)return null;const cols=Math.max(1,Math.min(+PN.cols||1,n)),W=+PN.width||2400,gap=+PN.gap||0,pad=+PN.pad||0,cw=(W-pad*2-gap*(cols-1))/cols,ls=PN.label==="none"?0:+PN.lsize||40,top=ls?Math.round(ls*1.25):0;
   const rows=[];for(let i=0;i<n;i+=cols)rows.push(PN.items.slice(i,i+cols));const rh=rows.map(r=>Math.max(...r.map(it=>it.img.naturalHeight*cw/it.img.naturalWidth))+top);
   const Hh=Math.round(pad*2+rh.reduce((a,b)=>a+b,0)+gap*(rows.length-1));const c=document.createElement("canvas");c.width=W;c.height=Hh;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,Hh);x.imageSmoothingQuality="high";
@@ -7843,7 +8041,7 @@ function drawPanel(){let d=$("#pnModal");if(!d){d=document.createElement("div");
   const figs=HUB.col("figs").list.slice().sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));const o=(id,l,opts,v)=>`<label class="field" for="${id}">${l}<select id="${id}">${opts.map(([a,b])=>`<option value="${a}" ${String(v)===String(a)?"selected":""}>${b}</option>`).join("")}</select></label>`;
   d.hidden=false;d.innerHTML=`<div class="dialog"><header><h2>패널 조립 (여러 그림을 한 장의 Figure로)</h2><button class="btn ghost" type="button" data-pn="close">닫기</button></header><div class="body pn">
     <div class="pnleft"><p class="rfhelp" style="margin-bottom:8px">넣을 순서대로 누르세요. 그 순서로 A, B, C가 붙어요.</p>
-      <div class="pnpick">${figs.map(f=>{const i=PN.items.findIndex(it=>it.id===f.id);return `<button type="button" data-pn="pick" data-id="${esc(f.id)}" aria-pressed="${i>=0}"><img alt="" loading="lazy" src="${f.svg?dataUrl(f.svg):esc(HUB.assetUrl(f.asset))}"><span>${i>=0?`<b>${String.fromCharCode(65+i)}</b> `:""}${esc((f.title||"").slice(0,40))}</span></button>`;}).join("")||'<p class="muted" style="padding:10px">갤러리에 그림이 없어요. 아래에서 이미지를 올릴 수 있어요.</p>'}</div>
+      <div class="pnpick">${figs.map(f=>{const i=PN.items.findIndex(it=>it.id===f.id);return `<button type="button" data-pn="pick" data-id="${esc(f.id)}" aria-pressed="${i>=0}"><img alt="" loading="lazy" src="${f.svg?dataUrl(f.svg):esc(HUB.assetUrl(f.asset)||TRANSPARENT)}"><span>${i>=0?`<b>${String.fromCharCode(65+i)}</b> `:""}${esc((f.title||"").slice(0,40))}</span></button>`;}).join("")||'<p class="muted" style="padding:10px">갤러리에 그림이 없어요. 아래에서 이미지를 올릴 수 있어요.</p>'}</div>
       <div class="row" style="margin-top:10px"><button class="btn" type="button" data-pn="up">이미지 올리기 (현미경 사진·그래프 등)</button><input type="file" id="pnFile" accept="image/*" multiple hidden>${PN.items.length?`<button class="btn ghost" type="button" data-pn="clear">모두 빼기</button>`:""}</div>
       ${PN.items.filter(it=>!it.id).length?`<p class="muted" style="font-size:13px;margin:8px 0 0">올린 이미지: ${PN.items.map((it,i)=>it.id?"":String.fromCharCode(65+i)+" "+esc(it.name)).filter(Boolean).join(", ")}</p>`:""}
       <div class="opt3" style="margin-top:14px">${o("pnCols","한 줄에",[[1,"1개"],[2,"2개"],[3,"3개"],[4,"4개"]],PN.cols)}${o("pnLabel","패널 글자",[["A","A, B, C"],["a","a, b, c"],["(a)","(a), (b), (c)"],["none","없음"]],PN.label)}${o("pnLsize","글자 크기",[[32,"작게"],[44,"보통"],[60,"크게"]],PN.lsize)}</div>
@@ -7965,7 +8163,8 @@ function render(){
     ${cur&&cur.kind!=="chart"&&(cur.svg||cur.blob)?`<hr class="sep"><label class="field" for="ilRev">이 그림 고치기<input id="ilRev" placeholder="예: 화살표를 더 굵게, 오른쪽 라벨을 'Reduced ROS'로"></label><div class="row"><button class="btn" type="button" id="ilRevBtn" ${busy?"disabled":""}>고쳐 그리기</button></div>`:""}
     ${cur&&cur.svg?`<details><summary class="muted" style="cursor:pointer;font-size:14px">SVG 코드 직접 고치기</summary><label class="sr" for="ilCode">SVG 코드</label><textarea id="ilCode" class="codebox">${esc(cur.svg)}</textarea><div class="row" style="margin-top:8px"><button class="btn sm" type="button" id="ilApply">코드 적용</button></div></details>`:""}
   </div>`;
-  $("#ilStage").innerHTML=cur?`<div class="pad"><div class="stage"><img alt="${esc(cur.title)}" src="${cur.svg?dataUrl(cur.svg):esc(cur.url||HUB.assetUrl(cur.asset))}"></div>
+  const curSrc=cur?(cur.svg?dataUrl(cur.svg):(cur.url||HUB.assetUrl(cur.asset))):"";
+  $("#ilStage").innerHTML=cur?`<div class="pad"><div class="stage">${curSrc?`<img alt="${esc(cur.title)}" src="${esc(curSrc)}">`:`<p class="muted" style="margin:0;padding:24px 0;text-align:center">이 그림에는 저장된 이미지가 없어요. 아래에서 다시 그리거나 파일을 넣어 주세요.</p>`}</div>
       ${cur.notes&&cur.notes.length?`<div class="note-bar"><b>검토에서 나온 지적</b> — ${cur.notes.map(esc).join(" · ")}</div>`:""}${cur.desc?`<details><summary class="muted" style="cursor:pointer;font-size:14px">그림 설명문 보기 (그림 생성기에 준 지시)</summary><p style="font-size:14px;white-space:pre-wrap;margin:8px 0 0">${esc(cur.desc)}</p></details>`:""}
       ${(cur.tables||[]).map(t=>`<div><h3 class="cap" style="margin-bottom:6px">${esc(t.title)}</h3><div class="mdt"><table><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`).join("")}
       ${TASTE.md&&TASTE.for===(cur.id||cur.title||"")?(()=>{const fx=((TASTE.md.match(/##\s*바로 고칠 것[^\n]*\n([\s\S]*?)(?=\n##\s|$)/)||[])[1]||"").split("\n").map(l=>l.replace(/^\s*(?:[-*]|\d+[.)])\s*/,"").replace(/^["'“]|["'”]$/g,"").trim()).filter(l=>l.length>4).slice(0,4);
@@ -7981,7 +8180,7 @@ function useExample(force){const untouched=!ST.data.trim()||Object.values(EXAMPL
 function renderGallery(list){
   const el=$("#ilGallery");if(!el)return;
   const fav=ST.gfav&&list.some(f=>f.star),nf=list.filter(f=>f.star).length;const show=(fav?list.filter(f=>f.star):list).slice().sort((a,b)=>(b.star?1:0)-(a.star?1:0)||(b.addedAt||0)-(a.addedAt||0));
-  el.innerHTML=list.length?`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 class="cap" style="margin:0">그린 그림 ${list.length}개</h3><span class="row" style="gap:6px;margin-right:auto;margin-left:12px"><button class="btn sm" type="button" data-pn="open">패널 조립</button><button class="btn sm" type="button" data-own="1">내 이미지 넣기</button></span>${nf?`<div class="seg"><button type="button" data-gfav="0" aria-pressed="${!fav}">전체</button><button type="button" data-gfav="1" aria-pressed="${!!fav}">★ 즐겨찾기 ${nf}</button></div>`:""}</div><div class="ggrid">${show.map(f=>`<div class="gitem"><button type="button" class="gthumb" data-gopen="${esc(f.id)}"><img alt="${esc(f.title)}" loading="lazy" src="${f.svg?dataUrl(f.svg):esc(HUB.assetUrl(f.asset))}"></button><div class="row" style="justify-content:space-between;gap:6px"><button class="starbtn" type="button" data-gstar="${esc(f.id)}" aria-pressed="${!!f.star}" aria-label="즐겨찾기" title="즐겨찾기">${f.star?"★":"☆"}</button><span class="gname" style="flex:1">${esc(f.title)}</span><button class="linkbtn" type="button" data-gdel="${esc(f.id)}">삭제</button></div></div>`).join("")}</div>`:"";
+  el.innerHTML=list.length?`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 class="cap" style="margin:0">그린 그림 ${list.length}개</h3><span class="row" style="gap:6px;margin-right:auto;margin-left:12px"><button class="btn sm" type="button" data-pn="open">패널 조립</button><button class="btn sm" type="button" data-own="1">내 이미지 넣기</button></span>${nf?`<div class="seg"><button type="button" data-gfav="0" aria-pressed="${!fav}">전체</button><button type="button" data-gfav="1" aria-pressed="${!!fav}">★ 즐겨찾기 ${nf}</button></div>`:""}</div><div class="ggrid">${show.map(f=>`<div class="gitem"><button type="button" class="gthumb" data-gopen="${esc(f.id)}"><img alt="${esc(f.title)}" loading="lazy" src="${f.svg?dataUrl(f.svg):esc(HUB.assetUrl(f.asset)||TRANSPARENT)}"></button><div class="row" style="justify-content:space-between;gap:6px"><button class="starbtn" type="button" data-gstar="${esc(f.id)}" aria-pressed="${!!f.star}" aria-label="즐겨찾기" title="즐겨찾기">${f.star?"★":"☆"}</button><span class="gname" style="flex:1">${esc(f.title)}</span><button class="linkbtn" type="button" data-gdel="${esc(f.id)}">삭제</button></div></div>`).join("")}</div>`:"";
 }
 async function fromFile(f){
   try{let text;if(/\.(txt|md)$/i.test(f.name))text=await f.text();else text=(await HUB.lib.readFile(f)).text;
@@ -8247,10 +8446,27 @@ async function fileHash(buf){
 const anId=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return "AN-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+Math.random().toString(36).slice(2,6).toUpperCase();};
 let ANID="";
 let SRC=ls.get("dataan",null); /* provenance of the last import */
-function parseGroups(text){return String(text||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
-  const i=l.indexOf(":"),name=(i>0?l.slice(0,i):"").trim(),rest=i>0?l.slice(i+1):l;
-  const v=rest.split(/[\s,;\t]+/).filter(Boolean).map(toNum).filter(x=>isFinite(x));
-  return {name:name||"(이름 없음)",v};}).filter(g=>g.v.length);}
+function parseGroups(text){
+  /* 넓은 형식("Control: 10 11 12", "Control<TAB>10<TAB>11")과
+     긴 형식("Control<TAB>10" 이 여러 줄)을 모두 받고, 같은 이름은 한 군으로 묶는다.
+     묶지 않으면 긴 형식에서 n=1 군이 잔뜩 생겨 검정이 조용히 실패한다. */
+  const order=[],map=new Map();
+  String(text||"").split("\n").map(l=>l.trim()).filter(Boolean).forEach(l=>{
+    const i=l.indexOf(":");
+    let name="",rest=l;
+    if(i>0){name=l.slice(0,i).trim();rest=l.slice(i+1);}
+    else{
+      const parts=l.split(/[\s,;\t]+/).filter(Boolean);
+      /* 첫 칸이 숫자가 아니면 군 이름으로 본다 */
+      if(parts.length>1&&!isFinite(toNum(parts[0]))){name=parts[0];rest=parts.slice(1).join(" ");}
+    }
+    const v=rest.split(/[\s,;\t]+/).filter(Boolean).map(toNum).filter(x=>isFinite(x));
+    if(!v.length)return;
+    const key=name||"(이름 없음)";
+    if(!map.has(key)){map.set(key,[]);order.push(key);}
+    const a=map.get(key);for(const x of v)a.push(x);
+  });
+  return order.map(k=>({name:k,v:map.get(k)}));}
 
 /* ---------- file import ---------- */
 /* csv/tsv is parsed here so it works offline; xlsx needs the sheet library */
@@ -9295,7 +9511,8 @@ async function formalRun(){
   M.genes.forEach((g,i)=>{genes.push(g);raw.push(use.map(j=>M.mat[i][j]));});
   const m=use.length;
   const R0={method,A,B,levels,groups,blocks:hasBlock?blocks:null,des,dfRes,hasBlock,
-    samples:use.map(i=>M.samples[i]),at:Date.now(),anid:anId(),total:genes.length};
+    samples:use.map(i=>M.samples[i]),at:Date.now(),anid:anId(),total:genes.length,
+    raw,genes};   /* 검증 스크립트로 내보낼 때 쓰는 원자료 */
 
   if(METHODS[method].count){
     /* --- 카운트 경로 --- */
@@ -9437,6 +9654,55 @@ async function formalRun(){
       D[a].push(c?Math.sqrt(s/c):0);}}
     R0.mds=HUB.rna.classicalMDS(D,m);R0.mdsN=varr.length;
   }catch(e){R0.mds=null;}
+  /* ---------- 배치 효과 진단 ----------
+     (1) 배치와 군이 교란됐는지 (한 배치에 한 군만 있으면 둘을 떼어낼 수 없다)
+     (2) MDS 1·2축을 군이 설명하는 정도 vs 배치가 설명하는 정도 (일원배치 R²)
+     (3) 블록을 넣은 설계와 넣지 않은 설계의 결과 차이 */
+  try{
+    const bl=blocks&&blocks.every(Boolean)?blocks:null;
+    const bLv=bl?[...new Set(bl)]:[];
+    const diag={has:!!(bl&&bLv.length>1),levels:bLv,used:R0.hasBlock};
+    if(diag.has){
+      /* 교란: 배치별로 들어 있는 군 */
+      diag.cells=bLv.map(b=>({b,groups:[...new Set(groups.filter((g,i)=>bl[i]===b))]}));
+      diag.confounded=diag.cells.some(c=>c.groups.length<2);
+      diag.full=levels.every(g=>bLv.every(b=>groups.some((gg,i)=>gg===g&&bl[i]===b)));
+      /* MDS 축을 무엇이 설명하는지 */
+      if(R0.mds&&R0.mds.pts){
+        const r2by=(fac,ax)=>{
+          const v=R0.mds.pts.map(p=>p[ax]),lv=[...new Set(fac)];
+          if(lv.length<2)return NaN;
+          const gm=v.reduce((x,y)=>x+y,0)/v.length;
+          let ssb=0,sst=0;
+          lv.forEach(l=>{const vv=v.filter((x,i)=>fac[i]===l);
+            const mm=vv.reduce((x,y)=>x+y,0)/vv.length;ssb+=vv.length*(mm-gm)*(mm-gm);});
+          v.forEach(x=>{sst+=(x-gm)*(x-gm)});
+          return sst>0?ssb/sst:NaN;};
+        diag.r2=[0,1].map(ax=>({ax:ax+1,group:r2by(groups,ax),batch:r2by(bl,ax)}));
+        diag.batchDominant=diag.r2.some(o=>isFinite(o.batch)&&isFinite(o.group)&&o.batch>0.5&&o.batch>o.group);
+      }
+    }
+    R0.batch=diag;
+  }catch(e){R0.batch=null;}
+  /* ---------- 검정력 ----------
+     지금 자료의 흩어짐(잔차 SD 중앙값)과 군당 n 으로, 어느 정도 차이를 잡아낼 수 있는지.
+     FDR 보정을 감안해 두 가지로 적는다: 명목 0.05 와, 다중검정 뒤 흔히 필요한 수준. */
+  try{
+    const resSD=[];
+    /* eBayes 로 수축한 분산(s2post)의 제곱근 = 잔차 SD. 없으면 원래 분산 사용 */
+    R0.rows.forEach(r=>{const v=isFinite(r.s2post)?r.s2post:r.s2;if(isFinite(v)&&v>0)resSD.push(Math.sqrt(v));});
+    let sg=NaN;
+    if(resSD.length){resSD.sort((a,b)=>a-b);sg=resSD[Math.floor(resSD.length/2)];}
+    const nA=groups.filter(g=>g===A).length,nB=groups.filter(g=>g===B).length,
+      nh=(nA&&nB)?2/(1/nA+1/nB):NaN;
+    /* 양쪽 검정에서 검정력 80% 가 되는 효과크기: (z_{1-a/2}+z_{0.8})·σ·√(2/n) */
+    const z=a2=>HUB.stats.ninv(1-a2/2);
+    const det=a2=>isFinite(sg)&&isFinite(nh)?(z(a2)+0.8416)*sg*Math.sqrt(2/nh):NaN;
+    R0.power={sigma:sg,nA,nB,
+      d05:det(0.05),           /* 명목 p<0.05 */
+      dBonf:det(0.05/Math.max(1,R0.rows.length)), /* 아주 보수적인 쪽 */
+      m:R0.rows.length};
+  }catch(e){R0.power=null;}
   R0.secs=(Date.now()-t0)/1000;
   RES=R0;setProg("");
 }
@@ -9593,6 +9859,322 @@ function mdsPlot(){
     xlab:`축 1 (${RES.mds.var1.toFixed(1)}%)`,ylab:`축 2 (${RES.mds.var2.toFixed(1)}%)`,labels,
     x0:Math.min(...labels.map(p=>p.x))*1.25-0.01,x1:Math.max(...labels.map(p=>p.x))*1.25+0.01,
     y0:Math.min(...labels.map(p=>p.y))*1.3-0.01,y1:Math.max(...labels.map(p=>p.y))*1.3+0.01});}
+/* ---------- R·Python 검증 스크립트 ----------
+   여기서 쓴 설계·필터·정규화·대비를 그대로 적은 스크립트와 자료를 함께 내보낸다.
+   빠른 탐색은 이 사이트에서, 논문에 실을 숫자는 원본 엔진(DESeq2·edgeR·limma)에서. */
+async function omScript(){
+  if(!RES){HUB.toast("먼저 분석을 돌려 주세요");return;}
+  const R=RES,cnt=METHODS[R.method].count,mth=R.method;
+  const samples=R.samples,groups=R.groups,blocks=R.blocks;
+  const esc2=x=>String(x).replace(/"/g,'""');
+  /* 자료: 이 분석에 실제로 들어간 행렬 (필터·정규화 전) */
+  const mat=R.raw||R.Y||null;
+  const genes=R.genes||R.rows.map(r=>r.gene);
+  let dataCsv="";
+  if(mat&&mat.length){
+    dataCsv=["id"].concat(samples.map(esc2)).join(",")+"\n"+
+      mat.map((row,i)=>[JSON.stringify(String(genes[i]))].concat(row.map(v=>isFinite(v)?v:"NA")).join(",")).join("\n");
+  }
+  const sampCsv=["sample","group"+(blocks?",block":"")].join(",")+"\n"+
+    samples.map((sm,i)=>[JSON.stringify(String(sm)),JSON.stringify(String(groups[i]))].concat(blocks?[JSON.stringify(String(blocks[i]))]:[]).join(",")).join("\n");
+  const design=blocks?"~ block + group":"~ group";
+  const lfc=R.lfcCut,A=R.A,B=R.B;
+  const norm=(M.cnorm==="mor")?"median-of-ratios":"TMM";
+  const header=`# 연구 허브에서 내보낸 검증 스크립트
+# 분석 id: ${R.anid} · 만든 날짜: ${new Date().toISOString().slice(0,19).replace("T"," ")}
+# 이 사이트에서 쓴 방법: ${METHODS[mth].label}
+# 비교: ${B} vs ${A} (기준군 ${A}) · 설계: ${design}
+# 유의 기준: FDR < 0.05, |log2FC| >= ${lfc}
+# 이 사이트 결과: 유의 ${R.hits.length}개 (증가 ${R.up} · 감소 ${R.dn})
+#
+# 이 사이트의 계산은 빠른 탐색용입니다. 아래 스크립트로 원본 엔진에서 다시 돌려
+# 유의 개수와 상위 항목이 비슷한지 확인하세요. 크게 다르면 원본 엔진 결과를 쓰세요.
+`;
+  /* ---- R ---- */
+  let rScript="";
+  if(mth==="nb"||mth==="voom"){
+    rScript=`${header.replace(/^# /gm,"# ")}
+# 필요한 패키지: BiocManager::install(c("edgeR","limma","DESeq2"))
+library(edgeR); library(limma)
+
+counts <- as.matrix(read.csv("counts.csv", row.names = 1, check.names = FALSE))
+meta   <- read.csv("samples.csv", stringsAsFactors = FALSE)
+stopifnot(identical(colnames(counts), meta$sample))
+meta$group <- factor(meta$group, levels = c("${esc2(A)}", "${esc2(B)}"))
+${blocks?'meta$block <- factor(meta$block)\n':""}
+design <- model.matrix(${blocks?"~ block + group":"~ group"}, data = meta)
+
+y <- DGEList(counts = counts, group = meta$group)
+keep <- filterByExpr(y, design = design)      # 이 사이트와 같은 필터
+y <- y[keep, , keep.lib.sizes = FALSE]
+y <- calcNormFactors(y, method = "${M.cnorm==="mor"?"RLE":"TMM"}")   # 이 사이트: ${norm}
+cat("필터 뒤 남은 항목:", nrow(y), "\n")
+
+${mth==="nb"?`# ---- edgeR 음이항 GLM (이 사이트와 같은 방식) ----
+y <- estimateDisp(y, design, robust = TRUE)
+fit <- glmQLFit(y, design)
+res <- glmQLFTest(fit, coef = ncol(design))
+tt  <- topTags(res, n = Inf)$table
+tt$sig <- tt$FDR < 0.05 & abs(tt$logFC) >= ${lfc}
+cat("유의 항목:", sum(tt$sig), " (증가", sum(tt$sig & tt$logFC > 0), "· 감소", sum(tt$sig & tt$logFC < 0), ")\n")
+write.csv(tt, "edgeR_result.csv")`
+:`# ---- limma-voom (이 사이트와 같은 방식) ----
+v <- voom(y, design, plot = TRUE)
+fit <- lmFit(v, design)
+fit <- eBayes(fit)
+tt  <- topTable(fit, coef = ncol(design), number = Inf, sort.by = "P")
+tt$sig <- tt$adj.P.Val < 0.05 & abs(tt$logFC) >= ${lfc}
+cat("유의 항목:", sum(tt$sig), " (증가", sum(tt$sig & tt$logFC > 0), "· 감소", sum(tt$sig & tt$logFC < 0), ")\n")
+write.csv(tt, "limma_voom_result.csv")`}
+
+# ---- DESeq2 로도 한 번 더 (서로 비슷해야 안심할 수 있습니다) ----
+library(DESeq2)
+dds <- DESeqDataSetFromMatrix(countData = counts[keep, ], colData = meta, design = ${blocks?"~ block + group":"~ group"})
+dds <- DESeq(dds)
+rd  <- results(dds, contrast = c("group", "${esc2(B)}", "${esc2(A)}"))
+rd  <- rd[order(rd$pvalue), ]
+cat("DESeq2 유의 항목:", sum(rd$padj < 0.05 & abs(rd$log2FoldChange) >= ${lfc}, na.rm = TRUE), "\n")
+write.csv(as.data.frame(rd), "DESeq2_result.csv")
+
+# ---- 세 방법이 겹치는지 ----
+# 유의 목록의 교집합이 작으면, 어느 한 방법의 가정이 이 자료에 맞지 않는다는 뜻입니다.
+
+# ---- 다음 단계로 쓰는 분석 (필요할 때) ----
+# GSEA:  library(fgsea); fgsea(pathways = gmtPathways("c2.cp.v2023.1.Hs.symbols.gmt"),
+#          stats = setNames(tt$logFC * -log10(tt$P.Value), rownames(tt)), minSize = 15, maxSize = 500)
+# WGCNA: library(WGCNA); datExpr <- t(cpm(y, log = TRUE)); sft <- pickSoftThreshold(datExpr)
+#          net <- blockwiseModules(datExpr, power = sft$powerEstimate, minModuleSize = 30)
+`;
+  }else if(mth==="prot"){
+    rScript=`${header}
+# 필요한 패키지: BiocManager::install(c("limma")) · install.packages("matrixStats")
+library(limma)
+
+x    <- as.matrix(read.csv("intensities.csv", row.names = 1, check.names = FALSE))
+meta <- read.csv("samples.csv", stringsAsFactors = FALSE)
+stopifnot(identical(colnames(x), meta$sample))
+meta$group <- factor(meta$group, levels = c("${esc2(A)}", "${esc2(B)}"))
+${blocks?'meta$block <- factor(meta$block)\n':""}
+design <- model.matrix(${blocks?"~ block + group":"~ group"}, data = meta)
+
+# 이 사이트에서 한 것: log2 변환 ${M.ptrans==="none"?"안 함(이미 log)":"함"} · ${(M.pnorm||"median")==="quantile"?"분위수":"중앙값"} 정규화 ·
+# 군마다 유효 측정 ${R.minPer}개 이상 · 결측 처리: ${R.impUsed==="none"?"대체 없이 측정된 시료만":R.impUsed==="minprob"?"분포 왼쪽으로 대체(Perseus 방식)":"군 평균 대체"}
+${M.ptrans==="none"?"":"x <- log2(x)\n"}${(M.pnorm||"median")==="quantile"?'x <- normalizeBetweenArrays(x, method = "quantile")':'x <- sweep(x, 2, apply(x, 2, median, na.rm = TRUE) - mean(apply(x, 2, median, na.rm = TRUE)))'}
+
+ok <- apply(x, 1, function(r) all(tapply(!is.na(r), meta$group, sum) >= ${R.minPer}))
+x  <- x[ok, ]
+cat("남은 단백질:", nrow(x), "\n")
+
+fit <- eBayes(lmFit(x, design))              # limma 는 결측을 행마다 알아서 처리합니다
+tt  <- topTable(fit, coef = ncol(design), number = Inf, sort.by = "P")
+tt$sig <- tt$adj.P.Val < 0.05 & abs(tt$logFC) >= ${lfc}
+cat("유의 단백질:", sum(tt$sig), "\n")
+write.csv(tt, "limma_protein_result.csv")
+
+# 결측 가정을 바꿔도 같은 결론인지 확인 (중요)
+# MSstats / DEP / proDA 로도 돌려 비교하세요:
+# BiocManager::install("proDA"); library(proDA); fit2 <- proDA(x, design = design)
+`;
+  }else{
+    rScript=`${header}
+# 이 방법(${METHODS[mth].label})은 R 원본 엔진이 따로 없어, 같은 계산을 R로 적어 두었습니다.
+x    <- as.matrix(read.csv("data.csv", row.names = 1, check.names = FALSE))
+meta <- read.csv("samples.csv", stringsAsFactors = FALSE)
+grp  <- factor(meta$group, levels = c("${esc2(A)}", "${esc2(B)}"))
+res <- t(apply(x, 1, function(r){
+  a <- r[grp == levels(grp)[1]]; b <- r[grp == levels(grp)[2]]
+  tt <- try(t.test(b, a, var.equal = FALSE), silent = TRUE)
+  if (inherits(tt, "try-error")) c(NA, NA) else c(mean(b, na.rm=TRUE) - mean(a, na.rm=TRUE), tt$p.value)
+}))
+colnames(res) <- c("diff", "p")
+out <- data.frame(res, FDR = p.adjust(res[, "p"], method = "BH"))
+write.csv(out[order(out$p), ], "result.csv")
+`;
+  }
+  /* ---- Python ---- */
+  const pyScript=`${header}
+# pip install pandas numpy scipy statsmodels${cnt?" pydeseq2":""}
+import pandas as pd, numpy as np
+from statsmodels.stats.multitest import multipletests
+
+X    = pd.read_csv("${cnt?"counts":(mth==="prot"?"intensities":"data")}.csv", index_col=0)
+meta = pd.read_csv("samples.csv")
+assert list(X.columns) == list(meta["sample"]), "열 순서가 samples.csv 와 다릅니다"
+A, B = "${esc2(A)}", "${esc2(B)}"
+${cnt?`
+# ---- pydeseq2 (DESeq2 의 파이썬 구현) ----
+from pydeseq2.dds import DeseqDataSet
+from pydeseq2.ds import DeseqStats
+meta = meta.set_index("sample")
+dds = DeseqDataSet(counts=X.T, metadata=meta, design_factors=${blocks?'["block", "group"]':'"group"'}, refit_cooks=True)
+dds.deseq2()
+st = DeseqStats(dds, contrast=["group", B, A])
+st.summary()
+res = st.results_df.sort_values("pvalue")
+sig = res[(res.padj < 0.05) & (res.log2FoldChange.abs() >= ${lfc})]
+print("유의 항목:", len(sig), "(증가", (sig.log2FoldChange > 0).sum(), "· 감소", (sig.log2FoldChange < 0).sum(), ")")
+res.to_csv("pydeseq2_result.csv")
+`:`
+# ---- 군별 Welch t 검정 + BH 보정 ----
+ga = meta["group"].values == A
+gb = meta["group"].values == B
+from scipy import stats
+rows = []
+for gene, r in X.iterrows():
+    a, b = r.values[ga].astype(float), r.values[gb].astype(float)
+    a, b = a[~np.isnan(a)], b[~np.isnan(b)]
+    if len(a) < 2 or len(b) < 2:
+        continue
+    t, p = stats.ttest_ind(b, a, equal_var=False)
+    rows.append((gene, np.mean(b) - np.mean(a), t, p))
+res = pd.DataFrame(rows, columns=["id", "log2FC", "t", "p"]).set_index("id")
+res["FDR"] = multipletests(res["p"], method="fdr_bh")[1]
+res = res.sort_values("p")
+sig = res[(res.FDR < 0.05) & (res.log2FC.abs() >= ${lfc})]
+print("유의 항목:", len(sig))
+res.to_csv("python_result.csv")
+`}
+# ---- 이 사이트 결과와 맞춰 보기 ----
+# 유의 ${R.hits.length}개 (증가 ${R.up} · 감소 ${R.dn}) 와 비교하고,
+# 상위 20개 항목이 겹치는지 보세요. 많이 다르면 원본 엔진 쪽을 믿으세요.
+`;
+  const readme=`# 검증 스크립트 — ${B} vs ${A} (분석 id ${R.anid})
+
+이 사이트(연구 허브)에서 돌린 분석을 **원본 엔진으로 다시 확인**하기 위한 자료와 스크립트입니다.
+
+## 들어 있는 것
+- \`${cnt?"counts.csv":(mth==="prot"?"intensities.csv":"data.csv")}\` — 분석에 들어간 행렬 (필터·정규화 전, 이 사이트가 읽은 그대로)
+- \`samples.csv\` — 시료·군${blocks?"·블록(배치)":""}
+- \`verify.R\` — ${mth==="nb"?"edgeR + DESeq2":mth==="voom"?"limma-voom + DESeq2":mth==="prot"?"limma (단백체)":"R 기본"} 로 다시 돌리는 스크립트
+- \`verify.py\` — ${cnt?"pydeseq2":"scipy·statsmodels"} 로 다시 돌리는 스크립트
+
+## 이 사이트에서 쓴 설정
+| 항목 | 값 |
+|---|---|
+| 방법 | ${METHODS[mth].label} |
+| 설계 | ${design} |
+| 기준군 | ${A} |
+| 정규화 | ${cnt?norm:((M.pnorm||"median")==="quantile"?"분위수":"중앙값")} |
+| 필터 | ${cnt?"edgeR filterByExpr":"군마다 유효 측정 "+R.minPer+"개 이상"} |
+| 결측 처리 | ${R.impUsed?(R.impUsed==="none"?"대체 없음":R.impUsed==="minprob"?"분포 왼쪽 대체":"군 평균 대체"):"해당 없음"} |
+| 유의 기준 | FDR < 0.05, |log2FC| ≥ ${lfc} |
+| 결과 | 유의 ${R.hits.length}개 (증가 ${R.up} · 감소 ${R.dn}) |
+| 잔차 자유도 | ${R.dfRes} |
+| 만든 버전 | ${HUB.build||"-"} |
+
+## 왜 다시 돌려야 하나
+이 사이트의 계산은 브라우저에서 도는 자체 구현입니다. 사전분포·FDR·분산 추정을 원본과 맞춰 검증했지만,
+논문에 실을 숫자는 **DESeq2·edgeR·limma 원본**으로 확인하는 것이 맞습니다.
+유의 개수와 상위 항목이 비슷하면 그대로 쓰고, 많이 다르면 원본 엔진 결과를 쓰세요.
+
+## 역할
+- AI는 가설과 실험 전략을 **제안**합니다.
+- 문헌과 자료는 주장의 **근거**를 줍니다.
+- 통계 도구는 분석을 **수행하고 가정을 기록**합니다.
+- **연구자가 실험과 해석을 최종 검증합니다.**
+`;
+  const dataName=cnt?"counts.csv":(mth==="prot"?"intensities.csv":"data.csv");
+  try{
+    if(window.JSZip){
+      const zip=new JSZip();
+      if(dataCsv)zip.file(dataName,"\ufeff"+dataCsv);
+      zip.file("samples.csv","\ufeff"+sampCsv);
+      zip.file("verify.R",rScript);
+      zip.file("verify.py",pyScript);
+      zip.file("README.md",readme);
+      const out=await zip.generateAsync({type:"blob",compression:"DEFLATE"});
+      await HUB.save(`검증스크립트_${R.B}_vs_${R.A}_${R.anid}.zip`,out);
+      HUB.toast("R·Python 스크립트와 자료를 ZIP으로 저장했어요. README에 이 사이트에서 쓴 설정이 그대로 적혀 있어요.",7000);
+    }else{
+      /* 압축 도구를 못 불러왔을 때(오프라인 등)는 파일을 하나씩 저장한다 — 스크립트는 그대로 쓸 수 있다 */
+      const pre=`검증스크립트_${R.B}_vs_${R.A}_${R.anid}_`;
+      if(dataCsv)await HUB.save(pre+dataName,new Blob(["\ufeff"+dataCsv],{type:"text/csv"}));
+      await HUB.save(pre+"samples.csv",new Blob(["\ufeff"+sampCsv],{type:"text/csv"}));
+      await HUB.save(pre+"verify.R",new Blob([rScript],{type:"text/plain"}));
+      await HUB.save(pre+"verify.py",new Blob([pyScript],{type:"text/plain"}));
+      await HUB.save(pre+"README.md",new Blob([readme],{type:"text/markdown"}));
+      HUB.toast("압축 도구를 못 불러와서 파일 5개를 따로 저장했어요. 한 폴더에 모아 두고 그 폴더에서 스크립트를 돌리세요.",8000);
+    }
+  }catch(err){HUB.toast("스크립트를 만들지 못했어요"+((err&&err.message)?": "+err.message:""),6000);}
+}
+
+/* ---------- 배치 효과 진단 ---------- */
+function batchBox(){
+  const d=RES.batch;
+  if(!d)return "";
+  if(!d.has)return `<details class="card pad" style="margin:8px 0"><summary>배치 효과 — 배치 정보를 넣지 않았습니다</summary>
+    <p class="muted" style="margin:8px 0 0;font-size:13.5px">실험 날짜·플레이트·기기가 섞여 있으면, 위의 시료 칸에 블록(배치)을 적어 주세요.
+    배치를 적으면 설계행렬에 ~ 군 + 배치로 넣어 보정하고, 배치가 군과 교란됐는지도 함께 확인해 드립니다.
+    배치를 모른 채 분석하면 배치 차이가 군 차이로 잡힐 수 있습니다.</p></details>`;
+  const rows=(d.r2||[]).map(o=>`<tr><td>MDS 축 ${o.ax}</td><td class="n">${isFinite(o.group)?(o.group*100).toFixed(0)+"%":"–"}</td><td class="n">${isFinite(o.batch)?(o.batch*100).toFixed(0)+"%":"–"}</td></tr>`).join("");
+  const warn=d.confounded||d.batchDominant;
+  return `<details class="card pad" style="margin:8px 0" ${warn?"open":""}><summary>배치 효과 진단${warn?' <span class="pill warn">확인 필요</span>':" — 큰 문제 없음"}</summary>
+  <p style="margin:8px 0 6px;font-size:13.5px">배치 ${d.levels.length}개: ${d.levels.map(esc).join(" · ")} ${d.used?"· 설계행렬에 ~ 군 + 배치로 넣어 보정했습니다":"· 보정하지 않았습니다"}</p>
+  ${d.confounded?`<p class="note-bar warn" style="margin:0 0 8px;font-size:13px"><b>배치와 군이 교란되어 있습니다.</b>
+    ${d.cells.filter(c=>c.groups.length<2).map(c=>`배치 ${esc(c.b)}에는 ${esc(c.groups[0]||"?")} 군만 있습니다`).join(" · ")}.
+    이렇게 되면 배치 차이와 군 차이를 수학적으로 떼어낼 수 없습니다 — 보정해도 군 효과까지 함께 지워집니다.
+    다음 실험에서는 배치마다 모든 군을 넣으세요(블록 설계).</p>`:
+    d.full?`<p class="muted" style="margin:0 0 8px;font-size:13px">배치마다 모든 군이 들어 있어(완전 블록) 배치 효과를 떼어낼 수 있습니다.</p>`:""}
+  ${rows?`<div style="overflow:auto"><table class="tbl"><thead><tr><th>시료 거리 지도</th><th>군이 설명하는 비율</th><th>배치가 설명하는 비율</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="muted" style="font-size:12.5px;margin:6px 0 0">각 축의 흩어짐 중 군·배치가 설명하는 비율(일원배치 R²)입니다. 배치 쪽이 군보다 크면, 지금 보이는 차이의 상당 부분이 실험 날짜·기기 차이일 수 있습니다.</p>`:""}
+  ${d.batchDominant?`<p class="note-bar warn" style="margin:8px 0 0;font-size:13px">배치가 군보다 더 많이 설명하는 축이 있습니다. 보정 없이 나온 목록은 배치 차이를 담고 있을 수 있습니다.</p>`:""}
+  </details>`;}
+
+/* ---------- 검정력 ---------- */
+function powerBox(){
+  const pw=RES.power;
+  if(!pw||!isFinite(pw.sigma)||!isFinite(pw.d05))return "";
+  const fc=x=>Math.pow(2,x).toFixed(2);
+  const nMin=Math.min(pw.nA,pw.nB);
+  return `<details class="card pad" style="margin:8px 0"><summary>이 표본 수로 무엇을 잡아낼 수 있나 (검정력)</summary>
+  <p style="margin:8px 0 6px;font-size:13.5px">지금 자료의 항목별 잔차 SD 중앙값은 <b>${pw.sigma.toFixed(3)}</b> (log₂ 단위), 군당 n은 ${pw.nA} vs ${pw.nB}입니다.
+  이 흩어짐에서 검정력 80%로 잡아낼 수 있는 차이는:</p>
+  <div style="overflow:auto"><table class="tbl"><thead><tr><th>기준</th><th>잡아낼 수 있는 log₂FC</th><th>배수로</th></tr></thead><tbody>
+  <tr><td>항목 하나만 볼 때 (p &lt; 0.05)</td><td class="n">${pw.d05.toFixed(2)}</td><td class="n">${fc(pw.d05)}배</td></tr>
+  <tr><td>${pw.m.toLocaleString()}개를 함께 볼 때 (Bonferroni 0.05)</td><td class="n">${pw.dBonf.toFixed(2)}</td><td class="n">${fc(pw.dBonf)}배</td></tr>
+  </tbody></table></div>
+  <p class="muted" style="font-size:12.5px;margin:6px 0 0">두 값 사이가 실제 FDR 보정의 범위입니다 (BH는 Bonferroni보다 느슨합니다).
+  ${nMin<3?"<b>군당 n이 3보다 작습니다 — 분산 추정 자체가 불안정해 이 숫자도 참고만 하세요.</b> ":""}
+  이보다 작은 차이는 "없다"가 아니라 "이 실험으로는 알 수 없다"입니다. 더 작은 차이를 보려면 n을 늘리거나 변동 원인(배치·세포 상태·추출일)을 줄이세요.</p>
+  <p class="muted" style="font-size:12.5px;margin:6px 0 0">계산: (z₁₋α/₂ + z₀.₈)·σ·√(2/n). 두 군 t 검정 기준의 근사이고, 항목마다 SD가 다르므로 실제 검정력은 항목별로 다릅니다.</p>
+  </details>`;}
+
+/* ---------- 가정과 신뢰 조건 ---------- */
+function omAssume(){
+  const M=RES,used=[],avoid=[];
+  const cnt=METHODS[M.method].count;
+  used.push(cnt?"카운트 자료라고 가정했습니다 — 정규화하지 않은 원시 read count 여야 합니다 (TPM·FPKM·RPKM은 이 모형에 쓸 수 없습니다)."
+    :"이미 log 또는 강도값으로 정리된 자료라고 가정했습니다.");
+  used.push(M.hasBlock?"설계행렬은 ~ 군 + 블록(짝·배치)입니다 — 블록 효과가 모든 항목에 같은 크기로 더해진다고 가정합니다."
+    :"설계행렬은 ~ 군입니다 — 군 말고 다른 체계적 차이(날짜·플레이트·성별)는 없다고 가정합니다.");
+  used.push("항목(유전자·단백질)마다 분산을 따로 추정하되, 경험적 베이즈로 전체 경향 쪽으로 당겨 썼습니다 (표본이 적을 때 극단적인 분산을 누르는 방식).");
+  used.push("다중검정은 Benjamini–Hochberg FDR입니다 — 유의 목록 중 평균 5%가 거짓양성이라는 뜻이고, 개별 항목이 95% 맞다는 뜻이 아닙니다.");
+  if(M.impUsed&&M.impUsed!=="none")used.push("결측값을 "+(M.impUsed==="minprob"?"분포 왼쪽(검출한계 근처)으로 대체했습니다 — 결측이 '낮아서 못 잡힌 것'(MNAR)이라는 가정입니다."
+    :"군 평균으로 채웠습니다 — 결측이 무작위(MCAR)라는 가정이고, 이 가정이 틀리면 거짓양성이 늘어납니다."));
+  else if(!cnt)used.push("결측값을 채우지 않고, 항목마다 측정된 시료만으로 검정했습니다 (자유도가 항목마다 다릅니다).");
+  used.push("시료들이 서로 독립이라고 가정했습니다 — 같은 개체에서 반복 채취했거나 같은 배양 접시를 나눈 것이면 독립이 아닙니다 (블록으로 넣으세요).");
+  avoid.push({text:"배치와 군이 교란되어 있을 때 — 보정해도 군 효과까지 지워집니다",hit:!!(M.batch&&M.batch.confounded)});
+  avoid.push({text:"배치가 군보다 시료 거리를 더 많이 설명할 때",hit:!!(M.batch&&M.batch.batchDominant)});
+  avoid.push({text:"배치 정보를 아예 넣지 않았을 때 — 배치 차이가 군 차이로 잡혀도 알 수 없습니다",hit:!!(M.batch&&!M.batch.has)});
+  avoid.push({text:"군당 n이 3보다 작을 때 — 분산을 추정할 수 없어 p값과 FDR이 모두 흔들립니다",hit:Math.min(M.power?M.power.nA:9,M.power?M.power.nB:9)<3});
+  avoid.push({text:"찾은 차이가 이 표본 수로 잡아낼 수 있는 한계보다 작을 때 — 재현되지 않을 가능성이 큽니다",
+    hit:!!(M.power&&isFinite(M.power.d05)&&M.hits.length&&M.hits.some(h=>Math.abs(h.lfc)<M.power.d05)),
+    why:M.power&&isFinite(M.power.d05)?"한계 log₂FC "+M.power.d05.toFixed(2):""});
+  avoid.push({text:"결측이 많은 항목에서 대체값으로 만든 차이일 때 — 대체 방법을 바꿔 결과가 달라지면 그 항목은 믿지 마세요",
+    hit:!!(M.impUsed&&M.impUsed!=="none")});
+  avoid.push({text:"FDR 0.05를 통과한 항목을 '검증된 사실'로 볼 때 — 목록은 다음 실험의 후보이고, 표적 하나하나는 qPCR·Western 같은 다른 방법으로 확인해야 합니다",hit:true,
+    why:"오믹스 결과의 성격"});
+  avoid.push({text:"이 JS 구현으로 최종 결론을 낼 때 — 빠른 탐색용입니다. 논문에 실을 숫자는 DESeq2·edgeR·limma 원본(R)으로 다시 돌려 확인하세요 (아래 '검증 스크립트 내보내기')",hit:true,
+    why:"구현 범위의 한계"});
+  const hits=avoid.filter(a=>a.hit).length;
+  return `<details class="card pad" style="margin:8px 0" ${hits?"open":""}><summary>가정과 신뢰 조건${hits?` <span class="pill warn">확인할 것 ${hits}개</span>`:""}</summary>
+  <p style="margin:8px 0 4px;font-weight:600;font-size:13.5px">이렇게 가정하고 계산했어요</p>
+  <ul style="margin:0;padding-left:1.1rem;font-size:13.5px">${used.map(u=>`<li style="margin:3px 0">${esc(u)}</li>`).join("")}</ul>
+  <p style="margin:10px 0 4px;font-weight:600;font-size:13.5px">이런 조건이면 이 결과를 믿지 마세요</p>
+  <ul style="margin:0;padding-left:1.1rem;font-size:13.5px">${avoid.map(a=>`<li style="margin:3px 0${a.hit?";color:var(--bad-ink)":""}">${a.hit?"<b>지금 해당됨 — </b>":""}${esc(a.text)}${a.why?` <span class="muted">(${esc(a.why)})</span>`:""}</li>`).join("")}</ul>
+  <p class="muted" style="font-size:12.5px;margin:8px 0 0">기준: Law CW et al. Genome Biol 2014;15:R29 (voom) · Robinson MD et al. Bioinformatics 2010;26:139 (edgeR) · Love MI et al. Genome Biol 2014;15:550 (DESeq2) · Leek JT et al. Nat Rev Genet 2010;11:733 (배치 효과) · Lazar C et al. J Proteome Res 2016;15:1116 (결측 가정)</p>
+  </details>`;}
+
 function volcano2(){
   const pts=RES.rows.map(r=>{const s=r.fdr<0.05&&Math.abs(r.lfc)>=RES.lfcCut;
     return {x:r.lfc,y:-Math.log10(Math.max(r.p,1e-300)),c:s?(r.lfc>0?"#d9480f":"#1864ab"):"var(--muted)",o:s?0.85:0.3,r:s?2.1:1.4};});
@@ -9617,10 +10199,14 @@ function formalResult(){
   ${RES.nonInt?`<p class="muted" style="font-size:12.5px;margin:0 0 8px;color:#c92a2a">정수가 아닌 값이 있어 반올림했습니다. TPM·FPKM·RPKM은 카운트 모형에 쓰면 안 됩니다 — 원시 카운트를 넣거나 단백체 경로를 쓰세요.</p>`:""}
   <div class="omcharts"><div>${volcano2()}</div><div>${maPlot()}</div></div>
   <div class="omcharts"><div>${mdsPlot()}</div><div>${RES.method==="voom"?mvPlot():(RES.method==="nb"?bcvPlot():"")}</div></div>
+  ${batchBox()}
+  ${powerBox()}
+  ${omAssume()}
   <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0">
     <button class="btn" type="button" id="omEnrich" ${RES.hits.length<2?"disabled":""}>유의 항목 ${RES.hits.length}개로 농축 분석</button>
     <button class="btn" type="button" id="omCopy">목록 복사</button>
     <button class="btn" type="button" id="omCsv">전체 결과 CSV</button>
+    <button class="btn" type="button" id="omScript">R·Python 검증 스크립트</button>
     <button class="btn" type="button" id="omSave">보고서로 저장</button></div>
   <div class="mdt"><table><thead><tr><th>항목</th><th>log₂FC</th><th>평균</th>${RES.method==="nb"?"<th>LR</th>":"<th>moderated t</th>"}<th>p</th><th>FDR</th>${RES.method==="prot"?"<th>CV %</th>":""}</tr></thead><tbody>
     ${top.map(r=>`<tr><td><b>${esc(r.gene)}</b></td><td>${r.lfc>0?"+":""}${r.lfc.toFixed(2)}</td><td>${isFinite(r.ave)?r.ave.toFixed(2):"–"}</td>
@@ -9800,6 +10386,7 @@ document.addEventListener("click",async e=>{
   if(e.target.closest("#omCopy")){
     const hits=hitGenes();
     navigator.clipboard.writeText(hits.join("\n")).then(()=>HUB.toast(`${hits.length}개를 복사했어요`),()=>HUB.toast("복사하지 못했어요"));return;}
+  if(e.target.closest("#omScript")){omScript();return;}
   if(e.target.closest("#omCsv")){
     if(RES.method==="comp"){
       const hd=["cell_type"].concat(RES.levels.map(l=>"mean_prop_"+l)).concat(["diff","stat","p","FDR"]).join(",");
@@ -11694,11 +12281,25 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t||!t.dataset|
   const line=m.name+([m.vendor,m.catalog&&"cat. no. "+m.catalog,m.lot&&"lot "+m.lot].filter(Boolean).length?" ("+[m.vendor,m.catalog&&"cat. no. "+m.catalog,m.lot&&"lot "+m.lot].filter(Boolean).join(", ")+")":"");
   const cur=String(r.mats||"");if(cur.split("\n").includes(line)){HUB.toast("이미 넣은 물품이에요");return;}await HUB.col("notes").update(r.id,{mats:(cur.trim()?cur.trim()+"\n":"")+line});setTimeout(draw,80);});
 const TABS=[["proj","프로젝트"],["grant","과제 계획·평가"],["materials","재료 및 방법"],["cells","세포 관리 기록부"],["animals","동물 관리 기록부"],["notes","실험노트 (합성, 세포, 동물 등)"],["plan","실험 일정"]];
+/* ---------- 실험 재현성 보고서 ---------- */
+function reproHtml(){
+  if(!HUB.repro)return "";
+  const c=HUB.repro.count(M.proj||"");
+  const nm=M.proj||"전체 기록";
+  return `<div class="card pad" style="margin-top:12px">
+    <h3 style="margin:0 0 6px">실험 재현성 보고서</h3>
+    <p class="muted" style="margin:0 0 8px;font-size:13.5px">${esc(nm)}의 실험노트 ${c.notes}건 · 시약 ${c.mats}개 · 세포주 ${c.cells}개 · 동물 ${c.animals}건 · 분석 보고서 ${c.reports}건을 모아
+    한 장으로 만듭니다. 재현에 필요한데 기록에 없는 항목(${c.gaps}가지)도 함께 적습니다 — Lot 번호, passage, 마이코플라스마 검사, 성별, 원자료 연결 같은 것들입니다.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn" type="button" id="mtRepro">보고서 만들어 저장</button>
+      <button class="btn ghost" type="button" id="mtReproMd">.md 파일로 내려받기</button></div>
+    ${c.gaps?`<p class="note-bar warn" style="margin:8px 0 0;font-size:13px">빠진 항목 ${c.gaps}가지가 있습니다 — 보고서를 만들면 무엇이 왜 필요한지 적어 드립니다.</p>`:""}
+  </div>`;}
 const tabBar=()=>`<div class="mtabrow"><div class="seg mtabs">${TABS.map(([k,n])=>`<button type="button" data-mtab="${k}" aria-pressed="${M.tab===k||(k==="materials"&&M.tab==="orders")}">${n} <span class="mono">${k==="materials"?((HUB.col("materials").list.filter(inProj).length+HUB.col("orders").list.filter(inProj).length)||""):k==="proj"?(prcol().list.length||""):k==="grant"?(gcol().list.filter(inProj).length||""):k==="plan"?(pcol().list.filter(p=>inProj(p)&&!p.done).length||""):(HUB.col(k).list.filter(inProj).length||"")}</span></button>`).join("")}</div><a class="toolgo" href="#" data-toolkit="1" title="실험도구모음 사이트를 새 탭에서 열어요"><span aria-hidden="true">🧪</span><span><b>실험도구모음 바로가기 ↗</b></span></a></div>${M.tab==="proj"?"":pjBar()}${M.tab==="materials"||M.tab==="orders"?subSeg():""}`;
 const subSeg=()=>`<div class="seg msub" role="group" aria-label="재료 및 방법 안의 목록"><button type="button" data-mtab="materials" aria-pressed="${M.tab==="materials"}">물품 목록 <span class="mono">${HUB.col("materials").list.filter(inProj).length||""}</span></button><button type="button" data-mtab="orders" aria-pressed="${M.tab==="orders"}">발주 기록 <span class="mono">${HUB.col("orders").list.filter(inProj).length||""}</span></button></div>`;
 function draw(){const V=$("#v-mat");if(!V||HUB.view!=="mat")return;
   if(M.tab==="grant"){const y=window.scrollY;V.innerHTML=`<div class="page">${tabBar()}${grantHtml()}</div>`;window.scrollTo({top:y});return;}
-  if(M.tab==="proj"){V.innerHTML=`<div class="page">${tabBar()}${projHtml()}</div>`;return;}
+  if(M.tab==="proj"){V.innerHTML=`<div class="page">${tabBar()}${projHtml()}${reproHtml()}${HUB.roadmap?HUB.roadmap.html(M.proj||""):""}</div>`;return;}
   if(M.tab==="plan"){V.innerHTML=`<div class="page">${tabBar()}${planHtml()}</div>`;return;}
   if(M.tab!=="materials"){const fo=document.activeElement&&document.activeElement.id==="rQ"?document.activeElement.selectionStart:null;V.innerHTML=`<div class="page">${tabBar()}${recHtml()}</div>`;if(fo!=null){const n=$("#rQ");if(n){n.focus();n.setSelectionRange(fo,fo);}}return;}
   const all=col().list,list=view(),cnt=c=>all.filter(m=>m.category===c).length;
@@ -11741,9 +12342,32 @@ function init(){const V=$("#v-mat");if(!V)return;
   document.addEventListener("pointercancel",()=>{pd=false;},true);
   const sub=()=>{if(HUB.view==="home"){try{drawHomeToday();}catch(e){}}if(!tm)tm=setTimeout(flush,60);};
   col().subscribe(sub);HUB.col("cells").subscribe(sub);HUB.col("animals").subscribe(sub);HUB.col("approvals").subscribe(sub);HUB.col("orders").subscribe(sub);HUB.col("orders").subscribe(syncSoon);HUB.col("materials").subscribe(syncSoon);HUB.col("notes").subscribe(sub);pcol().subscribe(sub);prcol().subscribe(sub);gcol().subscribe(sub);tcol().subscribe(sub);["drafts","papers","reports"].forEach(k=>HUB.col(k).subscribe(()=>{if(HUB.view==="mat"&&M.tab==="proj"&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.pjq))draw();}));
+  V.addEventListener("change",e=>{
+    const cb=e.target.closest("[data-rm]");
+    if(cb&&HUB.roadmap){HUB.roadmap.set(M.proj||"",cb.dataset.rm,cb.dataset.rmi,cb.checked);
+      const card=cb.closest(".card.pad");
+      /* 숫자만 다시 그린다 — 열어 둔 단계가 접히지 않게 */
+      const st=HUB.roadmap.status(M.proj||"");
+      const sum=card&&card.querySelector("summary .muted");
+      const me=st.find(x=>x.id===cb.dataset.rm);
+      if(sum&&me)sum.textContent=me.have+"/"+me.total+(me.have===me.total?" · 다 모았습니다":"");
+      return;}
+  });
   V.addEventListener("click",async e=>{
     const tb=e.target.closest("[data-mtab]");if(tb){if(tb.dataset.mtab!=="notes")RS.nsel.clear();M.tab=tb.dataset.mtab;RS.q="";RS.chip="*";RS.open="";RS.adding=false;save();draw();return;}
     const pf=e.target.closest("[data-pjf]");if(pf){M.proj=pf.dataset.pjf;save();draw();pjNotify();return;}
+    if(e.target.closest("#rmMd")){
+      const proj=M.proj||"";
+      await HUB.save((proj||"전체")+"_로드맵_"+new Date().toISOString().slice(0,10)+".md",new Blob([HUB.roadmap.md(proj)],{type:"text/markdown"}));
+      HUB.toast("로드맵 현황을 .md 파일로 저장했어요.",5000);return;}
+    if(e.target.closest("#mtRepro")||e.target.closest("#mtReproMd")){
+      const dl=!!e.target.closest("#mtReproMd"),proj=M.proj||"",md=HUB.repro.make(proj),
+        nm=(proj||"전체")+"_재현성보고서_"+new Date().toISOString().slice(0,10);
+      if(dl){await HUB.save(nm+".md",new Blob([md],{type:"text/markdown"}));HUB.toast("재현성 보고서를 .md 파일로 저장했어요.",5000);}
+      else{const id=(HUB.uid?HUB.uid():("rp"+Date.now()));
+        await HUB.col("reports").set(id,{title:(proj||"전체")+" 재현성 보고서",tool:"repro",md:md,at:Date.now(),project:proj});
+        HUB.toast("보고서 목록에 저장했어요. 홈 → 보고서에서 볼 수 있어요.",6000);}
+      return;}
     if(M.tab==="grant"){await grantClick(e);return;}
     if(M.tab==="proj"){await projClick(e);return;}
     if(M.tab==="plan"){await planClick(e);return;}
@@ -12144,25 +12768,25 @@ document.addEventListener("DOMContentLoaded",init);
     if (!box) return;
     var head = res ? '<div class="note-bar' + (res.pass === res.total ? '' : ' warn') + '">검증 ' + res.pass + ' / ' + res.total +
       ' 통과' + (res.pass === res.total ? '' : ' · 실패 ' + (res.total - res.pass) + '개') + ' · ' + res.at + '</div>' : '';
-    var tbl = '<table class="tbl"><thead><tr><th>계산</th><th>기준 자료</th><th>정답값</th><th>이번 계산</th><th>정답값 출처</th><th></th></tr></thead><tbody>' +
+    var tbl = '<div style="overflow-x:auto"><table class="tbl vfit"><thead><tr><th>계산</th><th>기준 자료</th><th>정답값</th><th>이번 계산</th><th>정답값 출처</th><th></th></tr></thead><tbody>' +
       (res ? res.rows : []).map(function (r) {
         return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.why) + '</td><td class="n">' + fmt(r.want) +
           '</td><td class="n">' + (typeof r.got === 'number' ? fmt(r.got) : esc(String(r.got))) + '</td><td class="muted">' + esc(r.src) +
           '</td><td style="white-space:nowrap;color:' + (r.ok ? '#15803d' : 'var(--bad-ink)') + '">' + (r.ok ? '일치' : '다름') + '</td></tr>';
-      }).join('') + '</tbody></table>';
+      }).join('') + '</tbody></table></div>';
     box.innerHTML = head + tbl;
   }
 
   function renderStatic() {
     var f = document.getElementById('hvfForm');
-    if (f) f.innerHTML = '<table class="tbl"><thead><tr><th>계산</th><th>공식</th><th>출처</th></tr></thead><tbody>' +
+    if (f) f.innerHTML = '<div style="overflow-x:auto"><table class="tbl vfit"><thead><tr><th>계산</th><th>공식</th><th>출처</th></tr></thead><tbody>' +
       REG.map(function (g2) {
         return '<tr><td>' + esc(g2.name) + '</td><td>' + esc(g2.formula) + '</td><td class="muted">' + esc(g2.ref) + '</td></tr>';
-      }).join('') + '</tbody></table>';
+      }).join('') + '</tbody></table></div>';
     var h = document.getElementById('hvfHist');
-    if (h) h.innerHTML = '<table class="tbl"><thead><tr><th>날짜</th><th>바뀐 것</th></tr></thead><tbody>' +
+    if (h) h.innerHTML = '<div style="overflow-x:auto"><table class="tbl vfit"><thead><tr><th>날짜</th><th>바뀐 것</th></tr></thead><tbody>' +
       HIST.slice().reverse().map(function (x) { return '<tr><td style="white-space:nowrap">' + x[0] + '</td><td>' + esc(x[1]) + '</td></tr>'; }).join('') +
-      '</tbody></table>';
+      '</tbody></table></div>';
   }
 
   H.verify = { reg: REG, run: runAll, hist: HIST };
@@ -12178,6 +12802,432 @@ document.addEventListener("DOMContentLoaded",init);
   });
   document.addEventListener('DOMContentLoaded', renderStatic);
   if (document.readyState !== 'loading') renderStatic();
+})();
+/* 실험 재현성 보고서 — 실험노트·시약 Lot·세포주·동물·실험 조건·원자료·분석 버전·통계 방법을
+   한 프로젝트 단위로 모아 하나의 보고서로 만든다. 빠진 항목은 "빠진 것"으로 따로 적는다.
+   기준으로 삼은 보고 지침: ARRIVE 2.0 (동물), MIQE (qPCR), Nature 연구 재현성 체크리스트,
+   NIH 전임상 보고 권고(세포주 인증·성별·눈가림·무작위 배정). */
+(function () {
+  'use strict';
+  var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
+  if (!H) return;
+  var esc = H.esc || function (x) {
+    return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  };
+  var L = function (k) { try { return H.col(k).list || [] } catch (e) { return [] } };
+  var dt = function (v) {
+    if (!v) return '';
+    if (typeof v === 'number') return new Date(v).toISOString().slice(0, 10);
+    return String(v).slice(0, 10);
+  };
+  var inP = function (proj) { return function (r) { return !proj || (r && r.project === proj) } };
+  var nz = function (v) { return v != null && String(v).trim() !== '' };
+
+  /* 프로젝트 하나를 재현성 관점에서 훑는다 */
+  function gather(proj) {
+    var f = inP(proj);
+    var notes = L('notes').filter(f), mats = L('materials').filter(f),
+      cells = L('cells').filter(f), animals = L('animals').filter(f),
+      orders = L('orders').filter(f), approvals = L('approvals').filter(f),
+      reports = L('reports').filter(function (r) { return !proj || !r.project || r.project === proj }),
+      figs = L('figs').filter(f), plans = L('plans').filter(f);
+    return { proj: proj, notes: notes, mats: mats, cells: cells, animals: animals, orders: orders, approvals: approvals, reports: reports, figs: figs, plans: plans };
+  }
+
+  /* 빠진 항목 — 재현에 필요한데 기록에 없는 것 */
+  function gaps(g) {
+    var out = [];
+    var noLot = g.mats.filter(function (m) { return !nz(m.lot) });
+    if (g.mats.length && noLot.length) out.push({
+      what: 'Lot 번호가 없는 시약 ' + noLot.length + '/' + g.mats.length + '개',
+      why: '같은 제품이라도 Lot에 따라 활성·불순물이 다릅니다. 결과가 재현되지 않을 때 가장 먼저 의심하는 항목입니다.',
+      list: noLot.slice(0, 8).map(function (m) { return m.name || '(이름 없음)' })
+    });
+    var noCat = g.mats.filter(function (m) { return !nz(m.catalog) && !nz(m.cas) });
+    if (noCat.length) out.push({
+      what: '카탈로그 번호·CAS가 모두 없는 시약 ' + noCat.length + '개',
+      why: '같은 이름의 다른 제품을 쓰면 결과가 달라집니다. 남이 그대로 다시 사려면 번호가 있어야 합니다.',
+      list: noCat.slice(0, 8).map(function (m) { return m.name || '(이름 없음)' })
+    });
+    var noPass = g.cells.filter(function (c) { return !nz(c.passage) });
+    if (g.cells.length && noPass.length) out.push({
+      what: 'passage 수가 없는 세포주 ' + noPass.length + '/' + g.cells.length + '개',
+      why: 'passage가 올라가면 표현형이 바뀝니다. 보고 지침은 사용한 passage 범위를 밝히라고 합니다.',
+      list: noPass.slice(0, 8).map(function (c) { return c.line || '(이름 없음)' })
+    });
+    var noMyco = g.cells.filter(function (c) { return !nz(c.myco) });
+    if (g.cells.length && noMyco.length) out.push({
+      what: '마이코플라스마 검사 기록이 없는 세포주 ' + noMyco.length + '개',
+      why: '오염된 세포는 증식·신호전달이 달라집니다. 저널 다수가 검사 여부를 요구합니다.',
+      list: noMyco.slice(0, 8).map(function (c) { return c.line || '(이름 없음)' })
+    });
+    var noSrc = g.cells.filter(function (c) { return !nz(c.source) });
+    if (noSrc.length) out.push({
+      what: '출처(분양처)가 없는 세포주 ' + noSrc.length + '개',
+      why: 'STR 인증 여부를 따라가려면 어디서 받은 세포인지가 필요합니다.',
+      list: noSrc.slice(0, 8).map(function (c) { return c.line || '(이름 없음)' })
+    });
+    if (g.animals.length && !g.approvals.length) out.push({
+      what: '동물 기록은 있는데 IACUC 승인번호 기록이 없습니다',
+      why: '동물실험은 승인번호 없이 발표할 수 없습니다 (ARRIVE 2.0 필수 항목).', list: []
+    });
+    var noSex = g.animals.filter(function (a) { return !nz(a.sex) });
+    if (g.animals.length && noSex.length) out.push({
+      what: '성별이 적히지 않은 동물 기록 ' + noSex.length + '개',
+      why: '성별은 결과를 바꾸는 변수이고, ARRIVE 2.0과 NIH 지침의 필수 보고 항목입니다.',
+      list: noSex.slice(0, 8).map(function (a) { return a.strain || '(계통 없음)' })
+    });
+    var noW = g.animals.filter(function (a) { return !nz(a.weight) && !nz(a.age) });
+    if (noW.length) out.push({
+      what: '나이·체중이 모두 없는 동물 기록 ' + noW.length + '개',
+      why: '용량(mg/kg)과 약동학이 체중에 걸려 있습니다.', list: []
+    });
+    var noteNoRaw = g.notes.filter(function (n) {
+      return !(n.asset || (Array.isArray(n.photos) && n.photos.length) || /\]\(asset:/.test(String(n.body || n.memo || '')));
+    });
+    if (g.notes.length && noteNoRaw.length) out.push({
+      what: '원자료(사진·파일)가 붙지 않은 실험노트 ' + noteNoRaw.length + '/' + g.notes.length + '건',
+      why: '숫자만 남고 원본이 없으면 다시 분석할 수 없습니다. 젤 사진·기기 출력·원시 측정값을 함께 두세요.', list: []
+    });
+    return out;
+  }
+
+  function md(g) {
+    var L2 = [], p = function (x) { L2.push(x) };
+    var title = (g.proj || '전체') + ' — 실험 재현성 보고서';
+    p('# ' + title);
+    p('');
+    p('만든 날짜: ' + new Date().toISOString().slice(0, 19).replace('T', ' ') + ' · 사이트 버전 ' + (H.build || '-'));
+    p('');
+    p('> 이 보고서는 **기록에 남아 있는 것만** 모은 것입니다. 아래 "빠진 것"은 실제로 하지 않았다는 뜻이 아니라, 지금 기록에서 찾을 수 없다는 뜻입니다.');
+    p('');
+    /* 1. 실험노트 */
+    p('## 1. 실험 기록');
+    if (!g.notes.length) p('기록된 실험노트가 없습니다.');
+    else {
+      p('| 날짜 | 종류 | 제목 | 원자료 |');
+      p('|---|---|---|---|');
+      g.notes.slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')) }).slice(0, 40)
+        .forEach(function (n) {
+          var raw = (n.asset ? 1 : 0) + ((Array.isArray(n.photos) ? n.photos.length : 0));
+          p('| ' + dt(n.date || n.addedAt) + ' | ' + (n.kind || '') + ' | ' + String(n.title || n.name || '').slice(0, 60) + ' | ' + (raw ? raw + '개' : '없음') + ' |');
+        });
+      if (g.notes.length > 40) p('');
+      if (g.notes.length > 40) p('(최근 40건만 적었습니다. 전체 ' + g.notes.length + '건)');
+    }
+    p('');
+    /* 2. 시약·Lot */
+    p('## 2. 시약·재료 (Lot 포함)');
+    if (!g.mats.length) p('기록된 재료가 없습니다.');
+    else {
+      p('| 이름 | 제조사 | 카탈로그 | Lot | 순도·규격 | 보관 |');
+      p('|---|---|---|---|---|---|');
+      g.mats.slice(0, 60).forEach(function (m) {
+        p('| ' + String(m.name || '').slice(0, 40) + ' | ' + (m.vendor || '') + ' | ' + (m.catalog || m.cas || '') + ' | ' +
+          (m.lot || '**없음**') + ' | ' + (m.purity || m.spec || '') + ' | ' + (m.storage || '') + ' |');
+      });
+    }
+    p('');
+    /* 3. 세포주 */
+    p('## 3. 세포주');
+    if (!g.cells.length) p('기록된 세포주가 없습니다.');
+    else {
+      p('| 세포주 | 출처 | passage | 배양액 | 마이코플라스마 | 동결일 |');
+      p('|---|---|---|---|---|---|');
+      g.cells.slice(0, 40).forEach(function (c) {
+        p('| ' + (c.line || '') + ' | ' + (c.source || '**없음**') + ' | ' + (c.passage || '**없음**') + ' | ' +
+          String(c.medium || '').slice(0, 40) + ' | ' + (c.myco || '**기록 없음**') + ' | ' + dt(c.frozen) + ' |');
+      });
+    }
+    p('');
+    /* 4. 동물 */
+    p('## 4. 동물');
+    if (!g.animals.length) p('기록된 동물이 없습니다.');
+    else {
+      p('| 계통 | 종 | 성별 | 수 | 나이 | 체중 | 입고 |');
+      p('|---|---|---|---|---|---|---|');
+      g.animals.slice(0, 40).forEach(function (a) {
+        p('| ' + (a.strain || '') + ' | ' + (a.species || '') + ' | ' + (a.sex || '**없음**') + ' | ' + (a.count || '') + ' | ' +
+          (a.age || '') + ' | ' + (a.weight || '') + ' | ' + dt(a.received) + ' |');
+      });
+      if (g.approvals.length) {
+        p('');
+        p('승인: ' + g.approvals.map(function (x) { return (x.no || '') + (x.kind ? ' (' + x.kind + ')' : '') + (x.until ? ' ~' + dt(x.until) : '') }).join(' · '));
+      }
+    }
+    p('');
+    /* 5. 분석과 통계 */
+    p('## 5. 분석과 통계');
+    var anal = g.reports.filter(function (r) { return /차등발현|오믹스|통계|분석|근거 추적/.test(String(r.title || '') + String(r.tool || '')) });
+    if (!g.reports.length) p('저장된 분석 보고서가 없습니다.');
+    else {
+      p('| 날짜 | 보고서 | 도구 | 방법·설정 |');
+      p('|---|---|---|---|');
+      g.reports.slice(0, 30).forEach(function (r) {
+        var m = String(r.md || '').match(/^(?:설계|방법)[::][^\n]{0,120}/m);
+        var meth = m ? m[0] : (String(r.md || '').match(/(limma-voom|edgeR|DESeq2|Welch|Mann-Whitney|Kruskal|ANOVA|moderated t)[^\n]{0,40}/) || [''])[0];
+        p('| ' + dt(r.at || r.addedAt) + ' | ' + String(r.title || '').slice(0, 50) + ' | ' + (r.tool || '') + ' | ' + String(meth).slice(0, 80) + ' |');
+      });
+    }
+    p('');
+    p('분석 환경: 연구 허브 ' + (H.build || '-') + ' (브라우저 안에서 계산). ' +
+      '논문에 실을 숫자는 오믹스 결과 화면의 **R·Python 검증 스크립트**로 원본 엔진에서 다시 확인한 값을 쓰세요.');
+    p('');
+    /* 6. 빠진 것 */
+    var gp = gaps(g);
+    p('## 6. 빠진 것 (재현에 필요한데 기록에 없는 항목)');
+    if (!gp.length) p('확인한 항목에서는 빠진 것이 없습니다.');
+    else gp.forEach(function (x, i) {
+      p('');
+      p((i + 1) + '. **' + x.what + '**');
+      p('   - 왜 필요한가: ' + x.why);
+      if (x.list && x.list.length) p('   - 해당: ' + x.list.join(', ') + (x.list.length >= 8 ? ' …' : ''));
+    });
+    p('');
+    p('## 7. 이 보고서가 다루지 못하는 것');
+    p('- 눈가림(blinding)·무작위 배정 여부, 표본 수 산정 근거 — 실험노트에 직접 적어야 합니다.');
+    p('- 세포주 STR 인증서, 항체 검증 자료(검증 희석배수·KO 대조) — 파일로 보관하고 노트에 연결하세요.');
+    p('- 기기 교정 기록, 소프트웨어 버전(이미지 분석·기기 소프트웨어).');
+    p('- 제외한 자료와 그 이유 — 빼기로 정한 기준을 실험 전에 정해 두고 적어야 합니다.');
+    p('');
+    p('기준으로 삼은 지침: ARRIVE 2.0 (동물실험 보고) · MIQE (qPCR) · Nature 재현성 체크리스트 · NIH 전임상 보고 권고(세포주 인증·성별·눈가림·무작위 배정).');
+    p('');
+    p('---');
+    p('AI는 가설과 실험 전략을 제안하고, 문헌과 자료는 근거를 주고, 통계 도구는 분석을 수행하며 가정을 기록합니다. **실험과 해석의 최종 검증은 연구자가 합니다.**');
+    return L2.join('\n');
+  }
+
+  H.repro = {
+    gather: gather, gaps: gaps, md: md,
+    make: function (proj) { return md(gather(proj)) },
+    count: function (proj) { var g = gather(proj); return { notes: g.notes.length, mats: g.mats.length, cells: g.cells.length, animals: g.animals.length, reports: g.reports.length, gaps: gaps(g).length } }
+  };
+})();
+/* 신약개발 단계별 로드맵 — 단계마다 "있어야 하는 자료"와 "다음 단계로 넘어갈 기준"을 관리한다.
+   기준은 공개된 관행과 규제 문서에서 가져왔다:
+   - Hughes JP et al. Br J Pharmacol 2011;162:1239 (신약개발 단계 개요)
+   - Cook D et al. Nat Rev Drug Discov 2014;13:419 (AstraZeneca 5R — 실패 원인 분석)
+   - Morgan P et al. Nat Rev Drug Discov 2018;17:167 (단계별 의사결정 기준)
+   - FDA Estimating the Maximum Safe Starting Dose (2005) · ICH M3(R2) · ICH S7A/S7B · ICH Q1A(R2)
+   - Lipinski CA et al. Adv Drug Deliv Rev 1997;23:3 · Baell JB & Holloway GA. J Med Chem 2010;53:2719 (PAINS) */
+(function () {
+  'use strict';
+  var H = (typeof HUB !== 'undefined' && HUB) ? HUB : window.HUB;
+  if (!H) return;
+  var esc = H.esc || function (x) {
+    return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  };
+
+  var STAGES = [
+    {
+      id: 'target', name: '1. 표적 찾기 (Target identification)',
+      goal: '이 질환에서 이 표적을 건드리면 좋아진다는 근거를 모읍니다.',
+      need: [
+        ['human', '인체 근거 — 유전체 연관(GWAS·희귀변이), 환자 조직 발현·활성 차이, 임상 상관'],
+        ['expr', '표적의 조직·세포 분포 (질환 조직에 있고, 피하고 싶은 조직에는 적은지)'],
+        ['drugable', '조절 가능성 — 결합 주머니(구조), 기존 저해제·리간드, 모달리티 선택 근거'],
+        ['prior', '선행 자료 — 같은 표적을 건드린 과거 시도와 그 결과(실패 이유 포함)'],
+        ['ip', '특허 지형 — 표적·용도·화합물 쪽에서 막혀 있는지']
+      ],
+      go: [
+        '사람 자료에서 표적–질환 연결이 보인다 (동물 자료만으로는 넘어가지 않는다)',
+        '조절했을 때 좋아질 방향이 분명하다 (억제인지 활성화인지)',
+        '표적을 잴 수 있는 방법이 있다 (활성·점유율·하위 신호 중 하나)'
+      ],
+      fail: '사람 근거 없이 세포 자료만으로 시작한 표적은 임상 2상에서 가장 많이 떨어집니다 (효능 부족). 사람 유전학 근거가 있으면 승인 확률이 약 2배로 올라갑니다 (Nelson MR et al. Nat Genet 2015;47:856).',
+      tool: ['문헌 검색 · 근거 추적으로 사람 근거의 근거 수준을 매겨 두세요', 'DB 조회에서 GWAS·발현 자료를 확인하세요']
+    },
+    {
+      id: 'validate', name: '2. 표적 검증 (Target validation)',
+      goal: '표적을 건드리면 실제로 표현형이 바뀌는지, 서로 다른 방법으로 확인합니다.',
+      need: [
+        ['genetic', '유전적 조작 — KO·KD(siRNA·shRNA·CRISPR)·과발현에서 표현형'],
+        ['pharm', '약리적 조작 — tool compound로 같은 표현형 (유전적 결과와 방향이 같아야)'],
+        ['rescue', 'rescue 실험 — 다시 넣어 주면 되돌아오는지 (off-target 배제)'],
+        ['vivo', '질환 모델 in vivo 효과 — 적어도 한 모델'],
+        ['biomarker', '약효를 따라갈 지표 (PD marker) — 사람에서도 잴 수 있는 것이면 더 좋음'],
+        ['safety', '안전성 경고 — 필수 유전자인지, KO 동물의 표현형, 조직 분포상 위험']
+      ],
+      go: [
+        '독립된 두 가지 방법(유전·약리)에서 같은 방향의 결과',
+        'in vivo에서 용량–반응이 보이고, 노출(PK)과 효과(PD)가 연결된다',
+        '표적 조절과 무관한 독성이 아니라는 근거 (rescue 또는 선택성)'
+      ],
+      fail: '유전적 결과와 약리적 결과가 어긋나면 대개 tool compound의 off-target입니다. 여기서 멈추지 않고 넘어가면 최적화에 들인 시간이 전부 날아갑니다.',
+      tool: ['근거 추적 → 실험 설계로 반증 조건까지 정해 두세요', '실험 설계 점검으로 대조군·n수를 확인하세요']
+    },
+    {
+      id: 'lead', name: '3. 선도물질 찾기 (Hit finding → Lead discovery)',
+      goal: '쓸 만한 출발 화합물을 찾고, 가짜 히트를 걸러냅니다.',
+      need: [
+        ['assay', '측정법 확립 — Z′ > 0.5, 재현성, 적절한 양성·음성 대조'],
+        ['hit', '히트 확보 — HTS·가상 스크리닝·단편·천연물 중 선택과 근거'],
+        ['confirm', '히트 재확인 — 용량–반응 곡선(IC50/EC50), 다른 측정법에서도 같은 결과'],
+        ['artifact', '가짜 히트 걸러내기 — PAINS, 응집(detergent 비교), 산화·반응성, 화합물 순도·동일성(LC-MS·NMR)'],
+        ['select', '선택성 — 가까운 동족 표적 대비'],
+        ['sar', '초기 구조–활성 경향 — 바꿀 자리가 보이는지'],
+        ['prop', '물성 — 분자량·logP·TPSA·용해도 출발점']
+      ],
+      go: [
+        '확인된 IC50이 목적에 맞는 범위 (보통 µM 이하에서 출발)',
+        '같은 계열에서 구조–활성 경향이 보인다 (한 화합물만 좋은 것은 위험)',
+        'PAINS·응집·불순물 가능성을 배제했다',
+        '합성 경로가 있고, 유사체를 만들 수 있다'
+      ],
+      fail: '재확인 없이 HTS 1차 히트로 넘어가면 대부분 가짜입니다. 측정법 간섭(형광·루시페라아제 억제)과 응집이 가장 흔한 원인입니다.',
+      tool: ['저분자 물성 계산기로 Lipinski·TPSA·회전결합을 확인하세요', '표준곡선·생존율 도구로 IC50을 4PL로 맞추세요 (적합도와 범위 밖 경고 포함)']
+    },
+    {
+      id: 'opt', name: '4. 선도물질 최적화 (Lead optimization)',
+      goal: '효능·선택성·ADME·안전성을 함께 끌어올려 후보물질을 만듭니다.',
+      need: [
+        ['potency', '효능 — 목표 수준(보통 nM)과 세포에서의 활성'],
+        ['select2', '선택성 — 관련 표적·키나제 패널·수용체 패널'],
+        ['adme', 'ADME — 용해도, 투과도(Caco-2/PAMPA), 대사 안정성(마이크로솜·간세포), 단백결합'],
+        ['cyp', 'CYP 저해·유도, 수송체(P-gp·BCRP)'],
+        ['herg', 'hERG·심장 안전성 신호 (ICH S7B)'],
+        ['gentox', '초기 유전독성 신호 (Ames mini, 구조 경고)'],
+        ['pk', 'PK — 생체이용률, 반감기, 청소율, 분포용적, 조직 노출'],
+        ['pkpd', 'PK/PD 연결 — 효과가 나는 노출(AUC·Cmax·유리농도) 규정'],
+        ['efficacy', 'in vivo 효능 — 노출이 확인된 용량에서'],
+        ['ti', '치료창 — 효능 노출과 독성 노출의 간격']
+      ],
+      go: [
+        '효능·선택성·ADME·안전성이 한 화합물에서 동시에 충족된다 (하나만 좋은 화합물은 후보가 아니다)',
+        '효능이 노출로 설명된다 (같은 용량에서 노출이 다르면 효능 차이도 설명되어야 한다)',
+        'hERG·CYP·유전독성에 막는 신호가 없다',
+        '치료창이 확보된다 (목표 적응증의 위험–이익에 맞는 배수)'
+      ],
+      fail: 'AstraZeneca 5R 분석에서 임상 실패의 가장 큰 원인은 "표적에 충분히 닿지 않음"과 "환자에서 효과 없음"이었습니다. 동물 효능만 보고 노출–효과 관계를 건너뛰면 여기서 걸립니다.',
+      tool: ['PK 계산기로 AUC·t½·CL·Vz와 외삽 비율을 확인하세요 (BLQ 처리 규칙도 기록됩니다)', '투여량 계산기로 종간 환산(FDA Km)을 확인하세요', 'SAR 표로 구조–활성을 정리하세요']
+    },
+    {
+      id: 'form', name: '5. 제형 (Formulation · CMC 출발)',
+      goal: '독성시험과 사람에게 쓸 수 있는 형태로 만듭니다.',
+      need: [
+        ['solid', '고체 형태 — 결정형·염 선택, 다형(polymorph) 확인'],
+        ['sol', '용해도 — 생리 pH 범위, 생체 관련 매질(FaSSIF·FeSSIF)'],
+        ['stab', '안정성 — ICH Q1A(R2) 조건, 분해산물 확인'],
+        ['vehicle', '투여용 vehicle — 동물시험 허용 범위 안에서(용매·계면활성제 한도)'],
+        ['dose', '용량 선형성 — 올린 용량만큼 노출이 올라가는지'],
+        ['scale', '합성 규모 확대 가능성과 불순물 관리']
+      ],
+      go: [
+        'GLP 독성시험에 쓸 제형이 확정되고, 그 제형으로 노출이 확인됐다',
+        '보관 조건에서 안정성 자료가 있다',
+        '용량을 올려도 노출이 따라 올라간다 (포화되면 독성시험 설계가 막힌다)'
+      ],
+      fail: '용해도를 뒤로 미루면 고용량 독성시험에서 노출이 올라가지 않아 NOAEL을 정할 수 없게 됩니다. 결정형을 늦게 바꾸면 그 전 자료를 다시 써야 할 수도 있습니다.',
+      tool: ['안정성 유효기간 계산기(ICH Q1E)로 보관 자료를 분석하세요', '용출시험 f1·f2로 제형 간 비교를 하세요', '몰농도·희석 계산기로 vehicle 조성을 정리하세요']
+    },
+    {
+      id: 'preclin', name: '6. 비임상 평가 (Preclinical evaluation → IND)',
+      goal: '사람에게 처음 넣을 용량과 안전성 근거를 만듭니다.',
+      need: [
+        ['safetypharm', '안전성약리 — 심장(hERG·in vivo QT)·호흡·중추 (ICH S7A/S7B)'],
+        ['repeat', '반복투여 독성 — 설치류 + 비설치류 2종, 임상 투여기간에 맞춘 기간 (ICH M3(R2))'],
+        ['gentox2', '유전독성 — Ames, in vitro 염색체이상 또는 미세핵, in vivo 미세핵'],
+        ['tk', '독성동태(TK) — 독성시험 용량에서의 노출'],
+        ['noael', 'NOAEL과 사람 등가용량(HED) → 안전계수 적용한 시작용량 (FDA 2005)'],
+        ['adme2', '흡수·분포·대사·배설, 대사체 프로파일 (사람 대사체 포함)'],
+        ['cmc', 'CMC — 원료 규격, 불순물, 분석법 밸리데이션 (ICH Q2(R1))'],
+        ['plan', '임상 1상 설계 — 용량 증량 계획, 중단 기준, 모니터링 지표']
+      ],
+      go: [
+        '두 종에서 NOAEL이 정해지고, HED·안전계수로 시작용량이 계산된다',
+        '유전독성·안전성약리에 막는 결과가 없다',
+        '사람에서 잴 수 있는 PD·안전성 지표가 정해졌다',
+        'CMC와 분석법이 규격을 만족한다'
+      ],
+      fail: 'NOAEL을 정하지 못하는 가장 흔한 이유는 고용량에서 노출이 올라가지 않는 것(용해도·제형)과 비설치류 종 선택 실수입니다. 사람에게만 있는 대사체를 늦게 발견하면 임상이 멈춥니다.',
+      tool: ['투여량 계산기의 종간 환산(FDA Km)으로 HED를 구하세요', 'PK 계산기로 TK 노출을 정리하세요', '재현성 보고서로 승인번호·동물 정보가 다 적혔는지 확인하세요']
+    }
+  ];
+
+  var KEY = 'hub:roadmap';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch (e) { return {} } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)) } catch (e) { } }
+  function stateFor(proj) { var all = load(); return all[proj || '_'] || {}; }
+  function setItem(proj, sid, iid, on) {
+    var all = load(), k = proj || '_';
+    all[k] = all[k] || {}; all[k][sid] = all[k][sid] || {};
+    if (on) all[k][sid][iid] = 1; else delete all[k][sid][iid];
+    save(all);
+  }
+
+  function status(proj) {
+    var st = stateFor(proj);
+    return STAGES.map(function (s) {
+      var have = s.need.filter(function (n) { return st[s.id] && st[s.id][n[0]] }).length;
+      return { id: s.id, name: s.name, have: have, total: s.need.length, done: have === s.need.length };
+    });
+  }
+
+  function html(proj) {
+    var st = stateFor(proj), stat = status(proj);
+    /* 지금 어느 단계인가: 앞에서부터 다 채우지 못한 첫 단계 */
+    var cur = stat.findIndex(function (x) { return !x.done });
+    if (cur < 0) cur = STAGES.length - 1;
+    return '<div class="card pad" style="margin-top:12px">' +
+      '<h3 style="margin:0 0 4px">신약개발 로드맵</h3>' +
+      '<p class="muted" style="margin:0 0 10px;font-size:13.5px">단계마다 <b>있어야 하는 자료</b>와 <b>다음 단계로 넘어갈 기준</b>입니다. 체크는 이 브라우저에 프로젝트별로 남습니다 — 기록이지 판단은 아니니, 기준은 직접 읽고 판단하세요.</p>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 10px">' +
+      stat.map(function (x, i) {
+        return '<span class="pill' + (x.done ? ' ok' : (i === cur ? ' warn' : '')) + '">' + esc(x.name.split(' ')[0]) + ' ' + x.have + '/' + x.total + '</span>';
+      }).join('') + '</div>' +
+      STAGES.map(function (s, i) {
+        var mine = st[s.id] || {}, have = s.need.filter(function (n) { return mine[n[0]] }).length;
+        return '<details class="card pad" style="margin:8px 0" ' + (i === cur ? 'open' : '') + '>' +
+          '<summary><b>' + esc(s.name) + '</b> <span class="muted">' + have + '/' + s.need.length + (have === s.need.length ? ' · 다 모았습니다' : '') + '</span></summary>' +
+          '<p style="margin:8px 0 6px;font-size:13.5px">' + esc(s.goal) + '</p>' +
+          '<p style="margin:8px 0 4px;font-weight:600;font-size:13.5px">있어야 하는 자료</p>' +
+          '<div style="display:grid;gap:4px">' + s.need.map(function (n) {
+            return '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px">' +
+              '<input type="checkbox" data-rm="' + esc(s.id) + '" data-rmi="' + esc(n[0]) + '"' + (mine[n[0]] ? ' checked' : '') + '>' +
+              '<span>' + esc(n[1]) + '</span></label>';
+          }).join('') + '</div>' +
+          '<p style="margin:10px 0 4px;font-weight:600;font-size:13.5px">다음 단계로 넘어갈 기준</p>' +
+          '<ul style="margin:0;padding-left:1.1rem;font-size:13.5px">' + s.go.map(function (x) { return '<li style="margin:3px 0">' + esc(x) + '</li>' }).join('') + '</ul>' +
+          '<p class="note-bar" style="margin:10px 0 0;font-size:13px">자주 걸리는 지점 — ' + esc(s.fail) + '</p>' +
+          (s.tool.length ? '<p class="muted" style="margin:8px 0 0;font-size:12.5px">여기서 쓸 수 있는 것: ' + s.tool.map(esc).join(' · ') + '</p>' : '') +
+          '</details>';
+      }).join('') +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">' +
+      '<button class="btn ghost" type="button" id="rmMd">로드맵 현황 .md로 내려받기</button></div>' +
+      '<p class="muted" style="margin:8px 0 0;font-size:12px">기준 출처: Hughes JP et al. Br J Pharmacol 2011;162:1239 · Cook D et al. Nat Rev Drug Discov 2014;13:419 (5R) · Morgan P et al. Nat Rev Drug Discov 2018;17:167 · Nelson MR et al. Nat Genet 2015;47:856 · FDA Maximum Safe Starting Dose (2005) · ICH M3(R2)·S7A·S7B·Q1A(R2)·Q2(R1) · Baell &amp; Holloway. J Med Chem 2010;53:2719</p>' +
+      '</div>';
+  }
+
+  function md(proj) {
+    var st = stateFor(proj), out = [];
+    out.push('# ' + (proj || '전체') + ' — 신약개발 로드맵 현황');
+    out.push('');
+    out.push('만든 날짜: ' + new Date().toISOString().slice(0, 10));
+    out.push('');
+    STAGES.forEach(function (s) {
+      var mine = st[s.id] || {}, have = s.need.filter(function (n) { return mine[n[0]] }).length;
+      out.push('## ' + s.name + ' — ' + have + '/' + s.need.length);
+      out.push('');
+      out.push(s.goal);
+      out.push('');
+      s.need.forEach(function (n) { out.push('- [' + (mine[n[0]] ? 'x' : ' ') + '] ' + n[1]); });
+      out.push('');
+      out.push('**다음 단계로 넘어갈 기준**');
+      s.go.forEach(function (x) { out.push('- ' + x); });
+      out.push('');
+      out.push('> 자주 걸리는 지점: ' + s.fail);
+      out.push('');
+    });
+    out.push('---');
+    out.push('AI는 가설과 실험 전략을 제안하고, 문헌과 자료는 근거를 주고, 통계 도구는 분석을 수행하며 가정을 기록합니다. **실험과 해석의 최종 검증은 연구자가 합니다.**');
+    return out.join('\n');
+  }
+
+  H.roadmap = { stages: STAGES, html: html, md: md, status: status, set: setItem };
 })();
 
 </script>
